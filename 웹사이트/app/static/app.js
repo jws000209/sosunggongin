@@ -41,7 +41,7 @@
       dong.innerHTML = '';
       var first = document.createElement('option');
       first.value = '';
-      first.textContent = '구 전체';
+      first.textContent = dong.required ? '동을 골라 주세요' : '구 전체';
       dong.appendChild(first);
       (dongs[gu.value] || []).forEach(function (it) {
         var o = document.createElement('option');
@@ -53,5 +53,24 @@
     }
     gu.addEventListener('change', function () { dong.removeAttribute('data-selected'); dong.value = ''; fill(); });
     fill();
+  });
+})();
+
+// 연락처 입력칸: 숫자만 쳐도 010-1234-5678 모양으로 하이픈을 넣어 보여 준다(서버에는 숫자만 저장된다)
+(function () {
+  function format(v) {
+    var d = String(v).replace(/\D/g, '').slice(0, 11);
+    var a = d.indexOf('02') === 0 ? 2 : 3;            // 서울(02)만 지역번호가 두 자리
+    if (d.length <= a) return d;
+    var head = d.slice(0, a), rest = d.slice(a);
+    if (rest.length <= 3) return head + '-' + rest;
+    var mid = rest.length === 8 ? 4 : 3;              // 가운데 자리는 3자리로 치다가 8자리가 되면 4자리
+    if (rest.length <= mid) return head + '-' + rest;
+    return head + '-' + rest.slice(0, mid) + '-' + rest.slice(mid, mid + 4);
+  }
+  document.querySelectorAll('input[type="tel"][name="phone"]').forEach(function (el) {
+    function apply() { var f = format(el.value); if (f !== el.value) el.value = f; }
+    el.addEventListener('input', apply);
+    apply();
   });
 })();

@@ -59,9 +59,16 @@ REPORT_CELL_M = 150                    # 밀집 구역 격자 한 변(m)
 REPORT_CELL_MIN = 3                    # 밀집 구역으로 보는 최소 점포 수
 REPORT_NEAR_M = 100                    # 근접 경쟁 반경(m)
 REPORT_SAMPLE = ("12210545", "I21201")   # 랜딩 미리보기에 쓰는 동·업종(동구 동명동, 카페)
-# 상세 분석 보고서 가격(원). 시험용 임시값이며 실제 가격은 정해지지 않았다. SSG_REPORT_PRICE로 바꾼다.
-REPORT_PRICE = int(os.environ.get("SSG_REPORT_PRICE") or 9900)
+# 콘텐츠 신청 가격(원, 건당). 시험용 임시값이며 실제 가격은 정해지지 않았다.
+# SSG_PRICE_POST(홍보 게시글), SSG_PRICE_REELS(트렌드 릴스)로 바꾼다.
+CONTENT_PRICES = {
+    "홍보 게시글": int(os.environ.get("SSG_PRICE_POST") or 9900),
+    "트렌드 릴스": int(os.environ.get("SSG_PRICE_REELS") or 29000),
+}
+CONTENT_CHANNELS = {"홍보 게시글": ("인스타그램", "네이버 블로그"), "트렌드 릴스": ("인스타그램",)}
 # SSG_CHROME : PDF 변환에 쓸 Chrome/Edge 실행 파일 경로(없으면 자동으로 찾는다)
+# 회원이 올린 사진·동영상을 두는 곳(저장소에는 올라가지 않는다). SSG_UPLOAD_DIR로 바꾼다.
+UPLOAD_DIR = Path(os.environ.get("SSG_UPLOAD_DIR") or BASE_DIR / "data" / "uploads")
 
 
 def unlock_all() -> bool:

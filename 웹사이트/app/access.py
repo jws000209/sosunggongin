@@ -1,24 +1,21 @@
-"""보고서 열람 권한. 결제 연동은 없다.
+"""열람 권한.
 
-- 상세 분석 보고서(유료): 서버 설정(SSG_UNLOCK_ALL=1)으로 전체를 해제/잠금한다.
-  사용자별 해제 상태는 4단계에서 detail_unlocked 안쪽만 바꿔 붙인다.
-- 동 단위 상세 보고서: 위 전체 해제이거나, 신청자가 그 동·업종을 테스트 결제한 경우에 열린다
-  (routers/pay.py, 실제 결제는 일어나지 않는다).
-- 동 단위 보고서 무료 요약(리드마그넷): 무료 신청을 마친 사람만 본다.
-  신청할 때 만든 열람 키를 쿠키(ssg_lead)나 주소의 key로 확인한다.
+- 상권 분석 요약(1쪽): 누구나 본다.
+- 상세 분석 보고서(동 단위 5쪽, 구 단위 상세 영역): 로그인한 회원이 본다.
+  회원가입 이전 방식인 무료 신청자(쿠키 ssg_lead나 주소의 key)도 그대로 본다.
+  점검용으로 서버 설정(SSG_UNLOCK_ALL=1)을 주면 신청 없이도 열린다.
+- 유저 페이지(/app 아래)와 콘텐츠 신청: 무료 신청을 마친 사람만 쓴다.
+- 돈을 받는 것은 콘텐츠 신청뿐이다(routers/pay.py의 테스트 결제. 실제 결제는 일어나지 않는다).
 """
 from fastapi import Request
 from sqlalchemy.orm import Session
 
 from .config import unlock_all
-from .models import Lead, Payment
+from .members import member_of
+from .models import Lead
 
 LEAD_COOKIE = "ssg_lead"
 LEAD_COOKIE_DAYS = 30
-
-
-def detail_unlocked(request: Request) -> bool:
-    return unlock_all()
 
 
 def lead_of(request: Request, db: Session) -> Lead | None:
@@ -29,21 +26,6 @@ def lead_of(request: Request, db: Session) -> Lead | None:
     return db.query(Lead).filter(Lead.access_token == token).first()
 
 
-def report_allowed(request: Request, db: Session) -> bool:
-    """동 단위 보고서를 열 수 있는가(신청자이거나 점검용 전체 해제)."""
-    return detail_unlocked(request) or lead_of(request, db) is not None
-
-
-def report_paid(request: Request, db: Session, dong: str, industry: str) -> bool:
-    """이 신청자가 해당 동·업종 상세 보고서를 (테스트) 결제했는가."""
-    lead = lead_of(request, db)
-    if not lead:
-        return False
-    return db.query(Payment).filter(
-        Payment.lead_id == lead.id, Payment.adong_code == dong,
-        Payment.industry_code == industry, Payment.status == "테스트 승인").first() is not None
-
-
-def report_detail_unlocked(request: Request, db: Session, dong: str, industry: str) -> bool:
-    """동 단위 상세 보고서를 볼 수 있는가(전체 해제이거나 그 보고서를 결제함)."""
-    return detail_unlocked(request) or report_paid(request, db, dong, industry)
+def detail_unlocked(request: Request, db: Session) -> bool:
+    """상세 분석 보고서를 볼 수 있는가(신청자이거나 점검용 전체 해제)."""
+    return unlock_all() or member_of(request, db) is not None or lead_of(request, db) is not None

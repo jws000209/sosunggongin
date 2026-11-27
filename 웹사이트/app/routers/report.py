@@ -1,7 +1,7 @@
 """행정동 상권 분석 보고서: 화면(/report), PDF(/report.pdf), 행정동 목록(/api/dongs).
 
-무료 요약(1쪽)은 무료 신청을 마친 사람만(access.report_allowed), 상세본은 해제된 경우만
-보여 준다(access.report_detail_unlocked: 전체 해제 또는 테스트 결제). 신청 전이면 신청 폼으로 보낸다.
+요약(1쪽)은 누구나 보고, 상세본(5쪽)은 무료 신청을 마친 사람이 본다(access.detail_unlocked).
+신청 전에 상세본을 열면 요약이 나오고, 요약에서 무료 신청 폼으로 이어진다.
 """
 import os
 import shutil
@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session
 
 from .. import report as R
 from ..access import (
-    LEAD_COOKIE, LEAD_COOKIE_DAYS, lead_of, report_allowed, report_detail_unlocked,
+    LEAD_COOKIE, LEAD_COOKIE_DAYS, detail_unlocked, lead_of,
 )
 from ..db import get_db
 from .pages import templates
@@ -41,11 +41,10 @@ def _browser() -> str | None:
     return next((c for c in cand if c and Path(c).exists()), None)
 
 
-def _to_apply(db: Session, dong: str, industry: str) -> RedirectResponse:
-    """신청 전이면 고른 동·업종을 채운 무료 신청 폼으로 보낸다."""
+def _apply_url(db: Session, dong: str, industry: str) -> str:
+    """고른 동·업종을 채운 무료 신청 폼 주소."""
     gu = next((g for g, ds in R.dong_options(db).items() if any(d["code"] == dong for d in ds)), "")
-    return RedirectResponse(f"/?need=report&gu={gu}&dong={quote(dong)}"
-                            f"&industry={quote(_industry_code(industry))}#apply", status_code=303)
+    return "/?need=report#apply"
 
 
 def _industry_code(value: str) -> str:
@@ -58,21 +57,20 @@ def _render(request: Request, db: Session, dong: str, industry: str, tier: str, 
         r = R.build(db, dong, _industry_code(industry))
     except R.ReportError as e:
         raise HTTPException(422, str(e))
-    unlocked = report_detail_unlocked(request, db, dong, r["meta"]["industry"]["code"])
+    unlocked = detail_unlocked(request, db)
     r["_unlocked"] = unlocked
     full = tier != "free" and unlocked
     query = f"dong={dong}&industry={r['meta']['industry']['code']}"
     html = templates.get_template("report.html").render(
         r=r, tier="full" if full else "free", unlocked=unlocked, for_pdf=for_pdf,
-        query=query, pdf_available=bool(_browser()), **r)
+        query=query, apply_url=_apply_url(db, dong, r['meta']['industry']['code']),
+        pdf_available=bool(_browser()), **r)
     return html, r
 
 
 @router.get("/report", response_class=HTMLResponse)
 def report_page(request: Request, dong: str = "", industry: str = "", tier: str = "",
                 db: Session = Depends(get_db)):
-    if not report_allowed(request, db):
-        return _to_apply(db, dong, industry)
     try:
         html, _ = _render(request, db, dong, industry, tier, for_pdf=False)
     except HTTPException as e:
@@ -91,8 +89,6 @@ def report_page(request: Request, dong: str = "", industry: str = "", tier: str 
 @router.get("/report.pdf")
 def report_pdf(request: Request, dong: str = "", industry: str = "", tier: str = "",
                db: Session = Depends(get_db)):
-    if not report_allowed(request, db):
-        return _to_apply(db, dong, industry)
     browser = _browser()
     if not browser:
         raise HTTPException(501, "이 서버에는 PDF 변환용 Chrome/Edge가 없습니다. "

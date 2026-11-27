@@ -5,7 +5,7 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
 from .db import init_db
-from .routers import api, pages, pay, report, trends
+from .routers import api, auth, campaign, content, home, pages, pay, report, trends
 
 
 @asynccontextmanager
@@ -19,6 +19,10 @@ app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"), na
 app.include_router(pages.router)
 app.include_router(report.router)
 app.include_router(pay.router)
+app.include_router(home.router)
+app.include_router(auth.router)
+app.include_router(campaign.router)
+app.include_router(content.router)
 app.include_router(api.router, prefix="/api")
 app.include_router(trends.router, prefix="/api")
 app.include_router(trends.page_router)

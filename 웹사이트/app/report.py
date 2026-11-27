@@ -132,7 +132,7 @@ def build(db: Session, dong: str, industry: str) -> dict:
     scopes = [
         scope(dong_name, d, me["population"]),
         scope(f"{gu_name} 전체", gu, pop.loc[pop["sigungu_code"] == gu_code, "population"].sum()),
-        scope("광주 5개 구", stores, pop["population"].sum()),
+        scope("광주광역시 5개 구", stores, pop["population"].sum()),
     ]
 
     # 업종 대분류 구성: 동 비중과 광주 비중
@@ -230,30 +230,30 @@ def _diagnose(r: dict) -> list[dict]:
     lq = s["lq"]
     if lq >= REPORT_LQ_HIGH:
         out.append({"title": f"{ind} 밀집 상권",
-                    "body": f"{ind} 비중이 광주 평균의 {lq:.1f}배입니다. 이미 {ind} 수요가 모이는 "
+                    "body": f"{ind} 비중이 광주광역시 평균의 {lq:.1f}배입니다. 이미 {ind} 수요가 모이는 "
                             f"상권이지만 그만큼 같은 업종끼리의 경쟁도 강합니다."})
     elif lq < REPORT_LQ_LOW:
         out.append({"title": f"{ind} 희소 상권",
-                    "body": f"{ind} 비중이 광주 평균의 {lq:.1f}배에 그칩니다. 같은 업종 경쟁은 약하지만 "
+                    "body": f"{ind} 비중이 광주광역시 평균의 {lq:.1f}배에 그칩니다. 같은 업종 경쟁은 약하지만 "
                             f"{ind} 수요가 확인된 상권은 아닙니다."})
     else:
         out.append({"title": f"{ind} 평균 상권",
-                    "body": f"{ind} 비중이 광주 평균의 {lq:.1f}배로 평균 수준입니다."})
+                    "body": f"{ind} 비중이 광주광역시 평균의 {lq:.1f}배로 평균 수준입니다."})
 
     rps, med = s["res_per_store"], s["city_res_per_store_median"]
     if rps is not None:
         if rps < med * REPORT_INFLOW_RATIO:
             out.append({"title": "유입 의존형",
-                        "body": f"{ind} 1곳당 주민이 {rps:,.0f}명으로 광주 행정동 중앙값({med:,.0f}명)의 "
+                        "body": f"{ind} 1곳당 주민이 {rps:,.0f}명으로 광주광역시 행정동 중앙값({med:,.0f}명)의 "
                                 f"{rps / med * 100:.0f}% 수준입니다. 주민만으로는 유지되기 어려운 점포 "
                                 f"수여서 외부에서 찾아오는 손님이 매출을 좌우합니다."})
         elif rps > med:
             out.append({"title": "주거 배후형",
-                        "body": f"{ind} 1곳당 주민이 {rps:,.0f}명으로 광주 행정동 중앙값({med:,.0f}명)보다 "
+                        "body": f"{ind} 1곳당 주민이 {rps:,.0f}명으로 광주광역시 행정동 중앙값({med:,.0f}명)보다 "
                                 f"많습니다. 주민 수에 비해 {ind} 점포가 적은 편입니다."})
         else:
             out.append({"title": "주민·유입 혼합형",
-                        "body": f"{ind} 1곳당 주민이 {rps:,.0f}명으로 광주 행정동 중앙값({med:,.0f}명)과 "
+                        "body": f"{ind} 1곳당 주민이 {rps:,.0f}명으로 광주광역시 행정동 중앙값({med:,.0f}명)과 "
                                 f"비슷하거나 조금 적습니다."})
 
     hs = r["geo"]["hotspots"]

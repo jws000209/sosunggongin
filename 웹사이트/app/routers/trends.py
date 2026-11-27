@@ -8,13 +8,14 @@ from pathlib import Path
 import segno
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
-from fastapi.responses import FileResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from .. import guides, phone_common, stores, takes
 from ..config import BASE_DIR
 from ..db import get_db
+from ..landing_page import trends_html
 from ..editing import auto
 from ..trends import net, service
 from ..trends.models import TrendVideo  # noqa: F401  (테이블 등록)
@@ -342,9 +343,15 @@ def guide_page(vid: int):
 
 
 @page_router.get("/ranking")
-def linked_landing():
-    """HTML 원본에 apply_hooks.py로 연결을 입힌 화면. 연결본이 없으면 만드는 방법을 알려 준다."""
+def trends_page():
+    """트렌드 랭킹 화면. 디자인 시안 연결본에서 소개 구역을 떼어 내고 랭킹 전체를 보여 준다.
+
+    연결본이 없으면 만드는 방법을 알려 주고, 시안 구조가 바뀌어 떼어 낼 자리를 못 찾으면 연결본을 그대로 낸다.
+    """
     if not LINKED_PAGE.exists():
         raise HTTPException(404, "연결본이 없습니다. `python scripts/apply_hooks.py`를 먼저 실행해 주세요.")
-    return FileResponse(LINKED_PAGE, media_type="text/html; charset=utf-8",
-                        headers={"Cache-Control": "no-store"})
+    page = trends_html()
+    if page is None:
+        return FileResponse(LINKED_PAGE, media_type="text/html; charset=utf-8",
+                            headers={"Cache-Control": "no-store"})
+    return HTMLResponse(page, headers={"Cache-Control": "no-store"})

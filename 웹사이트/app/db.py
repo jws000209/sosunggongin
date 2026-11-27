@@ -21,6 +21,9 @@ def init_db() -> None:
 _ADDED_COLUMNS = {
     "leads": (("adong_code", "VARCHAR(10)"), ("adong_name", "VARCHAR(30)"),
               ("access_token", "VARCHAR(64)")),
+    "members": (("supabase_id", "VARCHAR(40)"),),
+    "content_requests": (("channel", "VARCHAR(20)"), ("store_name", "VARCHAR(60)"),
+                         ("trend_id", "INTEGER"), ("amount", "INTEGER")),
 }
 
 
