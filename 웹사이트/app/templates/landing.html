@@ -21,7 +21,8 @@
   </a>
   <nav>
     {% if member %}
-    <a class="cta" href="/app">내 페이지</a>
+    <a href="/app">내 페이지</a>
+    <form method="post" action="/logout" class="nav-form"><button type="submit" class="cta">로그아웃</button></form>
     {% else %}
     <a href="/login">로그인</a>
     <a class="cta" href="#apply">회원가입</a>

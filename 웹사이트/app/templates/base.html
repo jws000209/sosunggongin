@@ -20,8 +20,13 @@
   <nav>
     <a class="opt" href="/ranking#ranking">트렌드 랭킹</a>
     <a href="/analysis">상권분석</a>
+    {% if me %}
     <a href="/app">내 페이지</a>
+    <form method="post" action="/logout" class="nav-form"><button type="submit" class="cta">로그아웃</button></form>
+    {% else %}
+    <a href="/login">로그인</a>
     <a class="cta" href="/signup">회원가입</a>
+    {% endif %}
   </nav>
 </header>
 <main>

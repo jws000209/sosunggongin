@@ -177,3 +177,8 @@ input[type="file"] { padding: 10px; width: 100%; }
 .ld-platforms li.off { color: var(--ink-3); }
 .landing .apply-card { scroll-margin-top: 24px; }
 .site-footer a { color: inherit; }
+
+/* 위쪽 메뉴의 로그아웃 단추 */
+.nav-form { margin: 0; display: inline-flex; }
+.site-header nav button.cta { background: #fff; color: #000; border: 0; border-radius: 999px; padding: 11px 18px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.site-header nav button.cta:hover { background: var(--accent-soft); }

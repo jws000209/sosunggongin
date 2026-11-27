@@ -15,6 +15,7 @@ from .. import supa
 from ..access import LEAD_COOKIE, LEAD_COOKIE_DAYS, detail_unlocked
 from ..config import COMP_SUB_CODES, GWANGJU_GU
 from ..db import get_db
+from ..members import member_of
 from ..models import Lead
 
 router = APIRouter()
@@ -45,7 +46,8 @@ def _phone_display(digits: str) -> str:
 
 
 def _ctx(request: Request, db: Session, **extra):
-    return {"request": request, "data": Q.data_meta(db), "limitations": LIMITATIONS, **extra}
+    return {"request": request, "data": Q.data_meta(db), "limitations": LIMITATIONS,
+            "me": member_of(request, db), **extra}       # me: 로그인한 회원(위쪽 메뉴의 로그아웃 표시에 쓴다)
 
 
 def _dongs(db: Session) -> dict:
