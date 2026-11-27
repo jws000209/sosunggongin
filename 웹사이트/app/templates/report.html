@@ -104,6 +104,7 @@
   <div><a href="/analysis?gu={{ meta.gu_code }}">← 상권분석</a></div>
   <div>
     {% if tier == 'free' and unlocked %}<a href="/report?{{ query }}">상세 보고서 보기</a>{% endif %}
+    {% if tier == 'free' and not unlocked %}<a href="/pay?{{ query }}">상세 보고서 결제(테스트)</a>{% endif %}
     {% if tier == 'full' %}<a href="/report?{{ query }}&tier=free">무료 요약 보기</a>{% endif %}
     {% if pdf_available %}<a class="primary" href="/report.pdf?{{ query }}{% if tier == 'free' %}&tier=free{% endif %}">PDF 내려받기</a>
     {% else %}<button class="primary" type="button" onclick="window.print()">인쇄 · PDF로 저장</button>{% endif %}
@@ -170,7 +171,7 @@
       <li>함께 있는 업종 상위 10</li>
       <li>업종 구성이 비슷한 행정동 5곳</li>
     </ol>
-    {% if not for_pdf %}<p class="note">{% if unlocked %}<a href="/report?{{ query }}">상세 보고서 보기</a>{% else %}상세 분석 보고서는 해제 후 볼 수 있습니다.{% endif %}</p>{% endif %}
+    {% if not for_pdf %}<p class="note">{% if unlocked %}<a href="/report?{{ query }}">상세 보고서 보기</a>{% else %}<a href="/pay?{{ query }}">상세 분석 보고서 결제하고 보기(테스트 결제)</a>{% endif %}</p>{% endif %}
   </div>
 </section>
 {% else %}

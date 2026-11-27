@@ -140,6 +140,23 @@ class Lead(Base):
     access_token = Column(String(64), index=True)         # 보고서 열람 키(쿠키·링크에 싣는다)
 
 
+class Payment(Base):
+    """테스트 결제 기록. 결제 대행사와 연결되지 않으며 실제로 돈이 오가지 않는다."""
+    __tablename__ = "payments"
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    order_no = Column(String(24), nullable=False, unique=True, index=True)
+    lead_id = Column(Integer, nullable=False, index=True)
+    item = Column(String(40), nullable=False)             # 상세 분석 보고서
+    adong_code = Column(String(10), nullable=False)
+    adong_name = Column(String(30), nullable=False)
+    industry_code = Column(String(8), nullable=False)
+    industry_name = Column(String(60), nullable=False)
+    amount = Column(Integer, nullable=False)              # 원
+    method = Column(String(20), nullable=False)           # 화면에서 고른 결제 수단 이름
+    status = Column(String(10), nullable=False, default="테스트 승인")
+
+
 class ContentRequest(Base):
     """콘텐츠 신청 건(홍보 게시글 / 트렌드 릴스). 신청 화면은 4단계에서 만든다."""
     __tablename__ = "content_requests"

@@ -1,7 +1,7 @@
 """행정동 상권 분석 보고서: 화면(/report), PDF(/report.pdf), 행정동 목록(/api/dongs).
 
 무료 요약(1쪽)은 무료 신청을 마친 사람만(access.report_allowed), 상세본은 해제된 경우만
-보여 준다(access.detail_unlocked). 신청 전이면 신청 폼으로 보낸다.
+보여 준다(access.report_detail_unlocked: 전체 해제 또는 테스트 결제). 신청 전이면 신청 폼으로 보낸다.
 """
 import os
 import shutil
@@ -15,7 +15,9 @@ from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from sqlalchemy.orm import Session
 
 from .. import report as R
-from ..access import LEAD_COOKIE, LEAD_COOKIE_DAYS, detail_unlocked, lead_of, report_allowed
+from ..access import (
+    LEAD_COOKIE, LEAD_COOKIE_DAYS, lead_of, report_allowed, report_detail_unlocked,
+)
 from ..db import get_db
 from .pages import templates
 
@@ -56,7 +58,8 @@ def _render(request: Request, db: Session, dong: str, industry: str, tier: str, 
         r = R.build(db, dong, _industry_code(industry))
     except R.ReportError as e:
         raise HTTPException(422, str(e))
-    unlocked = detail_unlocked(request)
+    unlocked = report_detail_unlocked(request, db, dong, r["meta"]["industry"]["code"])
+    r["_unlocked"] = unlocked
     full = tier != "free" and unlocked
     query = f"dong={dong}&industry={r['meta']['industry']['code']}"
     html = templates.get_template("report.html").render(
@@ -107,7 +110,7 @@ def report_pdf(request: Request, dong: str = "", industry: str = "", tier: str =
         except (subprocess.SubprocessError, OSError):
             raise HTTPException(500, "PDF를 만들지 못했습니다. 보고서 화면에서 인쇄 → PDF로 저장을 이용해 주세요.")
     m = r["meta"]
-    kind = "상권분석요약" if tier == "free" or not detail_unlocked(request) else "상권분석보고서"
+    kind = "상권분석요약" if tier == "free" or not r["_unlocked"] else "상권분석보고서"
     name = f"{kind}_{m['gu']}_{m['dong']}_{m['industry']['name']}_{m['store_month'].replace('-', '')}.pdf"
     return Response(pdf, media_type="application/pdf",
                     headers={"Content-Disposition": f"attachment; filename*=UTF-8''{quote(name)}"})
