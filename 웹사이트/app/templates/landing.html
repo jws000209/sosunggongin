@@ -1,9 +1,8 @@
 {% extends "base.html" %}
-{% block title %}소성공인 - 우리 동네 상권을 먼저 확인하세요<script type="application/json" id="dong-data">{{ dong_json|safe }}</script>
-{% endblock %}
+{% block title %}소성공인 - 우리 동네 상권을 먼저 확인하세요{% endblock %}
 {% block content %}
 <section class="hero">
-  <h1>가게 자리를 정하기 전에,<br>우리 동네 상권부터 확인하세요</h1>
+  <h1>가게 자리를 정하기 전에,<br><span class="shiny">우리 동네 상권부터.</span></h1>
   <p>동과 업종을 고르면 우리 동네 상권 분석 보고서를 바로 만들어 드립니다.
      광주 5개 구의 공공 상가정보와 주민등록 인구로 계산하며, PDF로 저장할 수 있습니다.</p>
   <a class="btn" href="#apply">무료로 보고서 받기</a>
@@ -48,10 +47,10 @@
       </ul>
     </div>
   </div>
-  <p><a href="/analysis">지금 상권분석 해보기</a></p>
+  <p><a class="btn ghost" href="/analysis">구 단위 상권분석 먼저 보기</a></p>
 </section>
 
-<section class="card" id="apply">
+<section class="card apply-card" id="apply">
   <h2>무료 신청</h2>
   {% if need_report %}<p class="notice" role="status">상권 분석 보고서는 무료 신청을 마치면 바로 볼 수 있습니다. 아래 내용을 채워 주세요.</p>{% endif %}
   {% if errors %}
@@ -96,4 +95,5 @@
   </form>
   <p class="privacy">수집 항목은 이름, 연락처 또는 이메일, 관심 구·동·업종이며, 상권 요약 제공과 신청 안내 목적으로만 사용합니다.</p>
 </section>
+<script type="application/json" id="dong-data">{{ dong_json|safe }}</script>
 {% endblock %}
