@@ -1,6 +1,6 @@
 """DB 연결. 영남·순관의 DB로 바꿀 때는 SSG_DATABASE_URL 또는 이 파일의 연결과
 적재 함수(replace_tables)만 바꾸면 된다. 테이블 구조(계약)는 models.py에 있다."""
-from sqlalchemy import create_engine, delete
+from sqlalchemy import create_engine, delete, inspect, text
 from sqlalchemy.orm import declarative_base, sessionmaker
 
 from .config import DATABASE_URL
@@ -14,6 +14,24 @@ Base = declarative_base()
 def init_db() -> None:
     from . import models  # noqa: F401  (테이블 등록)
     Base.metadata.create_all(engine)
+    _add_missing_columns()
+
+
+# 테이블을 만든 뒤에 늘어난 열. create_all은 기존 테이블을 고치지 않으므로 여기서 붙인다.
+_ADDED_COLUMNS = {
+    "leads": (("adong_code", "VARCHAR(10)"), ("adong_name", "VARCHAR(30)"),
+              ("access_token", "VARCHAR(64)")),
+}
+
+
+def _add_missing_columns() -> None:
+    insp = inspect(engine)
+    with engine.begin() as conn:
+        for table, cols in _ADDED_COLUMNS.items():
+            have = {c["name"] for c in insp.get_columns(table)}
+            for name, ddl in cols:
+                if name not in have:
+                    conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {name} {ddl}"))
 
 
 def get_db():

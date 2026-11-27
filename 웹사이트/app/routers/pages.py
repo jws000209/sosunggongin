@@ -1,6 +1,7 @@
 """화면: 랜딩, 무료 신청, 신청 직후 요약, 상권분석."""
 import json
 import re
+import secrets
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, Form, Request
@@ -9,7 +10,8 @@ from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
 
 from .. import queries as Q
-from ..access import detail_unlocked
+from .. import report as R
+from ..access import LEAD_COOKIE, LEAD_COOKIE_DAYS, detail_unlocked, report_allowed
 from ..config import COMP_SUB_CODES, GWANGJU_GU
 from ..db import get_db
 from ..models import Lead
@@ -37,6 +39,14 @@ def _ctx(request: Request, db: Session, **extra):
     return {"request": request, "data": Q.data_meta(db), "limitations": LIMITATIONS, **extra}
 
 
+def _dongs(db: Session) -> dict:
+    """{구 코드: [{code, name}]}. 인구 자료가 아직 적재되지 않았으면 빈 목록."""
+    try:
+        return R.dong_options(db)
+    except Exception:
+        return {}
+
+
 def _industry_options(db: Session) -> dict:
     cat = Q.categories(db)
     subs = [s for s in cat["sub"] if s["analyzable"]]
@@ -56,6 +66,15 @@ def _parse_industry(db: Session, value: str):
     return None
 
 
+def _form_industry(db: Session, code: str) -> str:
+    """보고서 주소의 업종 코드를 신청 폼의 선택값('sub:…'/'large:…')으로 바꾼다. 폼에 없으면 ''."""
+    code = (code or "").rpartition(":")[2]
+    for value in (f"sub:{code}", f"large:{code}", f"large:{code[:2]}"):
+        if _parse_industry(db, value):
+            return value
+    return ""
+
+
 def _free_summary(db: Session, gu: str, industry: tuple):
     level, code, name = industry
     sel = Q.resolve_selection(db, code if level == "large" else None, None,
@@ -73,14 +92,23 @@ def _free_summary(db: Session, gu: str, industry: tuple):
 
 # ---------------- 랜딩 / 신청 ----------------
 @router.get("/")
-def landing(request: Request, db: Session = Depends(get_db)):
+def landing(request: Request, gu: str = "", dong: str = "", industry: str = "", need: str = "",
+            db: Session = Depends(get_db)):
+    # 보고서 주소로 바로 들어온 사람은 고른 동·업종을 채운 신청 폼으로 온다(need=report).
+    dongs = _dongs(db)
+    gu = gu if gu in GWANGJU_GU else ""
+    form = {"gu": gu, "industry": _form_industry(db, industry),
+            "dong": dong if dong in {d["code"] for d in dongs.get(gu, [])} else ""}
     return templates.TemplateResponse(request, "landing.html", _ctx(
-        request, db, gus=Q.gu_list(), ind=_industry_options(db), form={}, errors=[]))
+        request, db, gus=Q.gu_list(), ind=_industry_options(db), form=form, errors=[],
+        need_report=need == "report", sample=R.sample(db),
+        dong_json=json.dumps(dongs, ensure_ascii=False)))
 
 
 @router.post("/apply")
 def apply(request: Request, name: str = Form(""), phone: str = Form(""), email: str = Form(""),
-          gu: str = Form(""), industry: str = Form(""), db: Session = Depends(get_db)):
+          gu: str = Form(""), industry: str = Form(""), dong: str = Form(""),
+          db: Session = Depends(get_db)):
     name, phone, email = name.strip(), re.sub(r"[\s-]", "", phone), email.strip()
     errors = []
     if not name or len(name) > 50:
@@ -96,28 +124,41 @@ def apply(request: Request, name: str = Form(""), phone: str = Form(""), email: 
     ind = _parse_industry(db, industry)
     if not ind:
         errors.append("관심 업종을 선택해 주세요.")
+    dongs = _dongs(db)
+    if dong and dong not in {d["code"] for d in dongs.get(gu, [])}:
+        dong = ""          # 구와 맞지 않는 동은 버린다(구 전체로 처리)
     if errors:
         return templates.TemplateResponse(
             request, "landing.html",
             _ctx(request, db, gus=Q.gu_list(), ind=_industry_options(db), errors=errors,
-                 form={"name": name, "phone": phone, "email": email, "gu": gu,
+                 dong_json=json.dumps(dongs, ensure_ascii=False), sample=R.sample(db),
+                 form={"name": name, "phone": phone, "email": email, "gu": gu, "dong": dong,
                        "industry": industry}),
             status_code=400)
+    dong_name = next((d["name"] for d in dongs.get(gu, []) if d["code"] == dong), None)
+    token = secrets.token_urlsafe(24)
     db.add(Lead(name=name, phone=phone or None, email=email or None, region="광주",
                 sigungu_code=gu, industry_level=ind[0], industry_code=ind[1],
-                industry_name=ind[2]))
+                industry_name=ind[2], adong_code=dong or None, adong_name=dong_name,
+                access_token=token))
     db.commit()
-    # 주소에는 구와 업종만 싣는다(이름·연락처는 싣지 않음).
-    return RedirectResponse(f"/apply/done?gu={gu}&industry={ind[0]}:{ind[1]}", status_code=303)
+    # 주소에는 구·동·업종만 싣는다(이름·연락처는 싣지 않음). 보고서 열람 키는 쿠키로 준다.
+    resp = RedirectResponse(f"/apply/done?gu={gu}&industry={ind[0]}:{ind[1]}"
+                            + (f"&dong={dong}" if dong else ""), status_code=303)
+    resp.set_cookie(LEAD_COOKIE, token, max_age=LEAD_COOKIE_DAYS * 86400, httponly=True,
+                    samesite="lax")
+    return resp
 
 
 @router.get("/apply/done")
-def apply_done(request: Request, gu: str = "", industry: str = "", db: Session = Depends(get_db)):
+def apply_done(request: Request, gu: str = "", industry: str = "", dong: str = "",
+               db: Session = Depends(get_db)):
     ind = _parse_industry(db, industry)
     if gu not in GWANGJU_GU or not ind:
         return RedirectResponse("/", status_code=303)
     return templates.TemplateResponse(request, "apply_done.html", _ctx(
-        request, db, gu=gu, gu_name=GWANGJU_GU[gu], industry=ind, s=_free_summary(db, gu, ind)))
+        request, db, gu=gu, gu_name=GWANGJU_GU[gu], industry=ind, s=_free_summary(db, gu, ind),
+        dong=next((d for d in _dongs(db).get(gu, []) if d["code"] == dong), None)))
 
 
 # ---------------- 상권분석 ----------------
@@ -132,6 +173,9 @@ def analysis(request: Request, gu: str = "", large: str = "", mid: str = "", sub
     ctx["cat_json"] = json.dumps({"large": cat["large"], "mid": cat["mid"], "sub": cat["sub"]},
                                  ensure_ascii=False)
     if ctx["gu"]:
+        ctx["report_dongs"] = _dongs(db).get(gu, [])
+        ctx["report_industry"] = sel["sub"] or sel["mid"] or sel["large"] or ""
+        ctx["report_allowed"] = report_allowed(request, db)
         unlocked = detail_unlocked(request)
         ctx["result"] = {
             "overview": Q.gu_overview(db, gu),

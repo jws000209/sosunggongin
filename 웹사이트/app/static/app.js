@@ -28,3 +28,30 @@
     fill(sub, cat.sub.filter(function (x) { return x.mid === mid.value; }));
   });
 })();
+
+// 구 -> 행정동 선택 연동 (data-dong-for="구 select의 name")
+(function () {
+  var dataEl = document.getElementById('dong-data');
+  if (!dataEl) return;
+  var dongs = JSON.parse(dataEl.textContent);
+  document.querySelectorAll('select[data-dong-for]').forEach(function (dong) {
+    var gu = dong.form.elements[dong.getAttribute('data-dong-for')];
+    function fill() {
+      var keep = dong.value || dong.getAttribute('data-selected');
+      dong.innerHTML = '';
+      var first = document.createElement('option');
+      first.value = '';
+      first.textContent = '구 전체';
+      dong.appendChild(first);
+      (dongs[gu.value] || []).forEach(function (it) {
+        var o = document.createElement('option');
+        o.value = it.code;
+        o.textContent = it.name;
+        if (it.code === keep) o.selected = true;
+        dong.appendChild(o);
+      });
+    }
+    gu.addEventListener('change', function () { dong.removeAttribute('data-selected'); dong.value = ''; fill(); });
+    fill();
+  });
+})();

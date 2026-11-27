@@ -10,7 +10,9 @@ from datetime import datetime
 import pandas as pd
 
 from . import analysis
-from .config import DATA_BASE_MONTH, GWANGJU_GU, LOAD_REGIONS, STORE_CSV, region_of
+from .config import (
+    DATA_BASE_MONTH, GWANGJU_GU, LOAD_REGIONS, POPULATION_CSV, STORE_CSV, region_of,
+)
 from .db import replace_tables
 
 # CSV 컬럼 -> stores 컬럼. 필요한 컬럼만 읽는다.
@@ -31,6 +33,20 @@ COLUMN_MAP = {
     "경도": "lon",
     "위도": "lat",
 }
+
+
+def read_roads(path, store_ids) -> pd.DataFrame:
+    """도로명주소에서 도로명만 뽑는다. 예: '… 동구 동명로 21' -> '동명로'."""
+    df = pd.read_csv(path, encoding="utf-8-sig", dtype=str, usecols=["상가업소번호", "도로명주소"])
+    df = df[df["상가업소번호"].isin(set(store_ids))].drop_duplicates("상가업소번호")
+    toks = df["도로명주소"].fillna("").str.split()
+    road = toks.map(lambda t: t[2] if len(t) >= 4 else (t[-1] if t else None))
+    return pd.DataFrame({"store_id": df["상가업소번호"].to_numpy(), "road": road.to_numpy()})
+
+
+def read_population(path=POPULATION_CSV) -> pd.DataFrame:
+    df = pd.read_csv(path, encoding="utf-8-sig", dtype={"adong_code": str, "sigungu_code": str})
+    return df[["adong_code", "sigungu_code", "adong_name", "population", "households", "base_month"]]
 
 
 def read_csv(path=STORE_CSV) -> pd.DataFrame:
@@ -72,11 +88,18 @@ def main(path=None) -> None:
         for name, f in part.items():
             frames[name] = pd.concat([frames[name], f]) if name in frames else f
 
+    frames["store_road"] = read_roads(path, stores["store_id"])
+    frames["dong_population"] = read_population()
+    missing = set(stores["adong_code"]) - set(frames["dong_population"]["adong_code"])
+    if missing:
+        print(f"  주의: 인구 자료에 없는 행정동 {len(missing)}개 {sorted(missing)[:5]}")
+
     frames["data_meta"] = pd.DataFrame([
         ("base_month", DATA_BASE_MONTH),
         ("source_file", str(path).replace("\\", "/").split("/")[-1]),
         ("loaded_at", datetime.now().isoformat(timespec="seconds")),
         ("store_rows", str(len(stores))),
+        ("population_month", str(frames["dong_population"]["base_month"].iloc[0])),
     ], columns=["key", "value"])
 
     replace_tables(frames)

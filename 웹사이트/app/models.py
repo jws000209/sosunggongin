@@ -88,6 +88,24 @@ class LocationQuotient(Base):
     lq = Column(Float)
 
 
+class StoreRoad(Base):
+    """점포의 도로명(보고서의 밀집 구역 이름에 쓴다). stores 구조를 바꾸지 않으려고 따로 둔다."""
+    __tablename__ = "store_road"
+    store_id = Column(String(30), primary_key=True)
+    road = Column(String(60))
+
+
+class DongPopulation(Base):
+    """행정동별 주민등록 인구(행정안전부). data/dong_population.csv에서 적재한다."""
+    __tablename__ = "dong_population"
+    adong_code = Column(String(10), primary_key=True)
+    sigungu_code = Column(String(5), nullable=False)
+    adong_name = Column(String(30), nullable=False)
+    population = Column(Integer, nullable=False)
+    households = Column(Integer, nullable=False)
+    base_month = Column(String(7), nullable=False)        # 예: 2026-10
+
+
 class DataMeta(Base):
     __tablename__ = "data_meta"
     key = Column(String(40), primary_key=True)
@@ -97,7 +115,8 @@ class DataMeta(Base):
 # 교체·재적재 대상 테이블(의존 순서)
 DATA_TABLES = [
     "stores", "metric_store_grid", "metric_grid", "metric_competition",
-    "metric_comp_summary", "metric_diversity", "metric_lq", "data_meta",
+    "metric_comp_summary", "metric_diversity", "metric_lq", "store_road", "dong_population",
+    "data_meta",
 ]
 
 
@@ -115,6 +134,10 @@ class Lead(Base):
     industry_level = Column(String(5), nullable=False)    # sub / large
     industry_code = Column(String(8), nullable=False)
     industry_name = Column(String(60), nullable=False)
+    # 아래 3개는 2026-11-27 추가. 기존 DB에는 db.init_db가 열을 붙인다.
+    adong_code = Column(String(10))                       # 관심 동(선택)
+    adong_name = Column(String(30))
+    access_token = Column(String(64), index=True)         # 보고서 열람 키(쿠키·링크에 싣는다)
 
 
 class ContentRequest(Base):

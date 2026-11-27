@@ -8,6 +8,13 @@
 </section>
 {{ m.free_summary(gu_name, s.overview, s.selected, s.large_composition, s.food_mid_composition,
                   s.competition, s.sel, s.comp_available) }}
+{% if dong %}
+<section class="card">
+  <h2>{{ dong.name }} · {{ industry[2] }} 상권 분석 보고서</h2>
+  <p>선택하신 동의 점포 수, 광주 안 순위, 입지계수를 한 장으로 정리했습니다. PDF로 저장할 수 있습니다.</p>
+  <a class="btn" href="/report?dong={{ dong.code }}&industry={{ industry[1] }}&tier=free">보고서 보기</a>
+</section>
+{% endif %}
 <section class="card">
   <p>행정동별 현황과 점포가 몰린 구역까지 보려면 상세 분석 보고서를 이용해 주세요.</p>
   <a class="btn" href="/analysis?gu={{ gu }}{% if industry[0] == 'sub' %}&sub={{ industry[1] }}{% else %}&large={{ industry[1] }}{% endif %}">상권분석 화면으로 가기</a>

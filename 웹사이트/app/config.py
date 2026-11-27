@@ -18,6 +18,7 @@ DEFAULT_STORE_CSV = (
 STORE_CSV = Path(os.environ.get("SSG_STORE_CSV") or DEFAULT_STORE_CSV)
 
 DATA_BASE_MONTH = "2026-09"   # 상가(상권)정보 기준 시점
+POPULATION_CSV = Path(os.environ.get("SSG_POPULATION_CSV") or BASE_DIR / "data" / "dong_population.csv")
 
 # --- 지역 구분: 시도명이 전 행 같으므로 시군구코드로 가른다 ---
 GWANGJU_GU = {
@@ -48,6 +49,17 @@ M_PER_DEG = 111194.9                   # 위도 1도당 미터
 DIVERSITY_MIN_STORES = 300             # 업종 다양성 순위에 쓰는 최소 점포 수
 GRADE_LOW_BELOW = 33                   # 백분위 33 미만 낮음
 GRADE_HIGH_FROM = 67                   # 67 이상 높음 (보고서 9.1 임시 기준)
+
+
+# --- 행정동 보고서 상수 (보고서 「산식과 기준」에 그대로 인쇄된다. 2026-11-27 초안, 미검증) ---
+REPORT_LQ_HIGH = 1.5                   # 입지계수가 이 값 이상이면 밀집
+REPORT_LQ_LOW = 0.8                    # 이 값 미만이면 희소
+REPORT_INFLOW_RATIO = 1 / 3            # 업종 1곳당 주민이 광주 중앙값의 이 비율 미만이면 유입 의존형
+REPORT_CELL_M = 150                    # 밀집 구역 격자 한 변(m)
+REPORT_CELL_MIN = 3                    # 밀집 구역으로 보는 최소 점포 수
+REPORT_NEAR_M = 100                    # 근접 경쟁 반경(m)
+REPORT_SAMPLE = ("12210545", "I21201")   # 랜딩 미리보기에 쓰는 동·업종(동구 동명동, 카페)
+# SSG_CHROME : PDF 변환에 쓸 Chrome/Edge 실행 파일 경로(없으면 자동으로 찾는다)
 
 
 def unlock_all() -> bool:
