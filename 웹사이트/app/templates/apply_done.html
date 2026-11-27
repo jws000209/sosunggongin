@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}신청이 접수되었습니다 - 소성공인{% endblock %}
+{% block content %}
+<section class="hero small">
+  <h1>신청이 접수되었습니다</h1>
+  <p>{{ gu_name }} · {{ industry[2] }}에 대한 무료 요약입니다.</p>
+</section>
+{{ m.free_summary(gu_name, s.overview, s.selected, s.large_composition, s.food_mid_composition,
+                  s.competition, s.sel, s.comp_available) }}
+<section class="card">
+  <p>행정동별 현황과 점포가 몰린 구역까지 보려면 상세 분석 보고서를 이용해 주세요.</p>
+  <a class="btn" href="/analysis?gu={{ gu }}{% if industry[0] == 'sub' %}&sub={{ industry[1] }}{% else %}&large={{ industry[1] }}{% endif %}">상권분석 화면으로 가기</a>
+</section>
+<section class="card">
+  <h2>다음은 릴스 만들기</h2>
+  <p>요즘 인기 있는 영상 형식을 골라 우리 가게용 촬영 가이드를 받아 보세요.</p>
+  <a class="btn" href="/ranking#ranking">트렌드 랭킹 보러 가기</a>
+</section>
+{{ m.limitations(limitations) }}
+{% endblock %}

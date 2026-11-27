@@ -1,0 +1,41 @@
+# 비밀 키
+.env
+*.env
+settings.local.json
+
+# 네이버 로그인 정보가 든 브라우저 프로필
+블로그/*프로필*/
+storage_state.json
+
+# 접속 암호, DB
+phone_password.txt
+phone_url.txt
+*.db
+
+# 촬영 원본과 편집본(사람 얼굴), 남의 영상에서 뽑은 장면
+웹사이트/data/uploads/
+웹사이트/data/edits/
+웹사이트/data/analysis_input/
+
+# 대용량 공공데이터
+데이터/*
+!데이터/광주/
+데이터/광주/*
+!데이터/광주/광주_상권분석보고서_20261124.docx
+*.zip
+
+# 다시 만들어지는 파일
+__pycache__/
+*.pyc
+*.log
+*.lock
+!skills-lock.json
+yt_cache.json
+
+# 열어 둔 문서의 임시 파일
+~$*
+
+# 네이버 아이디가 적힌 기록, 남의 연락처가 든 수집 원자료
+블로그/게시경로_시험기록.md
+숏폼분석/shorts_2weeks.csv
+숏폼분석/숏폼_최근2주_원자료.xlsx

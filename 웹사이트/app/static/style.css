@@ -1,0 +1,41 @@
+/* 동작 확인용 최소 스타일. 화면 디자인은 별도 시안을 따른다. */
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; color: #222; background: #f6f7f9; line-height: 1.6; }
+.site-header { display: flex; justify-content: space-between; align-items: center; padding: 12px 24px; background: #fff; border-bottom: 1px solid #e3e6ea; }
+.site-header .brand { font-weight: 700; font-size: 20px; color: #1b4d8f; text-decoration: none; }
+.site-header nav a { margin-left: 16px; color: #333; text-decoration: none; }
+main { max-width: 1000px; margin: 0 auto; padding: 16px; }
+.hero { padding: 40px 16px; text-align: center; }
+.hero.small { padding: 20px 16px; }
+.hero h1 { margin: 0 0 12px; font-size: 28px; }
+.card { background: #fff; border: 1px solid #e3e6ea; border-radius: 8px; padding: 18px 20px; margin: 14px 0; }
+.card h2 { margin: 0 0 10px; font-size: 19px; }
+.card h3 { margin: 12px 0 6px; font-size: 15px; }
+.section-title { margin: 24px 0 0; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+@media (max-width: 720px) { .two-col { grid-template-columns: 1fr; } }
+.btn { display: inline-block; padding: 10px 20px; background: #1b4d8f; color: #fff; border: 0; border-radius: 6px; font-size: 15px; cursor: pointer; text-decoration: none; }
+.form { display: grid; gap: 12px; max-width: 480px; }
+.form.inline { max-width: none; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); align-items: end; }
+.form label { display: grid; gap: 4px; font-size: 14px; }
+input, select { padding: 8px; border: 1px solid #c8ccd2; border-radius: 6px; font-size: 15px; font-family: inherit; }
+.hint, .muted, .privacy { font-size: 13px; color: #666; }
+.privacy { margin-top: 12px; }
+.errors { color: #b3261e; padding-left: 18px; }
+.lead { font-size: 16px; }
+.bars { list-style: none; margin: 0; padding: 0; }
+.bars li { display: grid; grid-template-columns: 90px 1fr 110px; gap: 8px; align-items: center; font-size: 13px; margin: 4px 0; }
+.bar-track { background: #eceff3; border-radius: 4px; height: 12px; overflow: hidden; }
+.bar-fill { display: block; height: 100%; background: #3f7fd0; }
+.bar-val { text-align: right; color: #444; }
+.grade { display: inline-block; padding: 1px 10px; border-radius: 10px; font-weight: 700; color: #fff; }
+.grade-low { background: #2e8b57; }
+.grade-mid { background: #b8860b; }
+.grade-high { background: #c0392b; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { padding: 6px 8px; border-bottom: 1px solid #eceff3; text-align: left; }
+th.r, td.r { text-align: right; }
+tr.hl td { background: #eef4fc; font-weight: 600; }
+.locked { background: #f1f2f4; border-style: dashed; }
+.notes ul { margin: 0; padding-left: 20px; font-size: 14px; color: #444; }
+.site-footer { text-align: center; font-size: 12px; color: #777; padding: 24px 16px; }

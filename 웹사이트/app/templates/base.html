@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}소성공인{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="/">소성공인</a>
+  <nav>
+    <a href="/analysis">상권분석</a>
+    <a href="/#apply">무료 신청</a>
+  </nav>
+</header>
+<main>
+{% block content %}{% endblock %}
+</main>
+<footer class="site-footer">
+  <p>자료: 소상공인시장진흥공단 상가(상권)정보, 기준 {{ data.get('base_month', '-') }}.
+     광주 5개 구(동구·서구·남구·북구·광산구) 점포 {{ data.get('store_rows', '0')|num }}곳을 기준으로 합니다.</p>
+</footer>
+<script src="/static/app.js"></script>
+</body>
+</html>

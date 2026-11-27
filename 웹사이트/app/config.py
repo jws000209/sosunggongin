@@ -1,0 +1,54 @@
+"""설정과 상수. 비밀값은 코드에 두지 않고 환경변수 이름만 적는다."""
+import os
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parent.parent          # 웹사이트\
+PROJECT_DIR = BASE_DIR.parent                               # 소성공인\
+
+# --- 환경변수 (모두 선택. 없으면 기본값) ---
+# SSG_DATABASE_URL : DB 접속 문자열 (기본 SQLite, 웹사이트\data\sosung.db)
+# SSG_STORE_CSV    : 상가(상권)정보 CSV 경로 (기본 데이터\광주\...)
+# SSG_UNLOCK_ALL   : "1"이면 상세 분석 보고서를 해제 상태로 본다(점검용)
+DATABASE_URL = os.environ.get("SSG_DATABASE_URL") or f"sqlite:///{(BASE_DIR / 'data' / 'sosung.db').as_posix()}"
+
+DEFAULT_STORE_CSV = (
+    PROJECT_DIR / "데이터" / "광주" / "소상공인시장진흥공단_상가(상권)정보_20260930"
+    / "소상공인시장진흥공단_상가(상권)정보_전남광주_202609.csv"
+)
+STORE_CSV = Path(os.environ.get("SSG_STORE_CSV") or DEFAULT_STORE_CSV)
+
+DATA_BASE_MONTH = "2026-09"   # 상가(상권)정보 기준 시점
+
+# --- 지역 구분: 시도명이 전 행 같으므로 시군구코드로 가른다 ---
+GWANGJU_GU = {
+    "12210": "동구",
+    "12240": "서구",
+    "12270": "남구",
+    "12300": "북구",
+    "12330": "광산구",
+}
+# 적재할 지역. 전남을 추가하려면 "전남"을 넣으면 된다(나머지 시군구가 전남).
+LOAD_REGIONS = ("광주",)
+
+
+def region_of(sigungu_code: str) -> str:
+    return "광주" if sigungu_code in GWANGJU_GU else "전남"
+
+
+# --- 분석 상수 (보고서 부록 A) ---
+FOOD_LARGE_CODE = "I2"                 # 음식
+COMP_SUB_CODES = (                     # 경쟁 강도·입지 계수 대상 소분류 14종
+    "I21201", "I20101", "I20107", "I21006", "I21007", "I21001", "I21104",
+    "S20701", "S20702", "S20703", "G20405", "P10603", "R10307", "P10501",
+)
+COMP_RADIUS_M = 300
+GRID_SIZE_M = 250
+LAT_REF = 35.15                        # 평면 근사 기준 위도
+M_PER_DEG = 111194.9                   # 위도 1도당 미터
+DIVERSITY_MIN_STORES = 300             # 업종 다양성 순위에 쓰는 최소 점포 수
+GRADE_LOW_BELOW = 33                   # 백분위 33 미만 낮음
+GRADE_HIGH_FROM = 67                   # 67 이상 높음 (보고서 9.1 임시 기준)
+
+
+def unlock_all() -> bool:
+    return os.environ.get("SSG_UNLOCK_ALL") == "1"
