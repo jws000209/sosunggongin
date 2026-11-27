@@ -17,6 +17,7 @@ from .prompts import ANALYSIS_MODEL
 
 ANALYSIS_DIR = BASE_DIR / "data" / "analysis"
 ANALYSIS_INPUT_DIR = BASE_DIR / "data" / "analysis_input"
+LIST_PATH = BASE_DIR / "data" / "trend_videos.json"     # DB는 저장소에 없으므로 영상 목록만 따로 둔다
 
 FIELD_ALIAS = {"요리": "음식", "음식·맛집": "음식", "음식 · 맛집": "음식", "맛집": "음식",
                "챌린지·밈": None, "챌린지 · 밈": None}
@@ -212,6 +213,44 @@ def import_analysis(db: Session, vid: int, path: str | Path) -> TrendVideo:
     db.commit()
     db.refresh(row)
     return row
+
+
+# ---------------- 영상 목록 파일(DB 없이 받은 사람이 같은 랭킹을 만들 수 있게) ----------------
+def export_list(db: Session, path: str | Path = LIST_PATH) -> int:
+    """trend_videos 테이블만 파일로 쓴다. 신청자 정보 같은 다른 테이블은 넣지 않는다."""
+    out = []
+    for row in db.execute(select(TrendVideo).order_by(TrendVideo.id)).scalars():
+        item = {c.name: getattr(row, c.name) for c in TrendVideo.__table__.columns}
+        item["analysis_json"] = _analysis(row)
+        out.append({k: v.isoformat() if isinstance(v, datetime) else v for k, v in item.items()})
+    Path(path).write_text(json.dumps(out, ensure_ascii=False, indent=1) + chr(10), encoding="utf-8")
+    return len(out)
+
+
+def import_list(db: Session, path: str | Path = LIST_PATH) -> tuple[int, int]:
+    """목록 파일의 영상 중 DB에 없는 것만 넣는다. 이미 있는 영상은 건드리지 않는다. (넣은 수, 건너뛴 수)"""
+    added = skipped = 0
+    for item in json.loads(Path(path).read_text(encoding="utf-8")):
+        if db.execute(select(TrendVideo).where(
+                TrendVideo.platform == item["platform"], TrendVideo.video_id == item["video_id"])).first():
+            skipped += 1
+            continue
+        if not item["url"].startswith("https://") or (item["embed_url"] and not item["embed_url"].startswith("https://")):
+            raise ValueError(f"https 주소가 아닙니다: {item['video_id']}")
+        if item["thumbnail_url"] and not net.image_url_ok(item["thumbnail_url"]):
+            raise ValueError(f"허용하지 않는 썸네일 주소입니다: {item['video_id']}")
+        values = {c.name: item.get(c.name) for c in TrendVideo.__table__.columns}
+        if db.get(TrendVideo, values["id"]):
+            values["id"] = None                 # 번호가 겹치면 새 번호를 받는다
+        if values["analysis_json"]:
+            values["analysis_json"] = json.dumps(validate_analysis(values["analysis_json"]), ensure_ascii=False)
+        for key in ("analysis_at", "created_at", "fetched_at"):
+            values[key] = datetime.fromisoformat(values[key]) if values[key] else None
+        db.add(TrendVideo(**values))
+        db.flush()
+        added += 1
+    db.commit()
+    return added, skipped
 
 
 # ---------------- 분석용 근거 이미지(분석용 임시 파일, 웹으로 제공하지 않음) ----------------

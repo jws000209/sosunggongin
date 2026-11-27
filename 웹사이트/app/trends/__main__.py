@@ -3,6 +3,8 @@
   python -m app.trends list
   python -m app.trends frames <id>                       분석용 근거 이미지 받기(유튜브 전용)
   python -m app.trends import-analysis <id> <json 경로>
+  python -m app.trends export-list                       영상 목록을 data/trend_videos.json으로 저장
+  python -m app.trends import-list                       그 파일의 영상을 DB에 넣기(받은 사람용)
 """
 import argparse
 import json
@@ -29,6 +31,8 @@ def main(argv=None) -> int:
     i = sub.add_parser("import-analysis", help="분석 JSON을 검사하고 저장")
     i.add_argument("id", type=int)
     i.add_argument("json_path")
+    sub.add_parser("export-list", help="영상 목록을 data/trend_videos.json으로 저장")
+    sub.add_parser("import-list", help="data/trend_videos.json의 영상을 DB에 넣기")
     args = ap.parse_args(argv)
 
     service.ensure_table()
@@ -53,6 +57,11 @@ def main(argv=None) -> int:
                 print(f"{len(paths)}장 저장: {service.ANALYSIS_INPUT_DIR / row.video_id}")
                 for p in paths:
                     print("  ", p)
+            elif args.cmd == "export-list":
+                print(f"{service.export_list(db)}개 저장: {service.LIST_PATH}")
+            elif args.cmd == "import-list":
+                added, skipped = service.import_list(db)
+                print(f"{added}개 넣음, {skipped}개는 이미 있어 건너뜀")
             elif args.cmd == "import-analysis":
                 row = service.import_analysis(db, args.id, args.json_path)
                 print(f"분석 저장: id={row.id} 모델={row.analysis_model}")

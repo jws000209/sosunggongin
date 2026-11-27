@@ -6,6 +6,12 @@
 4. 상세 보고서 해제 상태로 보기(점검용): 환경변수 `SSG_UNLOCK_ALL=1`을 주고 실행
 5. 모든 명령은 이 `웹사이트` 폴더에서 실행. CSV 경로·DB 주소는 `SSG_STORE_CSV`, `SSG_DATABASE_URL`로 바꿀 수 있음
 
+## 트렌드 영상 목록
+
+DB(`data/sosung.db`)는 저장소에 없습니다. 저장소를 받았으면 서버를 켜기 전에 `python -m app.trends import-list`를 한 번 실행해야 랭킹에 영상이 나옵니다. 영상이나 분석을 바꾼 뒤에는 `python -m app.trends export-list`로 `data/trend_videos.json`을 다시 만들어 함께 올립니다.
+
+상권분석 화면의 데이터(`python -m app.loader`)는 저장소에 없는 CSV가 있어야 합니다.
+
 ## 촬영 가이드 (트렌드 랭킹의 '이걸로 만들기')
 
 - 화면: `/guide/<영상 번호>`, 데이터: `data/guides/<영상 ID>.json`(영상별)과 `_common.json`(공통 원칙·설정·편집 규칙)
