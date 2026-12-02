@@ -21,6 +21,7 @@ h2{font-size:16px;margin:0 0 4px}
 ul{margin:6px 0 10px;padding-left:18px;font-size:13px}
 .btn{display:inline-block;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#fff;border-radius:999px;padding:8px 16px;font:600 13px inherit;cursor:pointer;text-decoration:none;margin:0 6px 6px 0}
 .btn:disabled{opacity:.4;cursor:default}
+textarea{display:block;width:100%;margin:4px 0 8px;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:#07080a;color:#fff;font:13px/1.6 inherit;resize:vertical}
 </style>
 </head>
 <body>
@@ -58,6 +59,20 @@ ul{margin:6px 0 10px;padding-left:18px;font-size:13px}
       .then(load);
   }
 
+  function captionBox(text) {
+    var area = el('textarea', { rows: '4', 'aria-label': '게시글' });
+    area.value = text;
+    var b = el('button', { type: 'button', 'class': 'btn', text: '게시글 복사' });
+    function manual() { area.select(); b.textContent = '선택됐어요. Ctrl+C를 눌러 주세요'; }
+    b.addEventListener('click', function () {
+      if (!navigator.clipboard) return manual();
+      navigator.clipboard.writeText(area.value).then(function () { b.textContent = '복사했어요'; }, manual);
+    });
+    area.addEventListener('input', function () { b.textContent = '게시글 복사'; });
+    return el('div', {}, area, b,
+      el('p', { 'class': 'dim', text: '영상을 저장한 뒤 인스타그램에서 새 릴스로 고르고, 게시글을 붙여 넣어 올려 주세요.' }));
+  }
+
   function card(item) {
     var e = item.edit, busy = e.state === 'queued' || e.state === 'rendering';
     var kind = item.has_agent ? 'agent' : (item.has_draft && !busy ? 'draft' : '');
@@ -75,6 +90,7 @@ ul{margin:6px 0 10px;padding-left:18px;font-size:13px}
       if (kind === 'draft' && e.sound) list.push('다른 사람 말소리가 섞이지 않았는지');
       add(info, el('ul', {}, list.concat(kind === 'draft' ? e.notes || [] : []).map(function (t) { return el('li', { text: t }); })));
       add(info, el('a', { 'class': 'btn', href: url(item, kind) + '&download=1', text: '저장하기' }));
+      if (item.caption) add(info, captionBox(item.caption));
     }
     if (kind === 'agent' && item.has_draft && !busy) add(info, el('a', { 'class': 'btn', href: url(item, 'draft'), target: '_blank', text: '자동 초안 보기' }));
     /* 같은 원본의 초안이 이미 있으면 서버가 다시 만들지 않으므로 버튼도 두지 않는다 */

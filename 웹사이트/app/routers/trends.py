@@ -310,13 +310,15 @@ def list_edits(request: Request, db: Session = Depends(get_db)):
         if video_id not in ids:
             continue
         store = stores.normalize(manifest.get("store"))
+        guide = guides.load(video_id, store)
         try:
             _pick_files(video_id, manifest, {})
             missing = ""
         except HTTPException as e:
             missing = e.detail
         out.append({"trend_id": ids[video_id], "session": manifest["session"], "created_at": manifest.get("created_at"),
-                    "title": manifest.get("guide_title"), "store": store, "store_name": names.get(store, store),
+                    "title": manifest.get("guide_title"), "store": store,
+                    "caption": guide["guide"].get("post_caption") if guide else None, "store_name": names.get(store, store),
                     "missing": missing, "has_agent": auto.video_path(video_id, manifest["session"], "agent") is not None,
                     "has_draft": auto.video_path(video_id, manifest["session"], "draft") is not None,
                     "edit": auto.status(video_id, manifest["session"])})

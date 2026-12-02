@@ -434,6 +434,18 @@
     edit.picks = picks;
     return p;
   }
+  function captionBox(text) {
+    var area = el('textarea', { rows: '5', 'aria-label': '게시글' });
+    area.value = text;
+    var b = el('button', { type: 'button', text: '게시글 복사' });
+    function manual() { area.select(); b.textContent = '길게 눌러 복사해 주세요'; }
+    b.addEventListener('click', function () {
+      if (!navigator.clipboard) return manual();
+      navigator.clipboard.writeText(area.value).then(function () { b.textContent = '복사했어요'; }, manual);
+    });
+    area.addEventListener('input', function () { b.textContent = '게시글 복사'; });
+    return [area, b, el('p', { 'class': 'dim', text: '영상을 저장한 뒤 인스타그램에서 새 릴스로 고르고, 게시글을 붙여 넣어 올려 주세요.' })];
+  }
   /* 상태가 바뀔 때만 다시 그린다(재생 중인 영상을 건드리지 않는다) */
   function showEdit() {
     var box = $('editbox'); if (!box) return;
@@ -459,6 +471,7 @@
       add(box, el('video', { src: src, controls: '', playsinline: '', preload: 'metadata' }));
       add(box, el('p', { 'class': 'dim', text: d.agent ? '다듬은 편집본입니다.' : '자동 초안입니다. 가이드 순서대로 자르고 자막을 넣었습니다.' }));
       add(box, el('p', {}, el('a', { href: src + '&download=1', text: '폰에 저장' })));
+      if (guide.post_caption) add(box, captionBox(guide.post_caption));
       add(box, el('p', { text: '올리기 전에 확인하세요' }));
       var list = ['자막 내용이 화면과 맞는지', '자막이 얼굴이나 상품을 가리지 않는지', '다른 상표, 개인정보, 허락받지 않은 사람 얼굴이 없는지'];
       if (d.sound) list.push('다른 사람 말소리가 섞이지 않았는지');
