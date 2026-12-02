@@ -1,0 +1,9 @@
+<section class="hero small admin-hero">
+  <h1>관리자</h1>
+</section>
+<div class="stat-row">
+  <div class="stat"><span class="stat-n">{{ counts.leads|num }}</span><span class="stat-l">무료 신청자</span></div>
+  <div class="stat"><span class="stat-n">{{ counts.requests|num }}</span><span class="stat-l">콘텐츠 신청</span></div>
+  <div class="stat"><span class="stat-n">{{ counts.by_status['접수']|num }}</span><span class="stat-l">처리 대기(접수)</span></div>
+  <div class="stat"><span class="stat-n">{{ counts.by_status['생성 중']|num }}</span><span class="stat-l">생성 중</span></div>
+</div>

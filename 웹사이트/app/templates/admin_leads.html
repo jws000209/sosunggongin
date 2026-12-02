@@ -1,0 +1,23 @@
+{% extends "admin_base.html" %}
+{% block title %}무료 신청자 - 관리자{% endblock %}
+{% block content %}
+{% include "_admin_summary.html" %}
+<section class="card">
+  <h2>무료 신청자 <span class="muted">총 {{ counts.leads|num }}명 · 최신순</span></h2>
+  <table>
+    <thead><tr><th class="r">번호</th><th>신청 일시</th><th>이름</th><th>연락처</th><th>이메일</th><th>관심 구</th><th>관심 업종</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>
+        <td class="r">{{ r.id }}</td><td>{{ r.created_at|kst }}</td><td>{{ r.name }}</td>
+        <td>{{ r.phone or '-' }}</td><td>{{ r.email or '-' }}</td>
+        <td>{{ r.sigungu_code|gu }}</td><td>{{ r.industry_name }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="7" class="empty">아직 신청한 분이 없습니다.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% set base = '/admin/leads?' %}{% include "_admin_pager.html" %}
+</section>
+{% endblock %}

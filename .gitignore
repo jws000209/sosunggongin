@@ -9,6 +9,7 @@ storage_state.json
 
 # 접속 암호, DB
 phone_password.txt
+admin_password.txt
 phone_url.txt
 *.db
 
@@ -39,3 +40,6 @@ yt_cache.json
 블로그/게시경로_시험기록.md
 숏폼분석/shorts_2weeks.csv
 숏폼분석/숏폼_최근2주_원자료.xlsx
+
+# 실제 업체 사진으로 만든 게시물
+콘텐츠/

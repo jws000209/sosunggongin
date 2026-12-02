@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block head %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+{% block nav %}
+  {% if tab %}
+  <a href="/admin/leads" {% if tab == 'leads' %}class="on"{% endif %}>무료 신청자</a>
+  <a href="/admin/requests" {% if tab == 'requests' %}class="on"{% endif %}>콘텐츠 신청</a>
+  <form method="post" action="/admin/logout" class="inline-form"><button type="submit" class="link-btn">로그아웃</button></form>
+  {% endif %}
+{% endblock %}
+{% block footer %}{% endblock %}

@@ -127,7 +127,7 @@ def static_page(path: str) -> str:
     page = get(path).text
     css = get("/static/style.css").text
     app_js = get("/static/app.js").text
-    page = swap(page, '<link rel="stylesheet" href="/static/style.css">', f"<style>\n{css}\n</style>")
+    page = swap(page, '<link rel="stylesheet" href="/static/style.css?v=4">', f"<style>\n{css}\n</style>")
     page = swap(page, '<script src="/static/app.js"></script>',
                 f"<script>\n{app_js}\n</script>\n<script>document.addEventListener('submit',function(e){{e.preventDefault();"
                 "alert('저장본에서는 신청과 조회가 동작하지 않습니다.');});</script>")
