@@ -6,6 +6,10 @@
 4. 상세 보고서 해제 상태로 보기(점검용): 환경변수 `SSG_UNLOCK_ALL=1`을 주고 실행
 5. 모든 명령은 이 `웹사이트` 폴더에서 실행. CSV 경로·DB 주소는 `SSG_STORE_CSV`, `SSG_DATABASE_URL`로 바꿀 수 있음
 
+## 카드뉴스 확인·승인
+
+사진과 가게 사실로 카드뉴스를 만들고(`python -m app.cardnews ...`, 자세한 내용은 `app/cardnews/README.md`), 사이트에 로그인한 가게 주인 또는 팀 담당자가 `/app/cards`에서 확인·승인합니다. 승인 전 카드에는 큰 '미승인' 표시가 찍히고 승인하면 지워집니다. 팀 담당자는 환경변수 `SSG_STAFF_MEMBER_IDS`(회원 번호, 쉼표로 구분)로 지정합니다. 작업 폴더 `data/cardnews/`는 저장소에 올라가지 않습니다.
+
 ## 트렌드 영상 목록
 
 DB(`data/sosung.db`)는 저장소에 없습니다. 저장소를 받았으면 서버를 켜기 전에 `python -m app.trends import-list`를 한 번 실행해야 랭킹에 영상이 나옵니다. 영상이나 분석을 바꾼 뒤에는 `python -m app.trends export-list`로 `data/trend_videos.json`을 다시 만들어 함께 올립니다.
