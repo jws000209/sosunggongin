@@ -23,6 +23,8 @@ PASSWORD_FILE = BASE_DIR / "data" / "admin_password.txt"   # 웹으로 제공하
 COOKIE = "ssg_admin"
 SESSION_SECONDS = 8 * 3600
 PAGE_SIZE = 50
+MAX_PAGE = 100000                                           # 너무 큰 쪽 번호가 DB 오류가 되지 않게
+MAX_ID = 2**31 - 1
 STATUSES = ["접수", "생성 중", "게시 완료", "실패"]
 _ALPHABET = "abcdefghjkmnpqrstuvwxyz23456789"               # 헷갈리는 글자 제외
 _fails: dict[str, list[float]] = {}                         # 접속 주소별 로그인 실패 시각
@@ -61,6 +63,7 @@ def require_admin(request: Request) -> None:
 def _page(request: Request, name: str, status_code: int = 200, **ctx):
     resp = templates.TemplateResponse(request, name, {"request": request, **ctx}, status_code=status_code)
     resp.headers["Cache-Control"] = "no-store"
+    resp.headers["X-Robots-Tag"] = "noindex, nofollow"
     return resp
 
 
@@ -112,7 +115,7 @@ def home(_: None = Depends(require_admin)):
 @router.get("/leads")
 def leads(request: Request, page: int = 1, db: Session = Depends(get_db), _: None = Depends(require_admin)):
     c = _counts(db)
-    page = max(page, 1)
+    page = min(max(page, 1), MAX_PAGE)
     rows = db.execute(select(Lead).order_by(Lead.created_at.desc(), Lead.id.desc())
                       .limit(PAGE_SIZE).offset((page - 1) * PAGE_SIZE)).scalars().all()
     return _page(request, "admin_leads.html", tab="leads", counts=c, rows=rows, page=page,
@@ -124,7 +127,7 @@ def requests_list(request: Request, status: str = "", page: int = 1,
                   db: Session = Depends(get_db), _: None = Depends(require_admin)):
     c = _counts(db)
     status = status if status in STATUSES else ""
-    page = max(page, 1)
+    page = min(max(page, 1), MAX_PAGE)
     q = select(ContentRequest)
     if status:
         q = q.where(ContentRequest.status == status)
@@ -140,7 +143,7 @@ def set_status(rid: int, status: str = Form(""), back: str = Form(""),
                db: Session = Depends(get_db), _: None = Depends(require_admin)):
     if status not in STATUSES:
         raise HTTPException(400, "상태 값이 올바르지 않습니다.")
-    row = db.get(ContentRequest, rid)
+    row = db.get(ContentRequest, rid) if 0 < rid <= MAX_ID else None
     if not row:
         raise HTTPException(404, "신청 건을 찾을 수 없습니다.")
     row.status = status

@@ -16,7 +16,7 @@
     {% for r in rows %}
       <tr>
         <td class="r">{{ r.id }}</td><td>{{ r.created_at|kst }}</td>
-        <td>{{ r.requester_name or '-' }}<br><span class="muted">{{ r.contact or '' }}</span></td>
+        <td>{{ r.requester_name or '-' }}<br><span class="muted">{{ r.contact or '-' }}</span></td>
         <td>{{ r.content_type }}</td>
         <td>{{ r.sigungu_code|gu }}<br><span class="muted">{{ r.industry_name or '-' }}</span></td>
         <td class="note-cell">{{ r.note or '-' }}</td>
