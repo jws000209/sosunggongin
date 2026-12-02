@@ -85,11 +85,11 @@
         '<span class="tag ' + (S.isPaid() ? 'paid">유료 플랜' : 'free">무료 플랜') + '</span>' +
         '<span class="who faint">' + S.esc(m.name) + ' 님</span>' +
         '<button type="button" class="btn ghost sm" data-logout>로그아웃</button>'
-      : '<a class="btn ghost sm" href="login.html">로그인</a><a class="btn sm" href="signup.html">무료로 가입</a>';
+      : '<a class="btn sm" href="login.html">로그인</a>';
     el.className = 'top';
     el.innerHTML = '<div class="wrap"><a class="brand" href="index.html">' + SYM + '소성공인</a><nav aria-label="서비스 메뉴">' + links +
       '</nav><div class="me">' + right + '<button type="button" class="burger" aria-label="메뉴 열기" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div></div>' +
-      '<div class="mnav">' + links + (m ? '<a href="#" data-logout>로그아웃</a>' : '<a href="login.html">로그인</a><a href="signup.html">무료로 가입</a>') + '</div>';
+      '<div class="mnav">' + links + (m ? '<a href="#" data-logout>로그아웃</a>' : '<a href="login.html">로그인</a>') + '</div>';
     var b = el.querySelector('.burger'), mn = el.querySelector('.mnav');
     b.addEventListener('click', function () { var o = mn.classList.toggle('open'); b.setAttribute('aria-expanded', o); });
     el.querySelectorAll('[data-logout]').forEach(function (lo) {

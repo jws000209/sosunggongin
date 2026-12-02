@@ -12,9 +12,6 @@
 .tokbox{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
 .tokbox .n{font-size:30px;font-weight:700;letter-spacing:-.02em}
 .tokbox .n small{font-size:15px;color:var(--mute);font-weight:500}
-.dots{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;max-width:360px}
-.dots i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.12)}
-.dots i.on{background:var(--cyan)}
 .thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .thumbs img{width:64px;height:64px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
 .drop{border:1px dashed rgba(255,255,255,.25);border-radius:14px;padding:18px;text-align:center;font-size:14px;color:var(--mute);cursor:pointer;display:block}
@@ -43,7 +40,6 @@
       <div>
         <div class="faint">이번 주 남은 토큰 · 게시글 1개에 1토큰</div>
         <div class="n" id="tok-n"></div>
-        <div class="dots" id="dots" aria-hidden="true"></div>
       </div>
       <div style="text-align:right">
         <div class="faint" id="refill"></div>
@@ -86,8 +82,6 @@ SSG.ready(function () {
   function tokens() {
     var left = SSG.left(), q = SSG.quota();
     document.getElementById('tok-n').innerHTML = left + '<small> / ' + q + '개</small>';
-    var dots = ''; for (var i = 0; i < q; i++) dots += '<i class="' + (i < left ? 'on' : '') + '"></i>';
-    document.getElementById('dots').innerHTML = dots;
     document.getElementById('refill').textContent = '다음 충전 ' + SSG.nextRefill() + ' · ' + q + '개로';
     document.getElementById('tok-up').innerHTML = SSG.isPaid() ? '<span class="tag paid">유료 플랜 · 주 50개</span>' : '<a class="btn sm" href="plans.html">주 50개로 늘리기</a>';
     var pill = document.querySelector('.tok-pill'); if (pill) pill.innerHTML = '<i></i>토큰 ' + left + ' / ' + q;
