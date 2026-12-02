@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>상권 보고서 · 소성공인</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css">
+<style>
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.pick{margin-top:22px;display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.pick .field{min-width:160px}
+.sec{margin-top:16px}
+.sec h2{margin:0;font-size:18px;letter-spacing:-.01em;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sec h2 small{font-size:12px;font-weight:500;color:var(--faint)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.line{margin-top:14px;font-size:15px;line-height:1.7}
+.line b{color:var(--cyan-l)}
+tr.me td{background:rgba(0,210,255,.08)}
+tr.me td:first-child{font-weight:700}
+.divider{margin:34px 0 6px;display:flex;align-items:center;gap:12px;font-size:13px;color:var(--faint)}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--line)}
+.cta-row{margin-top:16px;border-radius:20px;padding:22px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+ul.notes{margin:10px 0 0;padding-left:18px;font-size:13px;color:var(--mute);line-height:1.8}
+@media (max-width:760px){.two{grid-template-columns:1fr}.pick .field{min-width:0;flex:1}}
+@media print{body::before,.top,.demo-bar,.pick,.cta-row,footer{display:none!important}body{background:#fff;color:#000}.glass{box-shadow:none;border:1px solid #ccc}.glass::before{display:none}.muted,.faint,.src{color:#444}.shiny{-webkit-text-fill-color:#000;color:#000}}
+</style>
+</head>
+<body data-page="report" data-need="member" data-title="상권 보고서">
+<header id="top"></header>
+<main id="main">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <div class="eyebrow" id="eb">상권 보고서</div>
+        <h1 class="page" id="title"></h1>
+      </div>
+      <div id="head-act"></div>
+    </div>
+
+    <div class="pick">
+      <div class="field"><label for="gu">구</label>
+        <select id="gu"><option>동구</option><option disabled>서구 (시안 자료 없음)</option><option disabled>남구 (시안 자료 없음)</option><option disabled>북구 (시안 자료 없음)</option><option disabled>광산구 (시안 자료 없음)</option></select></div>
+      <div class="field"><label for="ind">업종</label>
+        <select id="ind"><option value="백반/한정식">음식점 · 백반/한정식</option><option value="카페">카페</option><option value="빵/도넛">베이커리 · 빵/도넛</option><option value="요리 주점">주점 · 요리 주점</option></select></div>
+    </div>
+    <p class="faint" id="sample-note" style="margin-top:10px"></p>
+
+    <!-- ① 무료: 요약 -->
+    <div class="divider">요약 · 모든 회원</div>
+    <section class="sec">
+      <div class="kpis">
+        <div class="kpi glass"><div class="k">동구 점포</div><div class="v">9,490<small>곳</small></div></div>
+        <div class="kpi glass"><div class="k">그중 음식점</div><div class="v">2,671<small>곳 · 28.1%</small></div></div>
+        <div class="kpi glass"><div class="k">행정동</div><div class="v">13<small>개</small></div></div>
+      </div>
+    </section>
+    <div class="two">
+      <section class="sec card glass">
+        <h2>업종 대분류 구성 <small>동구 전체</small></h2>
+        <ul class="bars" style="margin-top:16px" id="b-large"></ul>
+      </section>
+      <section class="sec card glass">
+        <h2>음식점 안에서는 <small>동구 음식점 2,671곳</small></h2>
+        <ul class="bars" style="margin-top:16px" id="b-food"></ul>
+      </section>
+    </div>
+    <section class="sec card glass">
+      <h2>내 업종 한 줄 <small id="comp-sub"></small></h2>
+      <p class="line" id="comp-line"></p>
+    </section>
+
+    <!-- ② 유료: 상세 (무료는 모자이크) -->
+    <div class="divider">상세 · 유료 플랜</div>
+    <div id="detail-wrap">
+      <div id="detail">
+        <div class="two">
+          <section class="sec card glass">
+            <h2>구별 경쟁 강도 <small>반경 300m 안 같은 업종 점포 수, 중앙값</small></h2>
+            <table style="margin-top:12px"><thead><tr><th>구</th><th class="r">중앙값</th></tr></thead><tbody id="t-comp"></tbody></table>
+            <p class="src" id="comp-all" style="margin:10px 0 0"></p>
+          </section>
+          <section class="sec card glass">
+            <h2>입지 계수 <small>동구, 창업 관심 업종</small></h2>
+            <p class="faint" style="margin:6px 0 0">1보다 크면 광주 평균보다 이 업종이 몰려 있다는 뜻</p>
+            <table style="margin-top:8px"><thead><tr><th>업종</th><th class="r">입지 계수</th></tr></thead><tbody id="t-lq"></tbody></table>
+          </section>
+        </div>
+        <section class="sec card glass">
+          <h2>점포가 몰린 곳 <small>동구에서 점포가 가장 많은 동 · 약 250m 핵심 구역</small></h2>
+          <p class="line" style="margin-top:10px">동구에서 점포가 가장 많은 동은 <b>충장동(3,388곳)</b>입니다. 음식점 826곳(24%), 카페 160곳, 업종 다양성 3.29.</p>
+          <table style="margin-top:8px"><thead><tr><th>구역 중심(위도, 경도)</th><th class="r">점포</th><th class="r">음식점</th><th>많은 업종</th></tr></thead>
+            <tbody>
+              <tr><td>35.1466, 126.9173</td><td class="r">322</td><td class="r">89</td><td>여성 의류 25 · 기타 의류 24 · 카페 20</td></tr>
+              <tr><td>35.1489, 126.9200</td><td class="r">316</td><td class="r">37</td><td>기타 의류 69 · 여성 의류 29 · 신발 16</td></tr>
+              <tr><td>35.1489, 126.9145</td><td class="r">306</td><td class="r">49</td><td>기타 의류 47 · 시계/귀금속 43 · 여성 의류 28</td></tr>
+              <tr><td>35.1466, 126.9145</td><td class="r">302</td><td class="r">50</td><td>여성 의류 51 · 기타 의류 49 · 남성 의류 22</td></tr>
+            </tbody></table>
+          <p class="line" style="margin-top:12px">음식점이 가장 몰린 구역도 충장동(35.1489, 126.9228)입니다. 전체 192곳 중 음식점 115곳이고, 백반/한정식 29 · 카페 14 · 사진촬영업 13 순입니다.</p>
+        </section>
+      </div>
+    </div>
+
+    <section class="sec card glass">
+      <h2>읽을 때 알아 두실 점</h2>
+      <ul class="notes">
+        <li>점포가 많다고 장사가 잘 된다는 뜻은 아닙니다. 매출·폐업 정보가 없습니다.</li>
+        <li>같은 업종이 적다고 기회라는 뜻도 아닙니다. 수요가 적어서일 수 있습니다.</li>
+        <li>2026년 9월 한 시점의 자료라 새로 생기고 사라지는 흐름은 볼 수 없습니다.</li>
+        <li>행정동 경계와 실제 상권 경계는 다릅니다. 250m 구역과 반경 300m는 계산을 위한 기준입니다.</li>
+      </ul>
+      <p class="src" style="margin:12px 0 0">자료: 소상공인시장진흥공단 상가(상권)정보(공공데이터포털), 기준 2026-09. 광주 5개 구 점포 76,445곳. 출처 문서: 광주 상권분석 보고서(2026-11-24), 상권분석 조회 예시(2026-11-27 저장본).</p>
+    </section>
+
+    <div class="cta-row glass">
+      <div><b>이 동네 손님에게 우리 가게를 알려 볼까요?</b><div class="muted" style="font-size:14px;margin-top:4px">사진과 내용만 넣으면 인스타그램·블로그 게시글을 만듭니다.</div></div>
+      <a class="btn" href="posts.html">이 동네에 알리기 →</a>
+    </div>
+  </div>
+</main>
+<footer class="foot"><div class="wrap"><span>© 소성공인 · 팀 개치네쒜 × 오셜</span><a href="index.html">처음 화면</a></div></footer>
+<script src="assets/app.js"></script>
+<script>
+SSG.ready(function () {
+  var m = SSG.member(), paid = SSG.isPaid(), e = SSG.esc;
+  var LARGE = [['소매',2880,30.3],['음식',2671,28.1],['과학·기술',1305,13.8],['수리·개인',884,9.3],['교육',424,4.5],['부동산',375,4.0],['시설관리·임대',360,3.8],['예술·스포츠',310,3.3],['숙박',173,1.8],['보건의료',108,1.1]];
+  var FOOD = [['한식',1033,38.7],['비알코올',572,21.4],['기타 간이',445,16.7],['주점',303,11.3],['서양식',119,4.5],['일식',96,3.6],['중식',71,2.7],['동남아시아',16,0.6],['구내식당·뷔페',16,0.6]];
+  // 반경 300m 같은 업종 점포 수 중앙값: [광주, 동구, 서구, 남구, 북구, 광산구, 광주 점포 수, 상위 10%]
+  var COMP = { '백반/한정식':[22,37,20,21,19,20,4561,48], '카페':[12,28,12,11,11,11,3442,33], '빵/도넛':[4,5,3,4,3,4,819,10], '요리 주점':[12,15,11,10,14,12,1646,37] };
+  var LQ = [['카페',1.34],['백반/한정식',1.14],['김밥/만두/분식',0.95],['빵/도넛',0.95],['요리 주점',0.87],['편의점',0.83],['돼지고기 구이/찜',0.77],['미용실',0.72],['요가/필라테스 학원',0.71],['헬스장',0.68],['피부 관리실',0.64],['치킨',0.59],['입시·교과학원',0.56],['네일숍',0.53]];
+  var GU = ['동구','서구','남구','북구','광산구'];
+
+  var ind = document.getElementById('ind');
+  if (COMP[m.industry]) ind.value = m.industry;
+  document.getElementById('sample-note').textContent = m.gu === '동구'
+    ? '가입할 때 등록한 ' + m.store + '(광주 ' + m.gu + ' ' + m.dong + ') 기준입니다.'
+    : '시안에는 동구 예시 자료만 들어 있어 동구로 보여 드립니다. (등록한 가게: 광주 ' + m.gu + ' ' + m.dong + ')';
+  document.getElementById('head-act').innerHTML = paid
+    ? '<button class="btn ghost sm" type="button" onclick="print()">PDF로 저장</button>'
+    : '<a class="btn sm" href="plans.html">상세 전체 보기</a>';
+
+  function bars(id, rows) {
+    var max = rows[0][2];
+    document.getElementById(id).innerHTML = rows.map(function (r) {
+      return '<li><span>' + r[0] + '</span><span class="t"><i style="width:' + (r[2] / max * 100) + '%"></i></span><span class="v">' + r[1].toLocaleString() + '곳 · ' + r[2] + '%</span></li>';
+    }).join('');
+  }
+  bars('b-large', LARGE); bars('b-food', FOOD);
+
+  function render() {
+    var k = ind.value, c = COMP[k];
+    document.getElementById('title').innerHTML = '광주 동구 · <span class="shiny">' + e(k) + '</span>';
+    document.getElementById('comp-sub').textContent = k;
+    document.getElementById('comp-line').innerHTML = '동구에서 ' + e(k) + ' 한 곳의 반경 300m 안에는 같은 업종 점포가 보통 <b>' + c[1] + '곳</b> 있습니다. 광주 전체는 ' + c[0] + '곳입니다.';
+    document.getElementById('t-comp').innerHTML = GU.map(function (g, i) {
+      return '<tr' + (i === 0 ? ' class="me"' : '') + '><td>' + g + '</td><td class="r">' + c[i + 1] + '곳</td></tr>';
+    }).join('') + '<tr><td>광주 전체</td><td class="r">' + c[0] + '곳</td></tr>';
+    document.getElementById('comp-all').textContent = '광주 ' + k + ' ' + c[6].toLocaleString() + '곳 기준. 상위 10%는 ' + c[7] + '곳 이상.';
+    document.getElementById('t-lq').innerHTML = LQ.map(function (r) {
+      return '<tr' + (r[0] === k ? ' class="me"' : '') + '><td>' + r[0] + '</td><td class="r">' + r[1].toFixed(2) + '</td></tr>';
+    }).join('');
+  }
+  ind.addEventListener('change', render);
+  render();
+
+  if (!paid) {   // 무료: 상세 영역을 모자이크로 가린다
+    var w = document.getElementById('detail-wrap'), d = document.getElementById('detail');
+    w.className = 'locked'; d.className = 'blur'; d.setAttribute('aria-hidden', 'true');
+    var cv = document.createElement('div');
+    cv.className = 'cover';
+    cv.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><b>상세 보고서는 유료 플랜에서 볼 수 있어요</b><span class="muted" style="font-size:14px">구별 경쟁 강도 · 입지 계수 · 점포가 몰린 구역 · PDF 저장</span><a class="btn" href="plans.html">유료 플랜 보기</a>';
+    w.appendChild(cv);
+  }
+});
+</script>
+</body>
+</html>

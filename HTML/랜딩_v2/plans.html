@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>요금제 · 소성공인</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css">
+<style>
+.plans{margin-top:28px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.plan{border-radius:22px;padding:30px;display:flex;flex-direction:column}
+.plan > .tag{align-self:flex-start}
+.plan h2{margin:12px 0 0;font-size:26px}
+.plan .price{margin:6px 0 0;color:var(--mute);font-size:14px}
+.plan ul{list-style:none;margin:20px 0 0;padding:0}
+.plan li{display:flex;justify-content:space-between;gap:16px;padding:13px 0;border-top:1px solid var(--line);font-size:15px}
+.plan li span:last-child{font-weight:600;text-align:right}
+.plan.paid{background:linear-gradient(180deg,rgba(0,210,255,.09),rgba(11,37,81,.2))}
+.plan.paid li span:last-child{color:var(--cyan-l)}
+.plan .act{margin-top:24px}
+.pay{margin-top:16px}
+.cur{font-size:13px;color:var(--faint)}
+@media (max-width:760px){.plans{grid-template-columns:1fr}}
+</style>
+</head>
+<body data-page="plans">
+<header id="top"></header>
+<main id="main">
+  <div class="wrap">
+    <div class="eyebrow">요금제</div>
+    <h1 class="page">가입하면 무료,<br><span class="shiny">더 많이 쓰면 유료.</span></h1>
+    <p class="lead">두 플랜의 차이는 상권 보고서 범위, 매주 받는 게시글 토큰, 릴스 제작기 세 가지뿐입니다.</p>
+
+    <div class="plans">
+      <div class="plan glass">
+        <span class="tag free">무료 플랜</span>
+        <h2>무료</h2>
+        <p class="price">0원 · 가입만 하면 됩니다</p>
+        <ul>
+          <li><span>상권 보고서</span><span>요약 · 아래쪽 모자이크</span></li>
+          <li><span>인스타그램·블로그 게시글 토큰</span><span>주 3개</span></li>
+          <li><span>릴스 제작기</span><span class="faint">사용 불가</span></li>
+        </ul>
+        <div class="act" id="act-free"></div>
+      </div>
+      <div class="plan paid glass">
+        <span class="tag paid">유료 플랜</span>
+        <h2>유료</h2>
+        <p class="price">금액 확정 전</p>
+        <ul>
+          <li><span>상권 보고서</span><span>상세 전체 · PDF</span></li>
+          <li><span>인스타그램·블로그 게시글 토큰</span><span>주 50개</span></li>
+          <li><span>릴스 제작기</span><span>사용</span></li>
+        </ul>
+        <div class="act" id="act-paid"></div>
+      </div>
+    </div>
+
+    <form class="card glass form pay" id="pay" hidden novalidate>
+      <h2 style="margin:0;font-size:20px">유료 플랜 시작 · 테스트 결제</h2>
+      <p class="notice" style="margin:0">시연용 테스트 결제입니다. 결제 대행사와 연결되지 않고 카드 정보도 받지 않습니다. 금액은 아직 정해지지 않았습니다.</p>
+      <div class="field"><label>결제 수단</label>
+        <div class="seg" role="radiogroup" aria-label="결제 수단">
+          <label><input type="radio" name="m" value="카드" checked><span>신용·체크카드</span></label>
+          <label><input type="radio" name="m" value="간편결제"><span>간편결제</span></label>
+          <label><input type="radio" name="m" value="계좌이체"><span>계좌이체</span></label>
+        </div>
+      </div>
+      <div class="field" id="agree-f"><label class="check"><input type="checkbox" id="agree"> <span>테스트 결제 안내를 확인했습니다.</span></label><div class="err">확인에 체크해 주세요.</div></div>
+      <button class="btn" type="submit">테스트 결제하고 유료로 시작</button>
+    </form>
+
+    <div class="card glass pay" id="done" hidden style="text-align:center">
+      <h2 style="margin:0;font-size:22px">유료 플랜이 시작됐어요</h2>
+      <p class="muted">이번 주 토큰이 50개로 늘었고, 상세 보고서와 릴스 제작기가 열렸어요.</p>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px">
+        <a class="btn" href="reels.html">릴스 만들기</a><a class="btn ghost" href="report.html">상세 보고서 보기</a><a class="btn ghost" href="app.html">내 가게</a>
+      </div>
+    </div>
+  </div>
+</main>
+<footer class="foot"><div class="wrap"><span>© 소성공인 · 팀 개치네쒜 × 오셜</span><a href="index.html">처음 화면</a></div></footer>
+<script src="assets/app.js"></script>
+<script>
+SSG.ready(function () {
+  var m = SSG.member(), paid = SSG.isPaid();
+  var af = document.getElementById('act-free'), ap = document.getElementById('act-paid'), pay = document.getElementById('pay');
+  if (!m) {
+    af.innerHTML = '<a class="btn ghost" href="signup.html">무료로 가입</a>';
+    ap.innerHTML = '<a class="btn" href="signup.html">가입하고 유료로 올리기</a><p class="cur">유료 플랜도 먼저 가입이 필요해요.</p>';
+    return;
+  }
+  af.innerHTML = paid ? '' : '<span class="cur">지금 쓰는 플랜</span>';
+  ap.innerHTML = paid ? '<span class="cur">지금 쓰는 플랜</span>' : '<button class="btn" type="button" id="up">유료로 올리기</button>';
+  var up = document.getElementById('up');
+  if (up) up.addEventListener('click', function () { pay.hidden = false; pay.scrollIntoView({ behavior: 'smooth' }); });
+  pay.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var ok = document.getElementById('agree').checked;
+    document.getElementById('agree-f').classList.toggle('bad', !ok);
+    if (!ok) return;
+    SSG.setPlan('paid');
+    pay.hidden = true; document.getElementById('done').hidden = false;
+    ap.innerHTML = '<span class="cur">지금 쓰는 플랜</span>'; af.innerHTML = '';
+    var pill = document.querySelector('.tok-pill'); if (pill) pill.innerHTML = '<i></i>토큰 ' + SSG.left() + ' / ' + SSG.quota();
+    var tag = document.querySelector('.top .me .tag'); if (tag) { tag.className = 'tag paid'; tag.textContent = '유료 플랜'; }
+  });
+});
+</script>
+</body>
+</html>
