@@ -35,7 +35,7 @@ def analysis_free(request: Request, gu: str, large: str | None = None, mid: str 
         "food_mid_composition": Q.food_mid_composition(db, gu),
         "competition": Q.competition_line(db, gu, sel["sub"]),
         "competition_available": bool(sel["sub"] and sel["sub"] in Q.COMP_SUB_CODES),
-        "detail_unlocked": detail_unlocked(request),
+        "detail_unlocked": detail_unlocked(request, db),
     }
 
 
@@ -43,6 +43,6 @@ def analysis_free(request: Request, gu: str, large: str | None = None, mid: str 
 def analysis_detail(request: Request, gu: str, large: str | None = None, mid: str | None = None,
                     sub: str | None = None, db: Session = Depends(get_db)):
     sel = _scope(db, gu, large, mid, sub)
-    if not detail_unlocked(request):
-        raise HTTPException(403, "상세 분석 보고서는 해제 후 볼 수 있습니다.")
+    if not detail_unlocked(request, db):
+        raise HTTPException(403, "상세 분석 보고서는 무료 신청 후 볼 수 있습니다.")
     return Q.detail_report(db, gu, sel)

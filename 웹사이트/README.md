@@ -12,6 +12,34 @@ DB(`data/sosung.db`)는 저장소에 없습니다. 저장소를 받았으면 서
 
 상권분석 화면의 데이터(`python -m app.loader`)는 저장소에 없는 CSV가 있어야 합니다.
 
+## 화면 구성 (2026-11-27 기준)
+
+- 랜딩 `/`: 디자인 시안 화면에 예시 숫자, 요약 바로 보기, 무료 신청 폼을 끼워 보여 줍니다(`app/landing_page.py`). 트렌드 랭킹은 3위까지만 보입니다.
+- 트렌드 랭킹 `/ranking`: 같은 시안에서 소개 구역을 떼어 낸 랭킹 전체.
+- 유저 페이지(무료 신청을 마친 사람만): 홈 `/app`, 콘텐츠 신청 `/app/content/new`, 내 신청 현황 `/app/content`, 결제 `/app/pay`.
+- 돈을 받는 것은 콘텐츠 신청뿐이고 **테스트 결제**입니다. '테스트 결제하기'를 누르면 `content_payments`에 기록만 남기고 신청 건(`content_requests`)을 '접수'로 바꿉니다. **결제 대행사와 연결되지 않고 카드 정보도 받지 않습니다.** 금액은 `config.CONTENT_PRICES`(시험용 임시값, `SSG_PRICE_POST`·`SSG_PRICE_REELS`로 변경).
+- 신청 건의 제작·게시 상태를 바꾸는 관리자 화면은 아직 없습니다.
+
+## 회원가입과 마케팅 설정 (2026-11-27 기획 변경)
+
+- 회원가입 `/signup`(랜딩의 가입 폼도 여기로 보냅니다), 로그인 `/login`. 로그인하면 `/app/new`부터 지역·업종 → 플랫폼(인스타그램·네이버 블로그만 활성, 나머지는 '개발중') → 사진/동영상 → 올리기 순서로 갑니다(`app/routers/campaign.py`).
+- **Supabase 인증**: 환경변수 `SSG_SUPABASE_URL`, `SSG_SUPABASE_KEY`를 주면 가입과 비밀번호 확인을 Supabase Auth에 맡깁니다(`app/supa.py`). 가입하면 Supabase가 확인 메일을 보내고, 링크를 누른 뒤 로그인됩니다. 사이트 DB에는 이름·이메일·Supabase 사용자 ID만 두고 비밀번호는 저장하지 않습니다. **키는 저장소에 올리지 않습니다.**
+- 확인 메일의 링크가 돌아올 주소는 `SSG_PUBLIC_URL`(없으면 접속한 주소) + `/login?confirmed=1`입니다. Supabase 대시보드의 Authentication → URL Configuration → Redirect URLs에 이 주소를 넣어야 합니다.
+- 두 환경변수가 없으면 사이트 DB의 자체 계정(비밀번호 해시 저장, 메일 확인 없음)으로 동작합니다.
+- 올린 사진·동영상은 `data/uploads/_members/<설정 번호>/`에 저장하며 저장소에는 올라가지 않습니다(`SSG_UPLOAD_DIR`로 변경).
+
+## 동 단위 상권 분석 보고서
+
+- 화면: `/report?dong=<행정동 코드>&industry=<업종 코드>`. 업종 코드는 대(2자리)·중(4자리)·소(6자리)분류 모두 가능. 예: `/report?dong=12210545&industry=I21201`
+- 들어가는 길: 랜딩 무료 신청에서 '관심 동'을 고르면 신청 직후 화면에 보고서 버튼이 나오고, 상권분석 화면에서 구와 업종을 고르면 행정동 선택 상자가 나옵니다.
+- 요약(1쪽, `&tier=free`)은 **누구나** 봅니다. 랜딩의 '우리 동네 요약 바로 보기'에서 동·업종을 고르면 열립니다.
+- 리드마그넷: 상세본(5쪽 안팎)은 **무료 신청을 마친 사람**이 봅니다. 신청할 때 만든 열람 키를 쿠키 `ssg_lead`(30일)로 확인하고, 주소에 `&key=<열람 키>`를 붙여도 됩니다(메일·문자로 보낼 링크용). 신청 전에 상세본 주소로 오면 요약이 나오고, 요약에서 고른 동·업종이 채워진 신청 폼으로 이어집니다(`app/access.py`). 점검용으로 `SSG_UNLOCK_ALL=1`을 주면 신청 없이도 열립니다.
+- 랜딩의 예시 숫자는 `config.REPORT_SAMPLE`(동구 동명동, 카페)을 실제 자료로 계산한 값입니다.
+- PDF: `/report.pdf?...`. 서버 PC의 Chrome이나 Edge로 변환합니다(경로를 못 찾으면 `SSG_CHROME`에 실행 파일 경로). 없으면 화면의 '인쇄 · PDF로 저장' 버튼으로 대신합니다.
+- 계산은 `app/report.py`, 화면은 `app/templates/report.html`, 기준값은 `app/config.py`의 `REPORT_*`(2026-11-27 초안, 검증 전)입니다.
+- 자료: `stores`와 새 테이블 `store_road`(도로명), `dong_population`(행정동 주민등록 인구, `data/dong_population.csv`, 2026-10). **코드를 받은 뒤 `python -m app.loader`를 한 번 다시 실행해야** 두 테이블이 채워집니다.
+- 매출·유동인구·개폐업 추이는 들어 있지 않습니다. `leads`에 열 3개(`adong_code`, `adong_name`, `access_token`)가 늘었습니다. 기존 DB에는 서버를 켤 때 자동으로 붙습니다(`db.init_db`).
+
 ## 촬영 가이드 (트렌드 랭킹의 '이걸로 만들기')
 
 - 화면: `/guide/<영상 번호>`, 데이터: `data/guides/<영상 ID>.json`(영상별)과 `_common.json`(공통 원칙·설정·편집 규칙)

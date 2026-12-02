@@ -4,7 +4,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>소성공인 — 요즘 뜨는 릴스를, 우리 가게 버전으로</title>
+<title>소성공인 — 상권 분석부터 릴스까지, 우리 가게 버전으로</title>
+<link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+<link rel="alternate icon" type="image/png" href="/static/icon-192.png">
+<link rel="apple-touch-icon" href="/static/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -30,10 +33,11 @@ a{color:#fff}a:hover{color:#A4F4FD}
 <!-- 1 NAV -->
 <nav style="position:relative;max-width:1152px;margin:0 auto;padding:22px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px">
 <a href="#top" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff;font-weight:700;font-size:17px">
-<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="7" y="2" width="14" height="24" rx="4" fill="none" stroke="#fff" stroke-width="2"></rect><path d="M12 10v8l6-4z" fill="#fff"></path></svg>
+<svg width="30" height="30" viewBox="11 11.5 42 42" aria-hidden="true"><circle cx="32" cy="20.5" r="6.2" fill="#00d2ff"></circle><path d="M18 47.5 32 33.5l14 14" fill="none" stroke="#fff" stroke-width="6.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
 소성공인
 </a>
 <div class="md-only" style="display:flex;gap:32px;font-size:14px;font-weight:500">
+<a href="#report" style="color:rgba(255,255,255,.7);text-decoration:none">상권 보고서</a>
 <a href="#ranking" style="color:rgba(255,255,255,.7);text-decoration:none">트렌드 랭킹</a>
 <a href="#rebuild" style="color:rgba(255,255,255,.7);text-decoration:none">릴스 만들기</a>
 <a href="#how" style="color:rgba(255,255,255,.7);text-decoration:none">이용 방법</a>
@@ -45,11 +49,34 @@ a{color:#fff}a:hover{color:#A4F4FD}
 
 <!-- 2 HERO -->
 <section id="top" style="position:relative;padding:clamp(56px,9vw,112px) 24px 72px;text-align:center;display:flex;flex-direction:column;align-items:center">
-<h1 style="margin:0;font-size:clamp(38px,6.6vw,80px);font-weight:700;letter-spacing:-0.035em;line-height:1.08">요즘 뜨는 릴스를,<br><span class="shiny">우리 가게 버전으로.</span></h1>
-<p style="margin:32px 0 0;max-width:480px;color:rgba(255,255,255,.62);font-size:17px;line-height:1.6">전 분야 인기 릴스·쇼츠에서 마음에 드는 영상을 고르고, 원하는 장면만 적으세요. 자막과 음악까지 들어간 릴스로 완성해 드려요.</p>
+<h1 style="margin:0;font-size:clamp(38px,6.6vw,80px);font-weight:700;letter-spacing:-0.035em;line-height:1.08">상권 분석부터 릴스까지,<br><span class="shiny">우리 가게 버전으로.</span></h1>
+<p style="margin:32px 0 0;max-width:520px;color:rgba(255,255,255,.62);font-size:17px;line-height:1.6">가게 자리를 정하기 전에는 우리 동네 상권을 숫자로 확인하고, 문을 연 뒤에는 요즘 뜨는 릴스를 우리 가게에 맞게 만들어요. 창업 준비부터 홍보까지 함께해요.</p>
 <div id="start" style="margin-top:36px;display:flex;flex-direction:column;align-items:center;gap:12px">
-<a href="#ranking" style="display:inline-flex;align-items:center;gap:8px;background:#fff;color:#000;border-radius:999px;padding:15px 24px;font-size:15px;font-weight:600;text-decoration:none">무료로 릴스 만들어 보기<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></a>
-<span style="font-size:13px;color:rgba(255,255,255,.45)">음식점 · 카페 · 베이커리 · 주점 사장님을 위한 숏폼 제작 도우미</span>
+<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px">
+<a data-slot="apply" href="/#apply" style="display:inline-flex;align-items:center;gap:8px;background:#fff;color:#000;border-radius:999px;padding:15px 24px;font-size:15px;font-weight:600;text-decoration:none">무료 상권 보고서 받기<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></a>
+<a href="#ranking" style="display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.15);color:#fff;border-radius:999px;padding:15px 24px;font-size:15px;font-weight:500;text-decoration:none">릴스 트렌드 보기</a>
+</div>
+<span style="font-size:13px;color:rgba(255,255,255,.45)">예비 창업자와 동네 가게 사장님을 위한 상권 분석 · 홍보 콘텐츠 도우미</span>
+</div>
+</section>
+
+<!-- 2-1 두 가지 서비스 -->
+<section id="report" style="position:relative;max-width:1152px;margin:0 auto;padding:0 24px clamp(48px,7vw,88px)">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px">
+<div class="glass" style="border-radius:18px;padding:28px;display:flex;flex-direction:column;gap:12px">
+<div style="font-size:13px;color:rgba(255,255,255,.45)">01 · 창업 전</div>
+<div style="font-size:26px;font-weight:600;letter-spacing:-0.02em">우리 동네 상권 분석 보고서</div>
+<p style="margin:0;font-size:14px;color:rgba(255,255,255,.7);line-height:1.6">동과 업종을 고르면 점포 수와 광주광역시 안 순위, 같은 업종이 몰린 구역을 한 장으로 정리해 드려요. PDF로 저장할 수 있어요.</p>
+<div style="display:flex;flex-wrap:wrap;gap:8px;font-size:12px;color:rgba(255,255,255,.6)"><span style="border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:5px 12px">광주광역시 5개 구 · 96개 행정동</span><span style="border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:5px 12px">공공 상가정보</span><span style="border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:5px 12px">주민등록 인구</span></div>
+<div style="margin-top:auto;padding-top:10px"><a data-slot="apply" href="/#apply" style="display:inline-flex;align-items:center;gap:8px;background:#fff;color:#000;border-radius:999px;padding:12px 20px;font-size:14px;font-weight:600;text-decoration:none">무료로 보고서 받기<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></a></div>
+</div>
+<div class="glass" style="border-radius:18px;padding:28px;display:flex;flex-direction:column;gap:12px">
+<div style="font-size:13px;color:rgba(255,255,255,.45)">02 · 문을 연 뒤</div>
+<div style="font-size:26px;font-weight:600;letter-spacing:-0.02em">요즘 뜨는 릴스, 우리 가게 버전</div>
+<p style="margin:0;font-size:14px;color:rgba(255,255,255,.7);line-height:1.6">주간 트렌드 랭킹에서 마음에 드는 형식을 고르고 원하는 장면만 적으세요. 컷 편집과 자막, 음악까지 들어간 릴스로 완성해 드려요.</p>
+<div style="display:flex;flex-wrap:wrap;gap:8px;font-size:12px;color:rgba(255,255,255,.6)"><span style="border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:5px 12px">주간 트렌드 랭킹</span><span style="border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:5px 12px">촬영 가이드</span><span style="border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:5px 12px">자동 편집</span></div>
+<div style="margin-top:auto;padding-top:10px"><a href="#ranking" style="display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.15);color:#fff;border-radius:999px;padding:12px 20px;font-size:14px;font-weight:500;text-decoration:none">트렌드 랭킹 보기<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></a></div>
+</div>
 </div>
 </section>
 
@@ -168,7 +195,7 @@ a{color:#fff}a:hover{color:#A4F4FD}
 <!-- 8 저작권 안심 (워터마크 섹션) -->
 <section style="position:relative;padding:40px 20px 80px;display:flex;flex-direction:column;align-items:center">
 <div aria-hidden="true" style="max-width:1100px;width:100%;text-align:center;font-size:clamp(48px,9.5vw,136px);font-weight:800;letter-spacing:-0.05em;line-height:1">
-<div style="color:rgba(255,255,255,.92)">요즘 뜨는 릴스를,</div>
+<div style="color:rgba(255,255,255,.92)">상권 분석부터 릴스까지,</div>
 <div style="background:linear-gradient(to right,#091020,#0B2551 25%,#A4F4FD 65%,#00d2ff);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent">우리 가게 버전으로.</div>
 </div>
 <div style="margin-top:-32px;width:100%;max-width:1100px;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;position:relative">
