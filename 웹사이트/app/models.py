@@ -224,3 +224,29 @@ class CampaignFile(Base):
     stored_name = Column(String(80), nullable=False)      # 서버가 붙인 파일 이름(추측할 수 없게 만든다)
     original_name = Column(String(200))
     size = Column(Integer, nullable=False)                # 바이트
+
+
+class StockItem(Base):
+    """회원이 확인하고 저장한 재고 1줄. 한 번에 저장한 줄은 batch가 같다."""
+    __tablename__ = "stock_items"
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    member_id = Column(Integer, nullable=False, index=True)
+    batch = Column(String(20), nullable=False, index=True)
+    source = Column(String(10), nullable=False)          # manual(직접 입력) / photo(사진에서 읽고 확인)
+    name = Column(String(40), nullable=False)
+    quantity = Column(Float, nullable=False)
+    unit = Column(String(10))
+    expiry = Column(String(30))                          # 적힌 그대로의 사용 기한
+
+
+class StockRead(Base):
+    """사진 읽기(AI 호출) 기록. 하루 횟수 제한과 비용 확인에 쓴다. 사진은 저장하지 않는다."""
+    __tablename__ = "stock_reads"
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    member_id = Column(Integer, nullable=False, index=True)
+    photos = Column(Integer, nullable=False)
+    input_tokens = Column(Integer, nullable=False, default=0)
+    output_tokens = Column(Integer, nullable=False, default=0)
+    cost_usd = Column(Float, nullable=False, default=0.0)
