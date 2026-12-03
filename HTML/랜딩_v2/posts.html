@@ -79,6 +79,19 @@
 SSG.ready(function () {
   var m = SSG.member(), e = SSG.esc, firstImg = null;
 
+  /* 「이번 주 할 일」에서 넘어오면 올릴 곳·내용을 미리 채운다 */
+  try {
+    var q = new URLSearchParams(location.search);
+    if (q.get('note')) document.getElementById('note').value = q.get('note');
+    var qch = q.get('ch');
+    if (qch) document.querySelectorAll('input[name=ch]').forEach(function (r) { r.checked = (r.value === qch); });
+    if (q.get('from') === 'weekly') {
+      var hint = document.createElement('p'); hint.className = 'notice'; hint.style.margin = '0';
+      hint.textContent = '「이번 주 할 일」에서 넘어왔어요. 내용은 고쳐도 됩니다. 가게 사진을 함께 넣어 주세요.';
+      document.getElementById('f').prepend(hint);
+    }
+  } catch (x) { /* 주소 읽기 실패 시 빈 칸으로 시작 */ }
+
   function tokens() {
     var left = SSG.left(), q = SSG.quota();
     document.getElementById('tok-n').innerHTML = left + '<small> / ' + q + '개</small>';
