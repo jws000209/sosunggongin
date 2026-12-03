@@ -15,8 +15,8 @@
       <td>{{ r.cid }}</td><td>{{ r.store }}</td><td class="r">{{ r.slides }}장</td>
       <td>
         {% if r.status == 'approved' %}<span class="status status-done">승인됨</span> <span class="muted">{{ r.record.name }}({{ roles.get(r.record.role, '') }}) · {{ r.record.at }}</span>
-        {% elif r.status == 'changed' %}<span class="status status-wait">승인 뒤 변경됨 · 미승인</span>
-        {% else %}<span class="status status-wait">미승인</span>{% endif %}
+        {% elif r.status == 'changed' %}<span class="status status-wait">승인 뒤 변경됨 · 다시 승인 필요</span>
+        {% else %}<span class="status status-wait">승인 전</span>{% endif %}
       </td>
       <td class="r"><a href="/app/c/{{ r.cid }}/cards">확인하기</a></td>
     </tr>

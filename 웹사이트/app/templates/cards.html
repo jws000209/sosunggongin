@@ -15,15 +15,15 @@
 <section class="card">
   <h2>상태
     {% if status == 'approved' %}<span class="status status-done">승인됨</span>
-    {% elif status == 'changed' %}<span class="status status-wait">승인 뒤 내용이 바뀜 · 미승인</span>
-    {% else %}<span class="status status-wait">미승인</span>{% endif %}
+    {% elif status == 'changed' %}<span class="status status-wait">승인 뒤 내용이 바뀜 · 다시 승인 필요</span>
+    {% else %}<span class="status status-wait">승인 전</span>{% endif %}
   </h2>
   {% if status == 'approved' %}
-  <p>{{ record.name }}({{ roles.get(record.role, '') }})님이 {{ record.at }}에 승인했습니다. 아래 카드에는 미승인 표시가 없고, 이 카드를 올리면 됩니다.</p>
+  <p>{{ record.name }}({{ roles.get(record.role, '') }})님이 {{ record.at }}에 승인했습니다. 아래 카드를 올리면 됩니다.</p>
   {% elif status == 'changed' %}
-  <p>{{ record.name }}님이 {{ record.at }}에 승인한 뒤 문구나 사진이 바뀌었습니다. 바뀐 카드를 다시 확인하고 승인해 주세요. 그때까지 카드에는 <b>미승인</b> 표시가 찍혀 있습니다.</p>
+  <p>{{ record.name }}님이 {{ record.at }}에 승인한 뒤 문구나 사진이 바뀌었습니다. 바뀐 카드를 다시 확인하고 승인해 주세요. <b>다시 승인하기 전에는 올리지 마세요.</b></p>
   {% else %}
-  <p>아직 승인하지 않았습니다. 카드에는 <b>미승인</b> 표시가 찍혀 있고, 승인하면 표시가 지워집니다. <b>미승인 카드는 올리지 마세요.</b></p>
+  <p>아직 승인하지 않았습니다. 카드를 확인하고 승인해 주세요. <b>승인 전에는 올리지 마세요.</b></p>
   {% endif %}
 
   {% if blockers %}

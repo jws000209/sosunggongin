@@ -1,6 +1,6 @@
 """사실 검사를 통과한 copy.json으로 카드(1080x1350 PNG)를 그린다. 디자인은 시안 E(style_e.py의 CSS)를 따른다.
 
-- 승인 전(또는 승인 뒤 내용이 바뀐 경우)에는 모든 카드에 큰 '미승인' 표시가 찍힌다. 승인되면 같은 파일에서 표시가 지워진다.
+- 카드에는 승인 상태를 적지 않는다. 승인 여부는 사이트의 승인 화면과 승인 기록(approval.json)으로 확인한다.
 
 - 사진 배치는 코드가 정한다: 해상도가 충분하면 꽉 채우기, 부족하면 위쪽 띠 + 아래 어둡게(레퍼런스는 꽉 채우기).
 - 자르기 중심은 AI가 준 focus_x/y를 쓴다.
@@ -160,35 +160,22 @@ def slide_info(ctx, s, i):
             f'<div class="glass" style="top:520px">{rh}</div>{handle}{credits}{ctx.dots(i)}</div>')
 
 
-WATERMARK_CSS = """
-.wm{position:absolute;inset:0;z-index:99;pointer-events:none;overflow:hidden}
-.wm .big{position:absolute;left:-10%;right:-10%;top:42%;text-align:center;font-size:330px;line-height:1;font-weight:900;letter-spacing:.04em;
- color:rgba(255,32,64,.42);-webkit-text-stroke:6px rgba(255,255,255,.55);transform:rotate(-24deg);text-shadow:0 0 30px rgba(0,0,0,.35)}
-.wm .bar{position:absolute;left:0;right:0;top:0;height:92px;background:rgba(220,20,50,.94);color:#fff;font-size:44px;font-weight:800;
- display:flex;align-items:center;justify-content:center;letter-spacing:.04em}
-.wm .bar2{position:absolute;left:0;right:0;bottom:0;height:70px;background:rgba(220,20,50,.94);color:#fff;font-size:32px;font-weight:700;
- display:flex;align-items:center;justify-content:center}
-"""
-WATERMARK = ('<div class="wm"><div class="bar">미승인 시안 · 게시 금지</div><div class="big">미승인</div>'
-             '<div class="bar2">사장님 또는 담당자가 승인하면 이 표시가 지워집니다</div></div>')
-
-
 BUILDERS = {"cover": slide_cover, "place": slide_card, "menu": slide_card, "process": slide_process,
             "menu_list": slide_menu_list, "info": slide_info}
 
 
-def render(job: Path, copy: dict, job_input: dict, meta: dict, approved: bool = False) -> Path:
+STATE_VERSION = 2          # 그리는 방식이 바뀌면 올린다. 예전 방식으로 그려 둔 카드를 사이트가 다시 그린다
+
+
+def render(job: Path, copy: dict, job_input: dict, meta: dict) -> Path:
     ctx = Ctx(copy, job_input, meta)
     pages = []
     for i, s in enumerate(copy["slides"]):
         if s["kind"] == "info" and not s.get("photo_id"):          # info 장 배경은 마지막 사진을 흐리게 깐다(없으면 검정)
             used = [x.get("photo_id") for x in copy["slides"] if x.get("photo_id")]
             s = dict(s, photo_id=used[0] if used else "")
-        page = BUILDERS[s["kind"]](ctx, s, i)
-        if not approved:                                              # 승인 전: 모든 카드에 '미승인' 표시(맨 위에 덮음)
-            page = page[:-len("</div>")] + WATERMARK + "</div>"
-        pages.append(page)
-    doc = f"<!doctype html><html lang='ko'><head><meta charset='utf-8'><style>{BASE_CSS}{WATERMARK_CSS}</style></head><body>{''.join(pages)}</body></html>"
+        pages.append(BUILDERS[s["kind"]](ctx, s, i))
+    doc = f"<!doctype html><html lang='ko'><head><meta charset='utf-8'><style>{BASE_CSS}</style></head><body>{''.join(pages)}</body></html>"
     src = job / "render.html"
     src.write_text(doc, encoding="utf-8")
     shot = TMP / f"cardnews_{abs(hash(str(job)))}.png"
@@ -211,6 +198,6 @@ def render(job: Path, copy: dict, job_input: dict, meta: dict, approved: bool = 
     for n in range(len(pages)):
         img.crop((0, n * H, W, (n + 1) * H)).save(out / f"{n + 1:02d}.png")
     shot.unlink()
-    # 어떤 내용을 어떤 상태로 그렸는지 기록한다(사이트가 '내용이 바뀌었는지' 판단하는 데 쓴다)
-    save_json(out / "state.json", {"hash": content_hash(copy, job_input), "approved": bool(approved)})
+    # 어떤 내용으로 그렸는지 기록한다(사이트가 '내용이 바뀌었는지' 판단하는 데 쓴다)
+    save_json(out / "state.json", {"hash": content_hash(copy, job_input), "version": STATE_VERSION})
     return out

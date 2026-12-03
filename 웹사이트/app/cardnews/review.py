@@ -1,6 +1,6 @@
 """확인용 화면(review.html)과 제작 가능 여부 검사.
 
-사실 검사(facts.py)에서 '차단' 문제가 0건이면 카드를 만들 수 있다(승인 전에는 '미승인' 표시가 찍힌다).
+사실 검사(facts.py)에서 '차단' 문제가 0건이면 카드를 만들 수 있다(게시 전 승인은 사이트에서 한다).
 승인은 사이트에 로그인한 사장님 또는 팀 담당자가 한다(approval.py, routers/cards.py).
 """
 import html
@@ -25,9 +25,9 @@ def gate(copy: dict, job_input: dict, photos_meta: dict, job: Path | None = None
         r = st["record"]
         ap = f"{r['name']}({A.ROLES.get(r['role'], '')})님이 {r['at']}에 승인"
     elif st["status"] == "changed":
-        ap = "승인 뒤에 내용이 바뀜(다시 승인 필요, '미승인' 표시가 찍힘)"
+        ap = "승인 뒤에 내용이 바뀜(다시 승인 필요)"
     else:
-        ap = "아직 승인 전(카드에 '미승인' 표시가 찍힘)"
+        ap = "아직 승인 전"
     return True, f"차단 문제 없음(확인 필요 경고 {len(warns)}건) · {ap}"
 
 
@@ -97,7 +97,7 @@ code{{background:#eee;padding:1px 6px;border-radius:4px}}
 <h1>카드뉴스 문구와 근거 · {E(job_input['store_name'])}</h1><div class="sub">장마다 쓰인 문구와 그 근거 사실입니다.</div>
 <div class="sum">초안 작성: {E(SRC.get(copy.get('source'), '알 수 없음'))}<br>차단 {nb}건 · 확인 필요 {nw}건 · 장 수 {len(copy['slides'])}{('<br>' + E(usage)) if usage else ''}
 <br>차단 문제가 0건이어야 카드를 만들 수 있습니다. 문구를 고치려면 <code>copy.json</code>을 수정한 뒤 <code>check</code>로 다시 검사하세요.
-<br><b>카드는 사이트 로그인 후 승인 화면(/app/c/번호/cards)에서 사장님 또는 팀 담당자가 확인·승인합니다. 승인 전 카드에는 '미승인' 표시가 있습니다.</b></div>
+<br><b>카드는 사이트 로그인 후 승인 화면(/app/c/번호/cards)에서 사장님 또는 팀 담당자가 확인·승인합니다. 승인 전 카드는 올리지 않습니다.</b></div>
 {other_html and f'<div class="sum">{other_html}</div>'}
 {cards}
 {('<div class="sum"><b>AI가 만들지 않은 장</b><ul>' + skipped + '</ul></div>') if skipped else ''}

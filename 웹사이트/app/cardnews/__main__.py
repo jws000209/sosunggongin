@@ -7,7 +7,7 @@
                                                     # AI 초안(사진 분류 + 장 구성 + 문구) -> copy.json, review.html
   python -m app.cardnews check   JOB                    # 사실 검사를 다시 실행(문구를 고친 뒤)
   python -m app.cardnews render  JOB                    # 차단 문제가 없으면 카드로 그림 -> JOB/out/*.png
-                                                    # 승인 전에는 카드에 큰 '미승인' 표시가 찍힘. 승인되면 표시 없이 그림
+                                                    # 카드에는 승인 상태를 적지 않음. 게시 전에 사이트에서 승인
 
 승인은 명령줄에서 할 수 없다. 사이트에 로그인한 사장님 또는 팀 담당자가 /app/c/<번호>/cards 에서 한다.
 명령은 웹사이트 폴더에서 실행한다(작업 폴더 예: data/cardnews/c12).
@@ -124,15 +124,15 @@ def main(argv=None):
             raise SystemExit(f"[제작 불가] {why}")
         from . import render as RD
         approved = A.is_approved(job, copy, inp)
-        out = RD.render(job, copy, inp, meta, approved=approved)
+        out = RD.render(job, copy, inp, meta)
         print(why)
-        print(f"카드 {len(copy['slides'])}장 -> {out} ({'승인됨: 표시 없음' if approved else '미승인: 모든 카드에 큰 미승인 표시'})")
+        print(f"카드 {len(copy['slides'])}장 -> {out} ({'승인됨' if approved else '승인 전'})")
         warns = [x for x in F.validate(copy, inp, meta) if x[0] == "warn"]
         if warns:
             print("남은 경고(승인하는 사람이 사실과 맞는지 확인):")
             _print_issues(warns)
         if not approved:
-            print("※ 승인은 사이트 로그인 후 /app/c/<번호>/cards 에서 합니다. 미승인 카드는 올리면 안 됩니다.")
+            print("※ 승인은 사이트 로그인 후 /app/c/<번호>/cards 에서 합니다. 승인 전 카드는 올리지 않습니다.")
         return 0
     return 0
 

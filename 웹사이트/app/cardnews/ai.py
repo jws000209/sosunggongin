@@ -227,7 +227,7 @@ def make_brief(job: Path, job_input: dict, meta: dict) -> tuple:
 2. 아래 [규칙]을 지켜 `response.json`을 쓴다. 형식은 [응답 형식] 참고. 예시: `cardnews/samples/mock_good.json`
 3. `python -m app.cardnews draft {job.name} --from response.json` 실행(웹사이트 폴더에서 `data/cardnews/…` 작업 폴더 경로를 줄 것)
 4. 차단 문제가 나오면 `response.json`(또는 `copy.json`)을 고쳐 다시 실행한다. 경고는 지우지 말고 사람에게 알린다.
-5. 차단 문제가 0건이면 `python -m app.cardnews render {job.name}`으로 카드를 만든다(웹사이트 폴더에서 실행). 승인 전 카드에는 큰 '미승인' 표시가 찍힌다.
+5. 차단 문제가 0건이면 `python -m app.cardnews render {job.name}`으로 카드를 만든다(웹사이트 폴더에서 실행). 카드에는 승인 상태가 적히지 않으므로 승인 전에는 올리지 않는다.
 6. 사람에게 사이트 승인 화면(`/app/c/번호/cards`)에서 카드를 확인·승인하도록 안내한다. **승인은 사이트에 로그인한 사장님이나 팀 담당자만 할 수 있고, 에이전트는 승인하지 못한다(승인 기능은 명령줄에 없다).**
 
 ## 규칙 (API 방식의 시스템 지시와 같음)

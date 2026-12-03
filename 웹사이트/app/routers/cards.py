@@ -9,7 +9,7 @@
   - 팀 담당자: 환경변수 SSG_STAFF_MEMBER_IDS(회원 번호, 쉼표로 구분)에 있는 회원.
     Supabase 이메일 확인을 쓰는 경우에는 SSG_STAFF_EMAILS(이메일)에 있는 회원도 된다.
     (이메일 확인이 없는 자체 계정에서는 아무 이메일로나 가입할 수 있어서 이메일로는 담당자를 인정하지 않는다.)
-승인한 사람은 로그인 정보로 자동 기록된다(이름을 따로 입력하지 않는다). 승인 전·승인 뒤 내용이 바뀐 카드에는 '미승인' 표시가 찍힌다.
+승인한 사람은 로그인 정보로 자동 기록된다(이름을 따로 입력하지 않는다). 승인 상태는 카드 그림이 아니라 화면에서 보여 준다.
 작업 폴더는 data/cardnews/c<번호>/ (python -m app.cardnews 로 만든다). 저장소에는 올라가지 않는다.
 """
 import os
@@ -67,18 +67,17 @@ def _load(cid: int):
 
 
 def ensure_rendered(cid: int):
-    """카드 파일이 지금의 내용·승인 상태와 맞게 그려져 있도록 한다. 안 맞으면(내용이 바뀜, 승인·취소) 다시 그린다."""
+    """카드 파일이 지금의 내용과 맞게 그려져 있도록 한다. 안 맞으면(내용이 바뀜) 다시 그린다."""
     job, inp, copy = _load(cid)
     meta = card_ai.prepare_photos(job, inp)
     st = A.state(job, copy, inp)
-    approved = st["status"] == "approved"
-    want = {"hash": content_hash(copy, inp), "approved": approved}
+    want = {"hash": content_hash(copy, inp), "version": RD.STATE_VERSION}
     sp = job / "out" / "state.json"
     have = load_json(sp) if sp.exists() else None
     if have != want or not (job / "out" / "01.png").exists():
         if any(i[0] == "blocker" for i in F.validate(copy, inp, meta)):
             return job, inp, copy, meta, st, False        # 차단 문제가 있으면 그리지 않는다
-        RD.render(job, copy, inp, meta, approved=approved)
+        RD.render(job, copy, inp, meta)
     return job, inp, copy, meta, st, True
 
 
