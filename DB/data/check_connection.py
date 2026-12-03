@@ -22,12 +22,13 @@ for _s in (sys.stdout, sys.stderr):
         pass
 
 ROOT = Path(__file__).resolve().parents[1]
-TABLES = [  # 21개(관리자 표 4개 포함, 2026-12-03): 2026-12-02 빈 표 6개(shortform_videos, leads, content_*, campaigns, campaign_files)를 뺀 뒤(20261206_a SQL 실행 후)
+TABLES = [  # 26개(2026-12-03): 상가·상권 8, 인구·통계 5, 서비스 4, 관리자 4, 자동 수집·분석 5. leads·content_requests는 복구 SQL 실행 전이라 뺌
     "stores", "metric_store_grid", "metric_grid", "metric_competition", "metric_comp_summary",
     "metric_diversity", "metric_lq", "store_road", "dong_population", "data_meta",
     "dong_population_age", "dong_floating_population", "dong_business_stats", "gu_closure_stats",
     "members", "member_sessions", "trend_videos",
     "admin_users", "admin_audit_log", "access_grants", "content_request_events",
+    "analysis_reports", "sns_keyword_stats", "sns_trend_posts", "content_references", "video_trend_reports",
 ]
 _secrets: list[str] = []
 _patterns = [

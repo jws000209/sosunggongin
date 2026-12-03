@@ -217,7 +217,7 @@ footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line);
 
 <div class="shell">
   <aside class="nav">
-    <div class="brand">지역산업연계 DB 설계서<small>v1.4 · 2026-12-03</small></div>
+    <div class="brand">지역산업연계 DB 설계서<small>v1.6 · 2026-12-03</small></div>
     <nav aria-label="목차">
       <a href="#summary">한눈에 보기</a>
       <a href="#flow">서비스와 DB</a>
@@ -225,7 +225,8 @@ footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line);
       <a href="#g-1">외부 통계 자료</a>
       <a href="#g-2">서비스 데이터</a>
       <a href="#g-3">트렌드 영상</a>
-      <a href="#g-4">관리자</a>
+      <a href="#g-4">자동 수집·분석 결과</a>
+      <a href="#g-5">관리자</a>
       <a href="#next-tables">앞으로 만들 테이블</a>
       <a href="#collect">수집·적재 계획</a>
       <a href="#rules">보안·운영 규칙</a>
@@ -241,10 +242,10 @@ footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line);
         <h1>DB 설계서</h1>
         <p class="tagline">지역산업연계 데이터 분석 서비스가 쓰는 데이터베이스를 왜 이렇게 만들었는지, 무엇이 정해졌고 무엇이 남았는지 정리한 문서입니다. 웹사이트와 DB를 Supabase 한 곳으로 합친 뒤의 구조입니다.</p>
         <div class="chips">
-          <span class="chip">v1.4</span>
+          <span class="chip">v1.6</span>
           <span class="chip">마지막 갱신 2026-12-03</span>
           <span class="chip">Supabase (PostgreSQL)</span>
-          <span class="chip">테이블 21개 · 컬럼 188개</span>
+          <span class="chip">테이블 26개 · 컬럼 256개</span>
         </div>
         <div class="legend" aria-label="읽는 법">
           <div class="legend-row"><span><span class="b b-web">웹사이트</span></span><span class="t">웹사이트 코드(<code>models.py</code> 등)에 있는 구조. 팀이 이미 만든 것.</span></div>
@@ -254,7 +255,7 @@ footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line);
           <div class="legend-row"><span><span class="b b-need">확인 필요</span></span><span class="t">팀이 정해야 할 것.</span></div>
         </div>
       </header>
-      <div class="decide warn"><h4>통합 안내</h4><ul><li>웹사이트(SQLite)와 이 프로젝트 Supabase가 따로 있던 것을 <strong>Supabase 한 곳</strong>으로 합쳤습니다. 웹사이트 구조를 기준으로 했고, 옛 테이블 8개는 지웠습니다. 웹사이트가 이 DB를 쓰도록 주소를 바꾸는 일은 아직 안 했습니다.</li><li>v1.1에서 표 21개로 늘었고(연령별 인구, 유동인구), v1.2에서 <code>metric_*</code> 6개를 적재했습니다. v1.3에서 사업체·폐업자 표를 더하고 비어 있던 표 6개를 지워 표 17개가 되었습니다(다시 만드는 방법은 "앞으로 만들 테이블"). v1.4에서 관리자 표 4개를 더해 표 21개입니다.</li><li>자세한 이유와 순서는 <code>docs/DB통합계획.md</code>, 통합 전 문서는 <code>docs/_이전버전/</code>에 있습니다.</li></ul></div>
+      <div class="decide warn"><h4>통합 안내</h4><ul><li>웹사이트(SQLite)와 이 프로젝트 Supabase가 따로 있던 것을 <strong>Supabase 한 곳</strong>으로 합쳤습니다. 웹사이트 구조를 기준으로 했고, 옛 테이블 8개는 지웠습니다. 웹사이트가 이 DB를 쓰도록 주소를 바꾸는 일은 아직 안 했습니다.</li><li>v1.1에서 표 21개로 늘었고(연령별 인구, 유동인구), v1.2에서 <code>metric_*</code> 6개를 적재했습니다. v1.3에서 사업체·폐업자 표를 더하고 비어 있던 표 6개를 지워 표 17개가 되었습니다(다시 만드는 방법은 "앞으로 만들 테이블"). v1.4에서 관리자 표 4개를 더해 표 21개가 되었고, v1.6에서 자동 수집·분석 표 5개를 더해 표 26개입니다(신청 표 2개는 복구 SQL만 있고 아직 실행 전).</li><li>자세한 이유와 순서는 <code>docs/DB통합계획.md</code>, 통합 전 문서는 <code>docs/_이전버전/</code>에 있습니다.</li></ul></div>
       <h3>현재 상태</h3>
       <div class="cards">
         <div class="card">
@@ -340,7 +341,7 @@ footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line);
         <div class="card">
           <div class="name">trend_videos</div>
           <p class="what">트렌드 영상: 랭킹에 보이는 트렌드 영상(주소·분야·순위·형식 분석)</p>
-          <dl><dt>상태</dt><dd>Supabase에 생성됨. 관리자 검수 칸 4개 추가됨 (2026-12-03)</dd><dt>컬럼</dt><dd>21개</dd><dt>행 수</dt><dd>10</dd></dl>
+          <dl><dt>상태</dt><dd>Supabase에 생성됨. 관리자 검수 칸 4개 추가됨 (2026-12-03)</dd><dt>컬럼</dt><dd>28개</dd><dt>행 수</dt><dd>156</dd></dl>
         </div>
         <div class="card">
           <div class="name">admin_users</div>
@@ -362,11 +363,37 @@ footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line);
           <p class="what">신청 상태 이력: 콘텐츠 신청의 상태가 바뀐 이력(실패 사유, 게시 글 주소)</p>
           <dl><dt>상태</dt><dd>Supabase에 생성됨. 비어 있음 (2026-12-03)</dd><dt>컬럼</dt><dd>9개</dd><dt>행 수</dt><dd>0</dd></dl>
         </div>
+        <div class="card">
+          <div class="name">analysis_reports</div>
+          <p class="what">상권분석보고서: 행정동 × 업종 × 기준월 상권분석보고서(본문·숫자·AI 해설)</p>
+          <dl><dt>상태</dt><dd>Supabase에 생성됨 (2026-12-02)</dd><dt>컬럼</dt><dd>16개</dd><dt>행 수</dt><dd>1,266</dd></dl>
+        </div>
+        <div class="card">
+          <div class="name">sns_keyword_stats</div>
+          <p class="what">SNS 키워드 게시물 수: 업종·트렌드 키워드의 기간별 블로그·인스타그램 게시물 수</p>
+          <dl><dt>상태</dt><dd>Supabase에 생성됨 (2026-12-02)</dd><dt>컬럼</dt><dd>10개</dd><dt>행 수</dt><dd>0</dd></dl>
+        </div>
+        <div class="card">
+          <div class="name">sns_trend_posts</div>
+          <p class="what">SNS 인기 게시물: 주제별로 반응(좋아요+댓글)이 많았던 게시물 상위 20건</p>
+          <dl><dt>상태</dt><dd>Supabase에 생성됨 (2026-12-02)</dd><dt>컬럼</dt><dd>17개</dd><dt>행 수</dt><dd>0</dd></dl>
+        </div>
+        <div class="card">
+          <div class="name">content_references</div>
+          <p class="what">게시글 참고자료: 주제별 해시태그와 AI가 쓴 게시글 작성 참고자료</p>
+          <dl><dt>상태</dt><dd>Supabase에 생성됨 (2026-12-02)</dd><dt>컬럼</dt><dd>11개</dd><dt>행 수</dt><dd>0</dd></dl>
+        </div>
+        <div class="card">
+          <div class="name">video_trend_reports</div>
+          <p class="what">영상 트렌드 분석: 유튜브 쇼츠·인스타그램 릴스의 주간 트렌드 분석 글</p>
+          <dl><dt>상태</dt><dd>Supabase에 생성됨 (2026-12-02)</dd><dt>컬럼</dt><dd>7개</dd><dt>행 수</dt><dd>1</dd></dl>
+        </div>
       </div>
       <div class="check">
-        <div class="check-row"><span><span class="b b-ok">확인함</span></span><span>설계서의 표는 21개입니다. 2026-12-03 읽기 전용 점검에서 Supabase의 표 21개와 컬럼 수가 설계와 같았습니다. 적재한 행은 <code>stores</code>·<code>store_road</code> 76,445, <code>dong_population</code>·<code>dong_population_age</code>·<code>dong_floating_population</code> 96, <code>dong_business_stats</code> 8,438, <code>gu_closure_stats</code> 15, <code>trend_videos</code> 10, <code>data_meta</code> 5, <code>metric_*</code> 6개(76,445·2,620·24,639·1,350·96·70)입니다. <code>members</code>·<code>member_sessions</code>는 비어 있지만 유지합니다. 비어 있던 표 6개는 사용자 결정으로 지웠습니다.</span></div>
+        <div class="check-row"><span><span class="b b-ok">확인함</span></span><span>설계서의 표는 26개입니다. 2026-12-03 읽기 전용 점검에서 Supabase의 표 26개와 컬럼 수가 설계와 같았습니다. 적재한 행은 <code>stores</code>·<code>store_road</code> 76,445, <code>dong_population</code>·<code>dong_population_age</code>·<code>dong_floating_population</code> 96, <code>dong_business_stats</code> 8,438, <code>gu_closure_stats</code> 15, <code>trend_videos</code> 156, <code>analysis_reports</code> 1,266, <code>video_trend_reports</code> 1, <code>data_meta</code> 5, <code>metric_*</code> 6개(76,445·2,620·24,639·1,350·96·70)입니다. <code>members</code>·<code>member_sessions</code>는 비어 있지만 유지합니다. 비어 있던 표 6개는 사용자 결정으로 지웠습니다.</span></div>
         <div class="check-row"><span><span class="b b-ok">확인함</span></span><span>사업체·폐업자는 적재 전에 동 합산이 파일 합계 행과 모든 연도에서 같고 폐업자 총계가 법인 + 개인과 같음을 확인했고, 적재 후 충장동 2023 사업체 5,927·종사자 21,830과 구별 폐업자 15행이 원본과 같았습니다.</span></div>
-        <div class="check-row"><span><span class="b b-ok">확인함</span></span><span>관리자 표 4개를 만들었고(모두 비어 있음) 트렌드 영상에 검수 칸 4개를 더했습니다(2026-12-03). 신청 표(<code>leads</code>, <code>content_requests</code>)를 다시 만들기 전에는 관리자 페이지가 신청을 다룰 수 없습니다.</span></div>
+        <div class="check-row"><span><span class="b b-ok">확인함</span></span><span>관리자 표 4개를 만들었고(모두 비어 있음) 트렌드 영상에 검수 칸 4개를 더했습니다(2026-12-03). 신청 표(<code>leads</code>, <code>content_requests</code>)는 복구 SQL만 만들어 두었고 아직 실행하지 않았습니다.</span></div>
+        <div class="check-row"><span><span class="b b-ok">확인함</span></span><span>자동 수집·분석 표 5개(<code>analysis_reports</code>, <code>sns_keyword_stats</code>, <code>sns_trend_posts</code>, <code>content_references</code>, <code>video_trend_reports</code>)를 만들었고 <code>trend_videos</code>에 칸 7개를 더했습니다(2026-12-03, 표·컬럼 일치 확인). n8n 자동화가 채울 표이며 AI가 쓰는 칸은 OpenAI 없이는 비어 있습니다.</span></div>
         <div class="check-row"><span><span class="b b-ok">확인함</span></span><span>유동인구 96행을 적재한 뒤 합계 8,463,570, 구별 합계 5개, 업소수 합 84,414가 원본 파일과 모두 같았습니다.</span></div>
         <div class="check-row"><span><span class="b b-need">미확인</span></span><span>RLS(행 단위 보안) 켜짐 여부, 인덱스. SQL에는 들어 있지만 DB에서 읽어 확인하지는 못했습니다. 아래 "점검 쿼리"로 확인할 수 있습니다.</span></div>
       </div>
@@ -378,13 +405,13 @@ footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line);
 <div class="scroll"><table>
 <thead><tr><th>이미지·웹사이트에 있는 것</th><th>담는 곳</th></tr></thead>
 <tbody>
-<tr><td class="why">대상: 오프라인 매장이 있는 사장님 / 타깃: 신규 창업 <span class="b b-img">이미지</span></td><td>회원 <code>members</code>(요금제·내 가게 칸은 <code>20261204_a</code> SQL). 신청자 표(<code>leads</code>)는 지워 둠. 회원 유형 칸은 웹사이트에 없음</td></tr>
+<tr><td class="why">대상: 오프라인 매장이 있는 사장님 / 타깃: 신규 창업 <span class="b b-img">이미지</span></td><td>회원 <code>members</code>(요금제·내 가게 칸은 <code>20261204_a</code> SQL). 신청자 <code>leads</code>(복구 SQL만 있고 아직 DB에 없음). 회원 유형 칸은 웹사이트에 없음</td></tr>
 <tr><td class="why">지역별·업종별 상권 분석 (분기 데이터) <span class="b b-img">이미지</span></td><td><code>stores</code>(상가정보) + <code>metric_*</code>(계산 결과) + <code>dong_population</code>·<code>dong_population_age</code>(인구) + <code>dong_floating_population</code>(유동인구) + <code>dong_business_stats</code>(사업체·종사자 추세). 상가정보는 2026-09 한 분기</td></tr>
-<tr><td class="why">트렌드 분석 → 컨텐츠 생성 요청 (홍보 게시글 / 트렌드 릴스) <span class="b b-img">이미지</span></td><td><code>trend_videos</code>(랭킹). 신청 표(<code>content_requests</code>)와 숏폼 원자료 표(<code>shortform_videos</code>)는 지워 둠</td></tr>
-<tr><td class="why">인스타그램 / 네이버 블로그 자동 생성·게시 <span class="b b-img">이미지</span></td><td>마케팅 표(<code>campaigns</code>, <code>campaign_files</code>)와 신청 표는 지워 둠. 게시 이력 테이블도 아직 없음</td></tr>
-<tr><td class="why">랜딩 페이지: 무료 신청, 리드마그넷 <span class="b b-img">이미지</span></td><td>신청자 표(<code>leads</code>)는 지워 둠. 요약 보고서는 누구나 열람</td></tr>
-<tr><td class="why">유저 페이지: 지역/업종 선택, 상세 분석 보고서, 컨텐츠 신청 <span class="b b-img">이미지</span></td><td>보고서(실시간 계산)는 <code>stores</code>·<code>metric_*</code>·인구 표로 가능. 신청·결제·마케팅 표는 지워 둠</td></tr>
-<tr><td class="why">관리자 페이지 <span class="b b-img">이미지</span></td><td>화면은 아직 없음. 표는 <code>admin_users</code>(누가 관리자인지), <code>admin_audit_log</code>(작업 기록), <code>access_grants</code>(수동 열람 권한), <code>content_request_events</code>(신청 상태 이력), <code>trend_videos</code>의 검수 칸. 신청 표는 지워 둠</td></tr>
+<tr><td class="why">트렌드 분석 → 컨텐츠 생성 요청 (홍보 게시글 / 트렌드 릴스) <span class="b b-img">이미지</span></td><td><code>trend_videos</code>(랭킹). 신청은 <code>content_requests</code>(복구 SQL만 있고 아직 DB에 없음)로 이어짐. 숏폼 원자료 표(<code>shortform_videos</code>)는 지워 둠</td></tr>
+<tr><td class="why">인스타그램 / 네이버 블로그 자동 생성·게시 <span class="b b-img">이미지</span></td><td>마케팅 표(<code>campaigns</code>, <code>campaign_files</code>)는 지워 둠, 게시 결과는 <code>content_requests.blog_post_url</code>. 게시 이력 테이블은 아직 없음</td></tr>
+<tr><td class="why">랜딩 페이지: 무료 신청, 리드마그넷 <span class="b b-img">이미지</span></td><td><code>leads</code>(열람 키로 상세 보고서 열람. 복구 SQL만 있고 아직 DB에 없음). 요약 보고서는 누구나 열람</td></tr>
+<tr><td class="why">유저 페이지: 지역/업종 선택, 상세 분석 보고서, 컨텐츠 신청 <span class="b b-img">이미지</span></td><td>보고서(실시간 계산)는 <code>stores</code>·<code>metric_*</code>·인구 표로 가능. 신청 표(<code>content_requests</code>)는 복구 SQL만 있고 아직 DB에 없고, 결제·마케팅 표는 지워 둠</td></tr>
+<tr><td class="why">관리자 페이지 <span class="b b-img">이미지</span></td><td>화면은 아직 없음. 표는 <code>admin_users</code>(누가 관리자인지), <code>admin_audit_log</code>(작업 기록), <code>access_grants</code>(수동 열람 권한), <code>content_request_events</code>(신청 상태 이력), <code>trend_videos</code>의 검수 칸. 신청 표(<code>leads</code>, <code>content_requests</code>)는 복구 SQL만 준비(아직 실행 전)</td></tr>
 <tr><td class="why">로그인 <span class="b b-web">웹사이트</span></td><td><code>members</code>, <code>member_sessions</code>. 이메일 확인은 Supabase Auth</td></tr>
 <tr><td class="why">유동인구·매출·개폐업 추이 <span class="b b-web">웹사이트</span> 미포함</td><td>유동인구는 <code>dong_floating_population</code>(2026-09 한 달), 사업체·종사자 추세는 <code>dong_business_stats</code>(2020~2024), 구별 폐업자는 <code>gu_closure_stats</code>(2023~2025). 매출은 없음</td></tr>
 </tbody>
@@ -675,7 +702,7 @@ footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line);
 
     <section id="g-2">
       <h2>서비스 데이터</h2>
-      <p class="lead">회원과 로그인 상태처럼 사람이 만든 데이터. 다시 적재해도 보존됩니다. 신청·결제·마케팅 표는 비어 있어서 2026-12-02에 지웠습니다(설계서 4절 참고).</p>
+      <p class="lead">신청자, 콘텐츠 신청, 회원과 로그인 상태처럼 사람이 만든 데이터. 다시 적재해도 보존됩니다. 결제·마케팅 표는 비어 있어서 지웠습니다(설계서 4절 참고).</p>
       <h3><code>members</code> 회원 · 14컬럼</h3>
       <p class="lead">회원입니다. 비밀번호는 해시만 저장하고, Supabase Auth로 확인하는 회원은 빈 값입니다. 요금제(무료/유료)와 회원의 가게 정보도 이 표에 둡니다.</p>
       <div class="decide"><h4>핵심 결정</h4><ul>
@@ -685,7 +712,7 @@ footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line);
         <li>이전에 설계했던 동의 기록·상태 칸은 아직 없습니다(동의 기록은 팀이 정해야 함). <span class="b b-need">확인 필요</span></li>
         <li>회원 정보가 두 곳(Supabase Auth, 이 테이블)에 있습니다. <code>supabase_id</code>로 이어집니다. <span class="b b-web">웹사이트</span></li>
         <li>새 칸은 SQL로 더했고 웹사이트 <code>models.py</code>는 아직 모릅니다. 쓰려면 웹개발 담당이 같은 칸을 더해야 합니다. <span class="b b-need">확인 필요</span></li>
-        <li>비어 있지만 사용자 요청(2026-12-02)으로 남겨 둡니다. 신청·결제·마케팅 표는 지웠고, 다시 만들 때 <code>member_id</code> 칸을 같이 더합니다. <span class="b b-prop">제안</span></li>
+        <li>비어 있지만 사용자 요청(2026-12-02)으로 남겨 둡니다. 신청 표(<code>leads</code>, <code>content_requests</code>)는 복구 SQL만 만들어 두었고 아직 실행하지 않았으며, 결제·마케팅 표는 지운 채입니다. <span class="b b-prop">제안</span></li>
       </ul></div>
 <div class="scroll"><table>
 <thead><tr><th>컬럼</th><th>의미</th><th>왜 필요한가</th><th>근거</th></tr></thead>
@@ -724,13 +751,14 @@ footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line);
     <section id="g-3">
       <h2>트렌드 영상</h2>
       <p class="lead">랭킹에 쓰는 영상 목록(관리자 검수 칸 포함). 재료가 되는 숏폼 원자료 표는 비어 있어서 지웠습니다(설계서 4절 참고).</p>
-      <h3><code>trend_videos</code> 트렌드 영상 · 21컬럼</h3>
+      <h3><code>trend_videos</code> 트렌드 영상 · 28컬럼</h3>
       <p class="lead">랭킹에 보이는 트렌드 영상 한 건입니다. 영상 주소, 분야, 순위, 형식 분석(JSON)을 담습니다. 이미지 파일은 복사하지 않고 주소만 저장합니다.</p>
       <div class="decide"><h4>핵심 결정</h4><ul>
         <li>이전에 설계했던 <code>trend_formats</code>와 같은 역할입니다. 웹사이트 구조를 기준으로 합쳤습니다. <span class="b b-web">웹사이트</span></li>
         <li>썸네일 주소는 만료될 수 있어 수집 시각(<code>fetched_at</code>)을 둡니다. 영상 파일은 저장하지 않습니다(랜딩의 약속). <span class="b b-web">웹사이트</span></li>
         <li>같은 플랫폼의 같은 영상은 한 번만 저장됩니다(<code>platform</code>, <code>video_id</code>). <span class="b b-web">웹사이트</span></li>
         <li>관리자 검수 칸 4개(<code>review_status</code> 등)를 더했습니다. 기존 10건은 모두 대기(pending)로 보이며, 웹사이트는 이 칸을 아직 모릅니다. <span class="b b-prop">제안</span></li>
+        <li>n8n 자동화(유튜브 쇼츠·인스타그램 영상 주 1회)가 같은 표에 넣을 수 있게 조회수·좋아요·댓글·길이·올린 일시·검색어·수집 기간 칸 7개를 더했습니다. 인스타그램은 조회수·길이를 알 수 없어 비웁니다. <span class="b b-prop">제안</span></li>
       </ul></div>
 <div class="scroll"><table>
 <thead><tr><th>컬럼</th><th>의미</th><th>왜 필요한가</th><th>근거</th></tr></thead>
@@ -756,11 +784,142 @@ footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line);
 <tr><td class="col">reviewed_by</td><td>검수한 <code>admin_users</code>의 번호(제약 없음)</td><td class="why">누가 승인했는지</td><td><span class="b b-prop">제안</span></td></tr>
 <tr><td class="col">reviewed_at</td><td>검수한 시각(UTC)</td><td class="why">검수 시점</td><td><span class="b b-prop">제안</span></td></tr>
 <tr><td class="col">review_note</td><td>검수 메모(반려 이유 등)</td><td class="why">반려 사유 기록</td><td><span class="b b-prop">제안</span></td></tr>
+<tr><td class="col">view_count</td><td>조회수(유튜브만 알 수 있음)</td><td class="why">인기 영상을 고르는 기준</td><td><span class="b b-prop">제안</span></td></tr>
+<tr><td class="col">like_count</td><td>좋아요 수</td><td class="why">반응이 큰 영상 판단</td><td><span class="b b-prop">제안</span></td></tr>
+<tr><td class="col">comment_count</td><td>댓글 수</td><td class="why">반응이 큰 영상 판단</td><td><span class="b b-prop">제안</span></td></tr>
+<tr><td class="col">duration_sec</td><td>영상 길이(초, 유튜브만). 쇼츠는 60초 이하만 담음</td><td class="why">쇼츠 여부 판단·길이 트렌드</td><td><span class="b b-prop">제안</span></td></tr>
+<tr><td class="col">published_at</td><td>영상을 올린 시각</td><td class="why">최근 영상만 보려고</td><td><span class="b b-prop">제안</span></td></tr>
+<tr><td class="col">search_keyword</td><td>어떤 말로 찾았는지(업종 이름 또는 트렌드 말)</td><td class="why">주제별로 묶어 보려고</td><td><span class="b b-prop">제안</span></td></tr>
+<tr><td class="col">period_end</td><td>마지막으로 수집한 기간의 끝 날짜(YYYY-MM-DD)</td><td class="why">언제 모은 영상인지</td><td><span class="b b-prop">제안</span></td></tr>
 </tbody>
 </table></div>
     </section>
 
     <section id="g-4">
+      <h2>자동 수집·분석 결과</h2>
+      <p class="lead">n8n 자동화가 채우는 표. 상권분석보고서, 업종·트렌드 SNS 게시물 수와 상위 게시물, 게시글 참고자료, 쇼츠·릴스 트렌드 분석. 모두 <span class="b b-prop">제안</span>이며 규칙으로 계산한 값과 OpenAI가 쓴 글(비어 있을 수 있음)을 담습니다.</p>
+      <h3><code>analysis_reports</code> 상권분석보고서 · 16컬럼</h3>
+      <p class="lead">행정동 하나와 업종 하나의 상권분석보고서 한 건이 1행입니다. 경쟁·입지·인구·유동인구·사업체·폐업 통계를 읽어 규칙으로 본문을 만들고, OpenAI 해설은 별도 칸에 둡니다. n8n 워크플로 '상권분석보고서 자동 생성'이 매달 만듭니다.</p>
+      <div class="decide"><h4>핵심 결정</h4><ul>
+        <li>본문(<code>report_md</code>)과 숫자(<code>metrics</code>)는 규칙으로 계산하고, <code>ai_commentary</code>만 OpenAI가 씁니다. 통계에 없는 숫자가 들어간 해설은 저장하지 않고 비웁니다. <span class="b b-prop">제안</span></li>
+        <li>같은 (동, 업종, 기준월)을 다시 만들면 덮어씁니다. 기준월은 상가 자료 기준월(<code>data_meta.base_month</code>)입니다. <span class="b b-prop">제안</span></li>
+        <li>OpenAI 없이 쓰기로 하면 <code>ai_commentary</code>, <code>llm_model</code>은 계속 비어 있습니다. 나머지 보고서는 정상입니다. <span class="b b-prop">제안</span></li>
+        <li>한 동에 해당 업종 점포가 5곳 미만인 보고서가 약 277개 있어 본문에 주의 문구가 들어갑니다. <span class="b b-prop">제안</span></li>
+      </ul></div>
+<div class="scroll"><table>
+<thead><tr><th>컬럼</th><th>의미</th><th>왜 필요한가</th><th>근거</th></tr></thead>
+<tbody>
+<tr><td class="col">adong_code</td><td>행정동 코드 8자리</td><td class="why">어느 동의 보고서인지</td><td><span class="b b-prop">제안</span></td></tr>
+<tr><td class="col">sub_code</td><td>세부 업종 코드(14개)</td><td class="why">어느 업종의 보고서인지</td><td><span class="b b-prop">제안</span></td></tr>
+<tr><td class="col">base_month</td><td>상가 자료 기준월(YYYY-MM)</td><td class="why">자료 시점 표시</td><td><span class="b b-prop">제안</span></td></tr>
+<tr><td class="col">sigungu_code</td><td>구 코드</td><td class="why">구 단위로 모아 보려고</td><td><span class="b b-prop">제안</span></td></tr>
+<tr><td class="col">adong_name</td><td>동 이름</td><td class="why">화면 표시</td><td><span class="b b-prop">제안</span></td></tr>
+<tr><td class="col">sub_name</td><td>업종 이름(예: 카페)</td><td class="why">화면 표시</td><td><span class="b b-prop">제안</span></td></tr>
+<tr><td class="col">n_stores</td><td>그 동의 그 업종 점포 수</td><td class="why">요약 지표</td><td><span class="b b-prop">제안</span></td></tr>
+<tr><td class="col">grade</td><td>낮음 / 보통 / 높음</td><td class="why">한눈에 경쟁 정도 보기</td><td><span class="b b-prop">제안</span></td></tr>
+<tr><td class="col">percentile</td><td>경쟁 강도 백분위(0~100)</td><td class="why">등급의 근거</td><td><span class="b b-prop">제안</span></td></tr>
+<tr><td class="col">summary</td><td>2~3문장 요약</td><td class="why">목록·카드 표시</td><td><span class="b b-prop">제안</span></td></tr>
+<tr><td class="col">report_md</td><td>보고서 전문(마크다운)</td><td class="why">보고서 화면의 본문</td><td><span class="b b-prop">제안</span></td></tr>
+<tr><td class="col">metrics</td><td>보고서에 쓴 숫자 전부(JSON)</td><td class="why">화면 표시·검산</td><td><span class="b b-prop">제안</span></td></tr>
+<tr><td class="col">ai_commentary</td><td>OpenAI가 통계를 보고 쓴 해설과 제안. 못 만들었으면 비움</td><td class="why">읽기 쉬운 해설</td><td><span class="b b-prop">제안</span></td></tr>
+<tr><td class="col">llm_model</td><td>해설을 쓴 모델 이름</td><td class="why">결과 추적</td><td><span class="b b-prop">제안</span></td></tr>
+<tr><td class="col">generator</td><td>만든 방법과 버전(n8n-rule-v1 등)</td><td class="why">결과 추적</td><td><span class="b b-prop">제안</span></td></tr>
+<tr><td class="col">generated_at</td><td>만든 시각(UTC)</td><td class="why">최신 여부 확인</td><td><span class="b b-prop">제안</span></td></tr>
+</tbody>
+</table></div>
+      <h3><code>sns_keyword_stats</code> SNS 키워드 게시물 수 · 10컬럼</h3>
+      <p class="lead">업종(카페·미용실 등 14개, 광주 한정)과 트렌드(예: 치이카와) 키워드마다, 한 수집 기간의 네이버 블로그·인스타그램 게시물 수를 담습니다. 데이터 수집기(SOMETREND)와 같은 API를 쓰며 업종은 2주마다, 트렌드는 매주 모읍니다.</p>
+      <div class="decide"><h4>핵심 결정</h4><ul>
+        <li><code>topic_type</code>이 industry면 <code>topic_key</code>는 업종 코드(<code>analysis_reports.sub_code</code>와 같음), trend면 검색한 말입니다. <span class="b b-prop">제안</span></li>
+        <li>게시물 수는 수집 시점 값이라 시간이 지나면 달라질 수 있습니다. 광고·무관한 글이 섞일 수 있습니다. <span class="b b-prop">제안</span></li>
+      </ul></div>
+<div class="scroll"><table>
+<thead><tr><th>컬럼</th><th>의미</th><th>왜 필요한가</th><th>근거</th></tr></thead>
+<tbody>
+<tr><td class="col">period_end</td><td>수집 기간의 마지막 날(YYYY-MM-DD)</td><td class="why">언제 모은 값인지</td><td><span class="b b-prop">제안</span></td></tr>
+<tr><td class="col">period_days</td><td>수집 기간 일수(업종 14, 트렌드 7)</td><td class="why">기간 길이가 다른 값을 구분</td><td><span class="b b-prop">제안</span></td></tr>
+<tr><td class="col">source</td><td>naver_blog / insta</td><td class="why">플랫폼 구분</td><td><span class="b b-prop">제안</span></td></tr>
+<tr><td class="col">topic_type</td><td>industry(업종) / trend(트렌드)</td><td class="why">업종과 트렌드를 구분</td><td><span class="b b-prop">제안</span></td></tr>
+<tr><td class="col">topic_key</td><td>업종 코드 또는 트렌드 말</td><td class="why">주제 하나를 가리킴</td><td><span class="b b-prop">제안</span></td></tr>
+<tr><td class="col">topic_label</td><td>화면에 보일 이름(카페, 치이카와)</td><td class="why">화면 표시</td><td><span class="b b-prop">제안</span></td></tr>
+<tr><td class="col">keyword</td><td>실제로 검색한 식(예: 광주 &amp;&amp; 카페)</td><td class="why">무엇을 찾았는지 기록</td><td><span class="b b-prop">제안</span></td></tr>
+<tr><td class="col">total_cnt</td><td>기간 안에 조건에 맞는 게시물 전체 수</td><td class="why">관심도·변화 비교</td><td><span class="b b-prop">제안</span></td></tr>
+<tr><td class="col">pool_cnt</td><td>그중 살펴본 게시물 수</td><td class="why">상위 글을 고른 풀의 크기</td><td><span class="b b-prop">제안</span></td></tr>
+<tr><td class="col">collected_at</td><td>수집한 시각(UTC)</td><td class="why">수집 시점 확인</td><td><span class="b b-prop">제안</span></td></tr>
+</tbody>
+</table></div>
+      <h3><code>sns_trend_posts</code> SNS 인기 게시물 · 17컬럼</h3>
+      <p class="lead">한 수집 기간에 주제(업종·트렌드)별로 반응이 가장 컸던 블로그·인스타그램 게시물 상위 20건입니다. 게시글을 쓸 때 참고하는 근거 자료이며, 본문은 앞 500자만 저장하고 원문은 주소로 찾아갑니다.</p>
+      <div class="decide"><h4>핵심 결정</h4><ul>
+        <li>작성자 이름·계정 아이디는 개인정보라 저장하지 않습니다. 계정 규모(<code>account_size</code>)와 분야만 담습니다. <span class="b b-prop">제안</span></li>
+        <li>인스타그램은 영상 게시물 여부(<code>is_video</code>)만 알 수 있고 릴스인지는 알 수 없습니다. <span class="b b-prop">제안</span></li>
+        <li>게시물 내용의 저장·재가공·공개 허용 범위는 확인하지 못했습니다. 서비스 공개 전에 확인합니다. <span class="b b-need">확인 필요</span></li>
+      </ul></div>
+<div class="scroll"><table>
+<thead><tr><th>컬럼</th><th>의미</th><th>왜 필요한가</th><th>근거</th></tr></thead>
+<tbody>
+<tr><td class="col">period_end</td><td>수집 기간의 마지막 날</td><td class="why">언제 모은 값인지</td><td><span class="b b-prop">제안</span></td></tr>
+<tr><td class="col">source</td><td>naver_blog / insta</td><td class="why">플랫폼 구분</td><td><span class="b b-prop">제안</span></td></tr>
+<tr><td class="col">topic_type</td><td>industry / trend</td><td class="why">업종과 트렌드를 구분</td><td><span class="b b-prop">제안</span></td></tr>
+<tr><td class="col">topic_key</td><td>업종 코드 또는 트렌드 말</td><td class="why">주제 하나를 가리킴</td><td><span class="b b-prop">제안</span></td></tr>
+<tr><td class="col">rank</td><td>반응이 많은 순 1부터</td><td class="why">정렬</td><td><span class="b b-prop">제안</span></td></tr>
+<tr><td class="col">published_at</td><td>게시물을 올린 시각</td><td class="why">최근성 판단</td><td><span class="b b-prop">제안</span></td></tr>
+<tr><td class="col">title</td><td>블로그 제목(인스타그램은 없음)</td><td class="why">화면 표시</td><td><span class="b b-prop">제안</span></td></tr>
+<tr><td class="col">content</td><td>본문 앞 500자</td><td class="why">내용 파악</td><td><span class="b b-prop">제안</span></td></tr>
+<tr><td class="col">tags</td><td>태그·해시태그를 쉼표로 이은 것</td><td class="why">자주 쓰는 해시태그 파악</td><td><span class="b b-prop">제안</span></td></tr>
+<tr><td class="col">url</td><td>게시물 원문 주소</td><td class="why">원문 확인</td><td><span class="b b-prop">제안</span></td></tr>
+<tr><td class="col">likes</td><td>좋아요(블로그는 공감) 수. 모르면 비움</td><td class="why">반응 크기</td><td><span class="b b-prop">제안</span></td></tr>
+<tr><td class="col">comments</td><td>댓글 수. 모르면 비움</td><td class="why">반응 크기</td><td><span class="b b-prop">제안</span></td></tr>
+<tr><td class="col">engagement</td><td>좋아요 + 댓글</td><td class="why">순위의 기준</td><td><span class="b b-prop">제안</span></td></tr>
+<tr><td class="col">account_size</td><td>블로그는 누적 방문자, 인스타그램은 팔로워</td><td class="why">영향력 판단</td><td><span class="b b-prop">제안</span></td></tr>
+<tr><td class="col">account_category</td><td>계정 분류(예: 사진 스튜디오, 맛집)</td><td class="why">어떤 계정이 쓴 글인지</td><td><span class="b b-prop">제안</span></td></tr>
+<tr><td class="col">is_video</td><td>영상 게시물 여부(인스타그램만)</td><td class="why">영상 콘텐츠 비중</td><td><span class="b b-prop">제안</span></td></tr>
+<tr><td class="col">collected_at</td><td>수집한 시각(UTC)</td><td class="why">수집 시점 확인</td><td><span class="b b-prop">제안</span></td></tr>
+</tbody>
+</table></div>
+      <h3><code>content_references</code> 게시글 참고자료 · 11컬럼</h3>
+      <p class="lead">게시글을 만들 때 참고하는 자료 한 건이 1행입니다. 자주 나온 해시태그와 블로그·인스타그램 게시물 수는 게시물에서 센 값이고, 참고자료 글(<code>reference_md</code>)은 OpenAI가 상위 게시물을 읽고 씁니다.</p>
+      <div class="decide"><h4>핵심 결정</h4><ul>
+        <li>해시태그는 게시물에서 직접 센 값입니다(AI가 만들지 않음). <code>reference_md</code>는 OpenAI가 쓰며, OpenAI를 쓰지 않으면 비어 있습니다. <span class="b b-prop">제안</span></li>
+        <li>통계에 없는 숫자가 들어간 AI 글은 저장하지 않고 비웁니다. 게시물 속 지시문은 따르지 않도록 지시합니다. <span class="b b-prop">제안</span></li>
+      </ul></div>
+<div class="scroll"><table>
+<thead><tr><th>컬럼</th><th>의미</th><th>왜 필요한가</th><th>근거</th></tr></thead>
+<tbody>
+<tr><td class="col">period_end</td><td>수집 기간의 마지막 날</td><td class="why">언제 모은 값인지</td><td><span class="b b-prop">제안</span></td></tr>
+<tr><td class="col">period_days</td><td>수집 기간 일수</td><td class="why">기간 길이 구분</td><td><span class="b b-prop">제안</span></td></tr>
+<tr><td class="col">topic_type</td><td>industry / trend</td><td class="why">업종과 트렌드를 구분</td><td><span class="b b-prop">제안</span></td></tr>
+<tr><td class="col">topic_key</td><td>업종 코드 또는 트렌드 말</td><td class="why">주제 하나를 가리킴</td><td><span class="b b-prop">제안</span></td></tr>
+<tr><td class="col">topic_label</td><td>화면에 보일 이름</td><td class="why">화면 표시</td><td><span class="b b-prop">제안</span></td></tr>
+<tr><td class="col">hashtags</td><td>자주 나온 해시태그(상위 12개, 쉼표로 이음)</td><td class="why">게시글 해시태그 고르기</td><td><span class="b b-prop">제안</span></td></tr>
+<tr><td class="col">blog_cnt</td><td>기간 안 블로그 게시물 수</td><td class="why">관심도 비교</td><td><span class="b b-prop">제안</span></td></tr>
+<tr><td class="col">insta_cnt</td><td>기간 안 인스타그램 게시물 수</td><td class="why">관심도 비교</td><td><span class="b b-prop">제안</span></td></tr>
+<tr><td class="col">reference_md</td><td>게시글 작성 참고 자료(AI). 못 만들었으면 비움</td><td class="why">무엇을 어떻게 쓸지 참고</td><td><span class="b b-prop">제안</span></td></tr>
+<tr><td class="col">llm_model</td><td>글을 쓴 모델 이름</td><td class="why">결과 추적</td><td><span class="b b-prop">제안</span></td></tr>
+<tr><td class="col">generated_at</td><td>만든 시각(UTC)</td><td class="why">최신 여부 확인</td><td><span class="b b-prop">제안</span></td></tr>
+</tbody>
+</table></div>
+      <h3><code>video_trend_reports</code> 영상 트렌드 분석 · 7컬럼</h3>
+      <p class="lead">플랫폼(유튜브 쇼츠, 인스타그램 영상)별로 한 수집 기간의 영상을 OpenAI가 분석한 트렌드 글입니다. 분석 대상 영상 목록은 <code>trend_videos</code>에 있습니다.</p>
+      <div class="decide"><h4>핵심 결정</h4><ul>
+        <li>인스타그램은 영상 게시물만 구분할 수 있어 릴스로 단정하지 못합니다. 유튜브 쇼츠는 길이 60초 이하로 고릅니다. <span class="b b-prop">제안</span></li>
+        <li>OpenAI를 쓰지 않으면 <code>summary_md</code>는 비어 있습니다. 영상 목록(<code>trend_videos</code>)은 그대로 저장됩니다. <span class="b b-prop">제안</span></li>
+      </ul></div>
+<div class="scroll"><table>
+<thead><tr><th>컬럼</th><th>의미</th><th>왜 필요한가</th><th>근거</th></tr></thead>
+<tbody>
+<tr><td class="col">period_end</td><td>수집 기간의 마지막 날</td><td class="why">언제 모은 값인지</td><td><span class="b b-prop">제안</span></td></tr>
+<tr><td class="col">platform</td><td>youtube / instagram</td><td class="why">플랫폼 구분</td><td><span class="b b-prop">제안</span></td></tr>
+<tr><td class="col">kind</td><td>shorts / reel</td><td class="why">영상 형태 구분</td><td><span class="b b-prop">제안</span></td></tr>
+<tr><td class="col">n_videos</td><td>분석한 영상 수</td><td class="why">분석 규모 표시</td><td><span class="b b-prop">제안</span></td></tr>
+<tr><td class="col">summary_md</td><td>트렌드 분석(AI). 못 만들었으면 비움</td><td class="why">영상 만들 때 참고</td><td><span class="b b-prop">제안</span></td></tr>
+<tr><td class="col">llm_model</td><td>분석한 모델 이름</td><td class="why">결과 추적</td><td><span class="b b-prop">제안</span></td></tr>
+<tr><td class="col">generated_at</td><td>만든 시각(UTC)</td><td class="why">최신 여부 확인</td><td><span class="b b-prop">제안</span></td></tr>
+</tbody>
+</table></div>
+    </section>
+
+    <section id="g-5">
       <h2>관리자</h2>
       <p class="lead">관리자 페이지가 쓰는 표. 관리자 계정, 작업 기록, 수동 열람 권한, 신청 상태 이력. 기획서 F07(신청 목록, 열람 권한 부여, 콘텐츠 승인·게시 현황) 기준이며 모두 <span class="b b-prop">제안</span>입니다.</p>
       <h3><code>admin_users</code> 관리자 계정 · 7컬럼</h3>
@@ -768,7 +927,7 @@ footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line);
       <div class="decide"><h4>핵심 결정</h4><ul>
         <li>지금 웹사이트는 환경변수 토큰(<code>SSG_ADMIN_TOKEN</code>) 하나로만 관리자를 구분해서 <strong>누가 했는지 남지 않습니다.</strong> 관리자 표를 따로 두면 사람별 권한과 회수 기록이 남습니다. 회원 표에 역할 칸만 더하는 방식은 더 단순하지만 기록이 남지 않아 택하지 않았습니다. <span class="b b-prop">제안</span></li>
         <li><code>member_id</code>는 한 번만 등록되도록 했습니다(유일). 첫 관리자는 <code>created_by</code>가 비어 있고, 직접 등록합니다. <span class="b b-prop">제안</span></li>
-        <li>로그인 방식(토큰 유지 / 회원 로그인으로 전환)은 웹개발 담당이 정합니다. 이 표만으로는 로그인이 바뀌지 않습니다. <span class="b b-need">확인 필요</span></li>
+        <li>로그인 방식(토큰 유지 / 회원 로그인으로 전환)은 웹개발 담당이 정합니다. 이 표만으로는 로그인이 바뀌지 않습니다. 팀의 관리자 화면(<code>feature/admin-page</code> 브랜치, 아직 <code>main</code>에 합치지 않음)은 공유 비밀번호 쿠키로 로그인하고 <code>leads</code>·<code>content_requests</code>만 읽으므로, 관리자 표 4개는 아직 쓰이지 않습니다. 사람별 권한·작업 기록을 남기려면 웹개발 담당이 그 화면에 연결해야 합니다. <span class="b b-need">확인 필요</span></li>
       </ul></div>
 <div class="scroll"><table>
 <thead><tr><th>컬럼</th><th>의미</th><th>왜 필요한가</th><th>근거</th></tr></thead>
@@ -811,7 +970,7 @@ footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line);
         <li>회원이 아닌 신청자(<code>leads</code>)에게도 줄 수 있도록 <code>member_id</code> 또는 <code>lead_id</code> 중 하나는 있어야 한다는 검사 제약을 걸었습니다. <span class="b b-prop">제안</span></li>
         <li>범위 칸(구·동·업종)이 비어 있으면 "전체"입니다. <span class="b b-prop">제안</span></li>
         <li><code>members.plan</code>(현재 요금제)과 이 표(부여 이력)가 어긋나지 않게 앱이 함께 고쳐야 합니다. 무료/유료 정책이 정해지지 않았습니다. <span class="b b-need">확인 필요</span></li>
-        <li><code>leads</code>는 지워 둔 상태라, 신청자에게 줄 때는 그 표를 먼저 다시 만들어야 합니다. <span class="b b-need">확인 필요</span></li>
+        <li><code>leads</code>는 복구 SQL만 만들어 두었고 아직 실행하지 않아 DB에 없습니다. <span class="b b-prop">제안</span></li>
       </ul></div>
 <div class="scroll"><table>
 <thead><tr><th>컬럼</th><th>의미</th><th>왜 필요한가</th><th>근거</th></tr></thead>
@@ -836,7 +995,7 @@ footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line);
       <p class="lead">신청 한 건의 상태(결제 대기 / 접수 / 생성 중 / 게시 완료 / 실패)가 바뀔 때마다 한 줄씩 쌓습니다. 실패 사유와 게시된 글 주소도 남깁니다.</p>
       <div class="decide"><h4>핵심 결정</h4><ul>
         <li>신청 표(<code>content_requests</code>)에는 현재 상태만 있고, 이 표가 <strong>언제 누가 무엇으로 바꿨는지</strong>를 맡습니다. 기획서 F07의 "승인·게시 현황과 실패 사유"를 위한 표입니다. <span class="b b-prop">제안</span></li>
-        <li><code>content_requests</code>는 지워 둔 상태라, 관리자 페이지가 신청을 다루려면 <code>20261203_b_create_web_app_tables.sql</code>로 먼저 다시 만들어야 합니다. <span class="b b-need">확인 필요</span></li>
+        <li><code>content_requests</code>는 복구 SQL만 만들어 두었고 아직 실행하지 않아 DB에 없습니다. <span class="b b-prop">제안</span></li>
         <li><code>changed_by</code>가 비어 있으면 시스템이 바꾼 것입니다(결제 완료로 접수가 되는 경우 등). <span class="b b-prop">제안</span></li>
       </ul></div>
 <div class="scroll"><table>
@@ -861,13 +1020,13 @@ footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line);
 <div class="scroll"><table>
 <thead><tr><th>테이블</th><th>이유</th></tr></thead>
 <tbody>
-<tr><td class="why"><code>leads, content_requests, content_payments, campaigns, campaign_files</code></td><td>웹사이트의 신청·결제·마케팅 기능이 쓰는 표. 2026-12-02 비어 있어 지웠음. 다시 만들 때는 <code>20261203_b_create_web_app_tables.sql</code>을 실행(이미 있는 표는 건너뜀)하고 <code>20261204_a_member_plan_and_links.sql</code>로 <code>member_id</code> 칸을 더함. 웹사이트를 이 DB에 연결하기 전에 필요하며, 관리자 페이지의 <code>access_grants</code>·<code>content_request_events</code>도 이 표들을 가리킴</td></tr>
+<tr><td class="why"><code>content_payments, campaigns, campaign_files</code></td><td>웹사이트의 결제·마케팅 기능이 쓰는 표. 2026-12-02 비어 있어 지웠음. 다시 만들 때는 <code>20261203_b_create_web_app_tables.sql</code>을 실행(이미 있는 표는 건너뜀). 웹사이트를 이 DB에 연결하기 전에 필요</td></tr>
 <tr><td class="why"><code>shortform_videos</code></td><td>숏폼 영상 원자료(541건 파일). 2026-12-02 비어 있어 지웠음. 이용 조건이 정해져 적재할 수 있을 때 <code>20261126_create_shortform_videos.sql</code>로 다시 만듦</td></tr>
 <tr><td class="why"><code>폐업 현황 (더 잘게 나눈 것)</code></td><td>구 단위 연간 폐업자 수는 적재했음. 동·업종·월 단위 자료와 분모(영업 중 사업자 수)를 구하면 폐업률을 낼 수 있음(7절 "폐업")</td></tr>
 <tr><td class="why"><code>consents (가칭)</code></td><td>개인정보 수집·이용 동의 기록. 연락처를 받는 신청자 표와 <code>members</code>에 필요(7절 "동의")</td></tr>
 <tr><td class="why"><code>music_tracks</code></td><td>랜딩의 "무료 음원만 사용" 약속. 곡마다 라이선스와 출처를 기록. 편집 기능을 만들 때</td></tr>
 <tr><td class="why"><code>reports</code></td><td>저장된 상권분석 보고서 이력과 n8n 생성 결과. 필요해지면 (보류한 SQL 참고)</td></tr>
-<tr><td class="why"><code>posts</code></td><td>인스타그램·네이버 블로그 게시 이력. 신청 표를 다시 만들면 그 안의 <code>blog_post_url</code> 한 칸이 있음</td></tr>
+<tr><td class="why"><code>posts</code></td><td>인스타그램·네이버 블로그 게시 이력. 신청 표(<code>content_requests</code>)에 <code>blog_post_url</code> 한 칸만 있음</td></tr>
 <tr><td class="why"><code>reel_cuts 등 콘티·버전 이력</code></td><td>컷 단위 콘티와 수정본 이력. 웹사이트가 파일로만 관리 중이라 필요해지면 설계</td></tr>
 <tr><td class="why"><code>sns_posts, sns_comments</code></td><td>SNS 게시글·댓글 원본. 제공 데이터가 확정되면</td></tr>
 </tbody>
@@ -900,9 +1059,9 @@ footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line);
     <section id="rules">
       <h2>보안·운영 규칙</h2>
       <ul class="plain" style="margin-top:12px">
-        <li><strong>21개 테이블 모두 RLS를 켜고 공개 정책을 만들지 않았습니다.</strong> 웹사이트 서버는 DB 계정으로 직접 접속하고(RLS의 영향을 받지 않음), n8n과 스크립트는 서버 키로 접속합니다. 브라우저에서 Supabase로 직접 읽게 만들 때만 정책이 필요합니다. 그래서 랜딩 화면은 서버나 미리 뽑은 파일을 거쳐야 합니다.</li>
+        <li><strong>26개 테이블 모두 RLS를 켜고 공개 정책을 만들지 않았습니다.</strong> 웹사이트 서버는 DB 계정으로 직접 접속하고(RLS의 영향을 받지 않음), n8n과 스크립트는 서버 키로 접속합니다. 브라우저에서 Supabase로 직접 읽게 만들 때만 정책이 필요합니다. 그래서 랜딩 화면은 서버나 미리 뽑은 파일을 거쳐야 합니다.</li>
         <li><strong>외래키(FK)가 없어서 정합성은 앱 코드가 지킵니다.</strong> 예를 들어 <code>member_sessions.member_id</code>에 없는 번호가 들어가도 DB는 막지 못합니다.</li>
-        <li><strong>회원 정보</strong>: <code>members</code>는 비밀번호 해시만 저장합니다(Supabase Auth 회원은 빈 값). 신청자 표(<code>leads</code>)를 다시 만들면 이름·연락처가 들어오므로 서버만 읽어야 하고, 열람 키(<code>access_token</code>)는 추측할 수 없어야 합니다.</li>
+        <li><strong>회원 정보</strong>: <code>members</code>는 비밀번호 해시만 저장합니다(Supabase Auth 회원은 빈 값). 신청자 표(<code>leads</code>)에는 이름·연락처가 들어오므로 서버만 읽어야 하고, 열람 키(<code>access_token</code>)는 추측할 수 없어야 합니다.</li>
         <li><strong>분석 데이터 재적재</strong>: <code>python -m app.loader</code>는 분석 테이블 10개를 지우고 다시 넣습니다. 서비스 데이터와 외부 통계 자료(<code>dong_population_age</code>, <code>dong_floating_population</code>, <code>dong_business_stats</code>, <code>gu_closure_stats</code>)는 건드리지 않습니다. 공용 DB에서는 실행 전에 알립니다. 지금 DB의 분석 표는 <code>data/load_to_supabase.py</code>로 넣었습니다.</li>
         <li><strong>유동인구 값의 성격</strong>: 통신사 추정치이고 남녀·연령 합이 총합과 ±2명 다릅니다. <code>업소수</code>는 <code>stores</code> 점포 수와 다릅니다. 보고서에 이 점을 밝혀야 합니다.</li>
         <li><strong>사업체·폐업자 값의 성격</strong>: 사업체는 연말 기준, 종사자는 낮에 일하는 사람(직장인구 대용)입니다. 폐업자는 연간·구 단위·전 업종 합계라 폐업률이 아닙니다. 행정동 개편(진월동 2021 신설, 중흥동 2024 통합 등)으로 동별 증감이 왜곡될 수 있어 <code>note</code>를 확인해야 합니다.</li>
@@ -915,7 +1074,7 @@ footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line);
       <h3>점검 쿼리 (Supabase SQL Editor에서 실행)</h3>
       <div class="code">
         <div class="bar"><span>SQL</span><button type="button" id="copy-sql">복사</button></div>
-<pre id="sql"><code style="background:none;padding:0;font-size:inherit">-- RLS가 켜져 있는지 (21개 모두 true여야 함)
+<pre id="sql"><code style="background:none;padding:0;font-size:inherit">-- RLS가 켜져 있는지 (26개 모두 true여야 함)
 select tablename, rowsecurity from pg_tables
 where schemaname = 'public' order by 1;
 
@@ -975,6 +1134,7 @@ where schemaname = 'public' order by 1, 2;</code></pre>
           <tr data-s="확정"><td class="date">2026-12-02</td><td>행정동 사업체·종사자(2020~2024)와 구별 폐업자(2023~2025)를 새 표 <code>dong_business_stats</code>, <code>gu_closure_stats</code>로 둔다 (<code>data/load_business_stats.py</code>)</td><td class="why">종사자수는 직장인구의 대용이고(상가 점포·유동인구와 순위상관 0.85), 연도별 값으로 추세를 볼 수 있다. 폐업 현황 공백도 구 단위로 메운다. 적재 전 검증: 동 합산 = 파일 합계 행, 폐업자 총계 = 법인 + 개인. 폐업자는 연 단위·구 단위·전 업종이라 폐업률이 아니다. 행정동 개편(진월동·중흥동 등)으로 동별 증감이 왜곡될 수 있어 <code>note</code>에 표시했다</td><td><span class="b b-ok">확정</span><span class="ev" style="display:block;color:var(--fg-3);font-size:12.5px;margin-top:4px">사용자 승인, 2026-12-02 적재</span></td></tr>
           <tr data-s="확정"><td class="date">2026-12-02</td><td>비어 있는 표 6개(<code>shortform_videos</code>, <code>leads</code>, <code>content_requests</code>, <code>content_payments</code>, <code>campaigns</code>, <code>campaign_files</code>)를 DB에서 지운다. 회원(<code>members</code>, <code>member_sessions</code>)은 남긴다</td><td class="why">사용자 결정: 데이터를 넣을 수 있을 때 다시 추가한다. 지우는 SQL은 행이 하나라도 있으면 멈추도록 만들었다. 다시 만들 때는 4절의 안내대로 이전 SQL 파일을 실행한다. 웹사이트(FastAPI)를 이 DB에 연결하기 전에는 신청·결제·마케팅 표가 다시 필요하다</td><td><span class="b b-ok">확정</span><span class="ev" style="display:block;color:var(--fg-3);font-size:12.5px;margin-top:4px">사용자 실행, 2026-12-02 확인</span></td></tr>
           <tr data-s="제안"><td class="date">2026-12-02</td><td>관리자 페이지용 표 4개(<code>admin_users</code>, <code>admin_audit_log</code>, <code>access_grants</code>, <code>content_request_events</code>)와 트렌드 영상 검수 칸 4개를 둔다</td><td class="why">기획서 F07(신청 목록, 열람 권한 부여, 콘텐츠 승인·게시 현황)과 위험 R7(결제 없이 관리자가 수동으로 권한 부여)을 담기 위해서다. 지금 웹사이트는 환경변수 토큰 하나로만 관리자를 구분해 누가 했는지 남지 않는다. 관리자는 회원 중 한 사람으로 보고 <code>admin_users.member_id</code>로 잇는다. 외래키는 만들지 않는다. 신청 표(<code>leads</code>, <code>content_requests</code>)는 지워 둔 상태라 관리자 페이지가 신청을 다루려면 먼저 다시 만들어야 한다</td><td><span class="b b-prop">제안</span><span class="ev" style="display:block;color:var(--fg-3);font-size:12.5px;margin-top:4px">사용자 실행, 2026-12-03 확인</span></td></tr>
+          <tr data-s="확정"><td class="date">2026-12-02</td><td>신청 표 2개(<code>leads</code>, <code>content_requests</code>)를 다시 만든다(복구 SQL 작성, 실행 전). 결제·마케팅·숏폼 표는 지운 채로 둔다</td><td class="why">관리자 표(<code>access_grants</code>, <code>content_request_events</code>)가 이 두 표의 번호를 가리키므로 관리자 페이지를 쓰려면 필요하다. 구조는 <code>20261203_b</code>의 두 표와 같고 회원 연결 칸(<code>member_id</code>)을 처음부터 넣었다. 웹사이트(<code>models.py</code>)가 쓰는 칸은 그대로라서 코드를 고치지 않아도 된다. 비어 있다</td><td><span class="b b-ok">확정</span><span class="ev" style="display:block;color:var(--fg-3);font-size:12.5px;margin-top:4px">사용자 요청, 2026-12-03</span></td></tr>
         </tbody>
       </table></div>
     </section>
@@ -984,9 +1144,9 @@ where schemaname = 'public' order by 1, 2;</code></pre>
       <p class="lead">회의에서 위에서부터 차례로 정하면 됩니다.</p>
       <div class="q">
         <div class="q-item"><span class="b b-need">연결</span><div><strong>웹사이트를 Supabase에 연결하는 시점과 담당</strong><p>웹개발 담당이 <code>SSG_DATABASE_URL</code>을 바꾸고, DB 접속 주소(비밀번호 포함)를 안전하게 받아야 합니다. <code>python -m app.loader</code>는 분석 테이블 10개를 지우고 다시 넣으므로 공용 DB에서는 한 사람만 실행하는 규칙이 필요합니다.</p></div></div>
-        <div class="q-item"><span class="b b-need">회원</span><div><strong>무료/유료 정책과 회원 구조</strong><p>랜딩 시안은 무료/유료와 주간 사용 횟수로 나누고, 설계서 REQ-03은 "요약은 누구나, 상세는 무료 신청자"입니다. 어느 쪽이 서비스 정책인지 정해야 합니다. 요금제·내 가게 칸은 <code>members</code>에 SQL(<code>20261204_a</code>)로 더했고, 웹개발 담당이 <code>models.py</code>에 같은 칸을 더하고 값을 채워야 쓸 수 있습니다. 주간 사용 횟수는 신청 표(<code>content_requests</code>)를 다시 만든 뒤 세어서 계산할 수 있습니다.</p></div></div>
-        <div class="q-item"><span class="b b-need">회원</span><div><strong>신청 표를 다시 만들 때 회원과 잇는 방법</strong><p>신청자 표(<code>leads</code>)와 신청·결제 표를 지워 둔 상태입니다. 다시 만들 때 로그인 없는 신청자와 회원(<code>members</code>)을 어떻게 이을지(<code>member_id</code> 칸 추가), 회원이 신청자 기록 없이 결제하는 경우를 어떻게 처리할지 정해야 합니다.</p></div></div>
-        <div class="q-item"><span class="b b-need">동의</span><div><strong>개인정보 수집·이용 동의 기록</strong><p>신청자 표를 다시 만들 때 연락처가 들어오므로 동의 시각을 남기는 칸을 함께 설계해야 합니다.</p></div></div>
+        <div class="q-item"><span class="b b-need">회원</span><div><strong>무료/유료 정책과 회원 구조</strong><p>랜딩 시안은 무료/유료와 주간 사용 횟수로 나누고, 설계서 REQ-03은 "요약은 누구나, 상세는 무료 신청자"입니다. 어느 쪽이 서비스 정책인지 정해야 합니다. 요금제·내 가게 칸은 <code>members</code>에 SQL(<code>20261204_a</code>)로 더했고, 웹개발 담당이 <code>models.py</code>에 같은 칸을 더하고 값을 채워야 쓸 수 있습니다. 주간 사용 횟수는 신청 표(<code>content_requests</code>)를 세어서 계산할 수 있습니다.</p></div></div>
+        <div class="q-item"><span class="b b-need">회원</span><div><strong>로그인 없는 신청자와 회원을 잇는 방법</strong><p>신청자 표(<code>leads</code>)와 신청 표(<code>content_requests</code>)는 <code>member_id</code> 칸이 있게 복구하는 SQL을 준비했지만 아직 실행하지 않았습니다. 로그인한 회원이 신청하면 이 칸을 채우고, 로그인 없이 신청하면 비워 둡니다. 결제 표(<code>content_payments</code>)는 지워 둔 상태라, 다시 만들 때 회원이 신청자 기록 없이 결제하는 경우를 어떻게 처리할지 정해야 합니다.</p></div></div>
+        <div class="q-item"><span class="b b-need">동의</span><div><strong>개인정보 수집·이용 동의 기록</strong><p>신청자 표(<code>leads</code>)에 연락처가 들어오지만 동의 시각을 남기는 칸이 없습니다. 웹개발 담당과 칸을 더할지 정해야 합니다.</p></div></div>
         <div class="q-item"><span class="b b-need">유동인구</span><div><strong>유동인구 자료의 갱신 방법과 이용 조건</strong><p>지금 자료는 2026-09 한 달 파일입니다. 다음 달부터 어떻게 받을지(API 명세, 화면 내려받기), 월별 비교를 언제 시작할지, 소상공인365 자료의 저장·재가공·공개 허용 범위를 확인해야 합니다. 값이 통신사 추정치이고 업소수가 <code>stores</code>와 다르다는 점도 보고서에 밝혀야 합니다.</p></div></div>
         <div class="q-item"><span class="b b-need">폐업</span><div><strong>폐업 자료의 단위와 랜딩 통계 출처</strong><p>구 단위 연간 폐업자 수(2023~2025)는 적재했습니다. 동·업종·월별 자료와 분모(영업 중 사업자 수)는 없어서 폐업률은 낼 수 없습니다. 랜딩의 폐업 통계(41,659곳, 27.2%)는 출처 원문을 확인하지 못했으니 공개 전에 확인하거나 이 자료로 바꿔야 합니다.</p></div></div>
         <div class="q-item"><span class="b b-need">통계</span><div><strong>사업체·종사자·폐업자 자료의 보완과 이용 조건</strong><p>남구 2024년 사업체 자료가 없습니다(다시 받을 수 있으면 같은 스크립트로 반영). 행정동 개편(진월동 2021 신설, 중흥동 2024 통합, 건국동·양산동 경계 조정 의심)으로 동별 추세가 왜곡될 수 있어 개편이 없는 구간이나 구 단위로 써야 합니다. KOSIS 자료의 저장·재가공·공개 허용 범위는 확인하지 못했습니다.</p></div></div>
@@ -999,7 +1159,7 @@ where schemaname = 'public' order by 1, 2;</code></pre>
         <div class="q-item"><span class="b b-need">용량</span><div><strong>무료 요금제 DB 용량과 파일 저장 위치</strong><p><code>stores</code>가 행이 많고, 사업체 표도 8,438행입니다. 업로드 파일 기능(마케팅 표)을 다시 만들 때는 서버 폴더에 둘지 Storage로 할지 정해야 합니다. 용량 한도 확인이 필요합니다.</p></div></div>
         <div class="q-item"><span class="b b-need">분기</span><div><strong>분기 비교를 언제 시작하는가</strong><p>상가정보는 2026-09 한 분기뿐이라 증감을 계산할 수 없습니다. 다음 갱신(2027-01 예정) 때 같은 구조로 쌓을지 정해야 합니다.</p></div></div>
         <div class="q-item"><span class="b b-need">랜딩</span><div><strong>랜딩에 쓴 통계의 출처 원문 확인</strong><p>폐업 41,659곳, 27.2%, 21분. DB와 무관하지만 공개 전에 확인이 필요합니다.</p></div></div>
-        <div class="q-item"><span class="b b-need">관리자</span><div><strong>관리자 로그인 방식과 신청 표 복구 시점</strong><p>관리자 표는 만들었지만 로그인 방식(환경변수 토큰 유지 / 회원 로그인으로 전환)은 웹개발 담당이 정해야 합니다. 관리자 페이지가 신청을 다루려면 <code>leads</code>·<code>content_requests</code>를 다시 만들어야 하고, <code>members.plan</code>과 <code>access_grants</code>가 어긋나지 않게 앱이 함께 고쳐야 합니다. 첫 관리자(<code>admin_users</code>)는 직접 등록해야 합니다.</p></div></div>
+        <div class="q-item"><span class="b b-need">관리자</span><div><strong>관리자 로그인 방식과 첫 관리자 등록</strong><p>관리자 표는 만들었지만 로그인 방식(환경변수 토큰 유지 / 회원 로그인으로 전환)은 웹개발 담당이 정해야 합니다. 신청 표(<code>leads</code>·<code>content_requests</code>)는 복구 SQL만 준비했고 아직 실행 전이며, <code>members.plan</code>과 <code>access_grants</code>가 어긋나지 않게 앱이 함께 고쳐야 합니다. 첫 관리자(<code>admin_users</code>)는 직접 등록해야 합니다. 팀의 관리자 화면(<code>feature/admin-page</code> 브랜치, 아직 <code>main</code>에 합치지 않음)은 공유 비밀번호 쿠키 로그인이고 <code>leads</code>·<code>content_requests</code>만 쓰므로, 관리자 표 4개를 쓰려면 그 화면과 맞춰야 합니다.</p></div></div>
       </div>
     </section>
 
@@ -1018,6 +1178,8 @@ where schemaname = 'public' order by 1, 2;</code></pre>
           <tr><td class="col">v1.2</td><td class="date">2026-12-02</td><td class="why"><strong>지표 6개 적재.</strong> <code>metric_*</code> 6개를 <code>stores</code>에서 직접 계산해 적재(경쟁 요약 1,350행 등). 결정 기록 1건 추가, 수집·적재 계획 갱신. 산출문서 재생성</td><td class="col" style="white-space:normal">data/compute_metrics.py</td></tr>
           <tr><td class="col">v1.3</td><td class="date">2026-12-02</td><td class="why"><strong>통계 표 추가, 빈 표 정리.</strong> <code>dong_business_stats</code>(8,438행)와 <code>gu_closure_stats</code>(15행)를 추가·적재하고, 비어 있던 표 6개를 지움(회원 2개 유지) → 표 17개, 총 145컬럼. 결정 기록 2건 추가, 앞으로 만들 테이블·보안 규칙·수집 계획·질문 갱신. 산출문서 재생성</td><td class="col" style="white-space:normal">supabase/migrations/20261205_a_create_business_and_closure_stats.sql, 20261206_a_remove_empty_tables.sql, data/load_business_stats.py</td></tr>
           <tr><td class="col">v1.4</td><td class="date">2026-12-03</td><td class="why"><strong>관리자 표 추가.</strong> <code>admin_users</code>, <code>admin_audit_log</code>, <code>access_grants</code>, <code>content_request_events</code> 4개를 만들고 <code>trend_videos</code>에 검수 칸 4개를 더함 → 표 21개, 총 188컬럼. 결정 기록 1건 추가, 질문·보안 규칙·서비스와 DB 표 갱신. 산출문서 재생성</td><td class="col" style="white-space:normal">supabase/migrations/20261207_a_create_admin_tables.sql</td></tr>
+          <tr><td class="col">v1.5</td><td class="date">2026-12-03</td><td class="why"><strong>신청 표 복구 SQL 작성.</strong> <code>leads</code>, <code>content_requests</code>를 다시 만드는 SQL을 썼지만 <strong>아직 실행하지 않음</strong>(DB에 없음). 이 설계서의 표 목록에서는 제외</td><td class="col" style="white-space:normal">supabase/migrations/20261208_a_restore_leads_and_content_requests.sql</td></tr>
+          <tr><td class="col">v1.6</td><td class="date">2026-12-03</td><td class="why"><strong>자동 수집·분석 표 5개 추가.</strong> <code>analysis_reports</code>, <code>sns_keyword_stats</code>, <code>sns_trend_posts</code>, <code>content_references</code>, <code>video_trend_reports</code>를 만들고 <code>trend_videos</code>에 칸 7개를 더함 → 표 26개, 총 256컬럼. n8n 자동화 4종이 채움(AI 칸은 OpenAI 없이는 비어 있음). 산출문서 재생성</td><td class="col" style="white-space:normal">supabase/migrations/20261209_a_create_automation_tables.sql, n8n/README_자동화.md</td></tr>
         </tbody>
       </table></div>
       <footer>원본은 <code>docs/DB설계서.md</code>이고, 이 페이지는 그 내용을 보기 쉽게 옮긴 것입니다. 두 파일은 <code>tools/build_design_docs.py</code>로 함께 만듭니다.</footer>

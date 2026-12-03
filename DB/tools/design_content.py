@@ -10,12 +10,14 @@ G_SERVICE = "서비스 데이터"
 G_TREND = "트렌드 영상"
 G_EXT = "외부 통계 자료"
 G_ADMIN = "관리자"
+G_AUTO = "자동 수집·분석 결과"
 
 GROUPS = [
     (G_ANALYSIS, "상가정보와 그 계산 결과. 웹사이트의 `python -m app.loader`가 통째로 교체해 적재합니다."),
     (G_EXT, "연령별 인구, 유동인구, 사업체·종사자, 폐업자. 웹사이트 loader와 따로 적재하는 표라서, loader가 지워도 남습니다. 스크립트(`data/*.py`)가 공공 자료와 팀이 받아 온 파일로 넣습니다."),
-    (G_SERVICE, "회원과 로그인 상태처럼 사람이 만든 데이터. 다시 적재해도 보존됩니다. 신청·결제·마케팅 표는 비어 있어서 2026-12-02에 지웠습니다(설계서 4절 참고)."),
+    (G_SERVICE, "신청자, 콘텐츠 신청, 회원과 로그인 상태처럼 사람이 만든 데이터. 다시 적재해도 보존됩니다. 결제·마케팅 표는 비어 있어서 지웠습니다(설계서 4절 참고)."),
     (G_TREND, "랭킹에 쓰는 영상 목록(관리자 검수 칸 포함). 재료가 되는 숏폼 원자료 표는 비어 있어서 지웠습니다(설계서 4절 참고)."),
+    (G_AUTO, "n8n 자동화가 채우는 표. 상권분석보고서, 업종·트렌드 SNS 게시물 수와 상위 게시물, 게시글 참고자료, 쇼츠·릴스 트렌드 분석. 모두 [제안]이며 규칙으로 계산한 값과 OpenAI가 쓴 글(비어 있을 수 있음)을 담습니다."),
     (G_ADMIN, "관리자 페이지가 쓰는 표. 관리자 계정, 작업 기록, 수동 열람 권한, 신청 상태 이력. 기획서 F07(신청 목록, 열람 권한 부여, 콘텐츠 승인·게시 현황) 기준이며 모두 [제안]입니다."),
 ]
 
@@ -283,6 +285,62 @@ TABLES: list[dict] = [
     ),
     # ───────────────────────── 서비스 데이터 ─────────────────────────
     dict(
+        name="leads", kr="무료 신청자", group=G_SERVICE,
+        card="랜딩 무료 신청으로 들어온 사람과 열람 키",
+        purpose="랜딩 페이지의 무료 신청으로 들어온 사람입니다. 신청 때 만든 열람 키(`access_token`)로 상세 보고서를 볼 수 있습니다.",
+        decisions=[
+            "회원(`members`)과 별개입니다. 신청만 하고 가입하지 않은 사람도 있습니다. [웹사이트]",
+            "로그인한 회원이 신청한 경우 `member_id`로 회원과 이어 줍니다. 로그인 없이 신청하면 비어 있습니다. 칸이 있으며 웹사이트 코드는 아직 채우지 않습니다. [제안]",
+            "연락처가 들어 있어 서버만 읽어야 합니다. 개인정보 수집·이용 동의 기록 칸은 아직 없습니다. [확인 필요]",
+        ],
+        cols=[
+            C_ID,
+            C_CREATED,
+            ("name", "이름", "신청자 이름", "연락", W),
+            ("phone", "연락처", "전화번호(선택)", "연락", W),
+            ("email", "이메일", "이메일(선택)", "보고서 링크 전달", W),
+            ("region", "지역", "광주 등", "분석 범위", W),
+            ("sigungu_code", "시군구코드", "관심 구", "보고서 기본 조건", W),
+            ("industry_level", "업종단계", "sub / large", "업종 코드의 단계 구분", W),
+            ("industry_code", "업종코드", "관심 업종 코드", "보고서 기본 조건", W),
+            ("industry_name", "업종명", "관심 업종 이름", "화면 표시", W),
+            ("adong_code", "행정동코드", "관심 동(선택)", "동 단위 보고서 열기", W),
+            ("adong_name", "행정동명", "관심 동 이름", "화면 표시", W),
+            ("access_token", "열람키", "상세 보고서 열람 키", "쿠키·링크로 권한 확인", W),
+            ("member_id", "회원번호", "`members`의 번호(선택, 제약 없음)", "로그인한 회원의 신청 내역 조회", P),
+        ],
+    ),
+    dict(
+        name="content_requests", kr="콘텐츠 신청", group=G_SERVICE,
+        card="홍보 게시글·트렌드 릴스 제작 신청 한 건",
+        purpose="콘텐츠 신청 한 건(홍보 게시글 또는 트렌드 릴스)입니다. 신청 화면은 `routers/content.py`입니다.",
+        decisions=[
+            "이전에 설계했던 `reel_projects`와 같은 역할을 합니다. 컷·버전 이력 테이블은 아직 없습니다. [웹사이트]",
+            "관리자가 제작·게시 상태를 바꾸는 화면은 아직 없습니다(웹사이트 안내). [확인 필요]",
+            "상태 값: 결제 대기 / 접수 / 생성 중 / 게시 완료 / 실패. [웹사이트]",
+        ],
+        cols=[
+            C_ID,
+            C_CREATED,
+            ("updated_at", "수정일시", "수정 시각(UTC)", "상태 변경 시점", W),
+            ("lead_id", "신청자번호", "`leads`의 번호(제약 없음)", "누가 신청했는지", W),
+            ("requester_name", "신청자명", "신청한 사람 이름", "연락", W),
+            ("contact", "연락처", "연락처", "진행 안내", W),
+            ("content_type", "콘텐츠종류", "홍보 게시글 / 트렌드 릴스", "제작 종류", W),
+            ("sigungu_code", "시군구코드", "대상 구", "트렌드·상권 소재", W),
+            ("industry_name", "업종명", "대상 업종", "소재 선택", W),
+            ("note", "요청사항", "신청자의 요청 글", "제작 지시", W),
+            ("status", "상태", "접수 상태", "진행 단계 표시", W),
+            ("blog_post_url", "블로그글주소", "게시한 네이버 블로그 글 주소", "게시 결과", W),
+            ("blog_posted_at", "블로그게시일시", "블로그에 게시한 시각", "게시 결과", W),
+            ("channel", "채널", "인스타그램 / 네이버 블로그", "게시 대상", W),
+            ("store_name", "가게이름", "신청자의 가게 이름", "글 소재", W),
+            ("trend_id", "트렌드영상번호", "따라 만들 `trend_videos`의 번호(선택, 제약 없음)", "릴스 형식 선택", W),
+            ("amount", "금액", "신청 때의 금액(원)", "결제 대조", W),
+            ("member_id", "회원번호", "`members`의 번호(선택, 제약 없음)", "회원별 신청 내역 조회", P),
+        ],
+    ),
+    dict(
         name="members", kr="회원", group=G_SERVICE,
         card="회원(이름·이메일·로그인 연결 정보)",
         purpose="회원입니다. 비밀번호는 해시만 저장하고, Supabase Auth로 확인하는 회원은 빈 값입니다. 요금제(무료/유료)와 회원의 가게 정보도 이 표에 둡니다.",
@@ -293,7 +351,7 @@ TABLES: list[dict] = [
             "이전에 설계했던 동의 기록·상태 칸은 아직 없습니다(동의 기록은 팀이 정해야 함). [확인 필요]",
             "회원 정보가 두 곳(Supabase Auth, 이 테이블)에 있습니다. `supabase_id`로 이어집니다. [웹사이트]",
             "새 칸은 SQL로 더했고 웹사이트 `models.py`는 아직 모릅니다. 쓰려면 웹개발 담당이 같은 칸을 더해야 합니다. [확인 필요]",
-            "비어 있지만 사용자 요청(2026-12-02)으로 남겨 둡니다. 신청·결제·마케팅 표는 지웠고, 다시 만들 때 `member_id` 칸을 같이 더합니다. [제안]",
+            "비어 있지만 사용자 요청(2026-12-02)으로 남겨 둡니다. 신청 표(`leads`, `content_requests`)는 복구 SQL만 만들어 두었고 아직 실행하지 않았으며, 결제·마케팅 표는 지운 채입니다. [제안]",
         ],
         cols=[
             C_ID,
@@ -333,6 +391,7 @@ TABLES: list[dict] = [
             "썸네일 주소는 만료될 수 있어 수집 시각(`fetched_at`)을 둡니다. 영상 파일은 저장하지 않습니다(랜딩의 약속). [웹사이트]",
             "같은 플랫폼의 같은 영상은 한 번만 저장됩니다(`platform`, `video_id`). [웹사이트]",
             "관리자 검수 칸 4개(`review_status` 등)를 더했습니다. 기존 10건은 모두 대기(pending)로 보이며, 웹사이트는 이 칸을 아직 모릅니다. [제안]",
+            "n8n 자동화(유튜브 쇼츠·인스타그램 영상 주 1회)가 같은 표에 넣을 수 있게 조회수·좋아요·댓글·길이·올린 일시·검색어·수집 기간 칸 7개를 더했습니다. 인스타그램은 조회수·길이를 알 수 없어 비웁니다. [제안]",
         ],
         cols=[
             C_ID,
@@ -356,6 +415,13 @@ TABLES: list[dict] = [
             ("reviewed_by", "검수자번호", "검수한 `admin_users`의 번호(제약 없음)", "누가 승인했는지", P),
             ("reviewed_at", "검수일시", "검수한 시각(UTC)", "검수 시점", P),
             ("review_note", "검수메모", "검수 메모(반려 이유 등)", "반려 사유 기록", P),
+            ("view_count", "조회수", "조회수(유튜브만 알 수 있음)", "인기 영상을 고르는 기준", P),
+            ("like_count", "좋아요수", "좋아요 수", "반응이 큰 영상 판단", P),
+            ("comment_count", "댓글수", "댓글 수", "반응이 큰 영상 판단", P),
+            ("duration_sec", "길이초", "영상 길이(초, 유튜브만). 쇼츠는 60초 이하만 담음", "쇼츠 여부 판단·길이 트렌드", P),
+            ("published_at", "올린일시", "영상을 올린 시각", "최근 영상만 보려고", P),
+            ("search_keyword", "검색어", "어떤 말로 찾았는지(업종 이름 또는 트렌드 말)", "주제별로 묶어 보려고", P),
+            ("period_end", "수집기간끝", "마지막으로 수집한 기간의 끝 날짜(YYYY-MM-DD)", "언제 모은 영상인지", P),
         ],
     ),
     dict(
@@ -365,7 +431,7 @@ TABLES: list[dict] = [
         decisions=[
             "지금 웹사이트는 환경변수 토큰(`SSG_ADMIN_TOKEN`) 하나로만 관리자를 구분해서 **누가 했는지 남지 않습니다.** 관리자 표를 따로 두면 사람별 권한과 회수 기록이 남습니다. 회원 표에 역할 칸만 더하는 방식은 더 단순하지만 기록이 남지 않아 택하지 않았습니다. [제안]",
             "`member_id`는 한 번만 등록되도록 했습니다(유일). 첫 관리자는 `created_by`가 비어 있고, 직접 등록합니다. [제안]",
-            "로그인 방식(토큰 유지 / 회원 로그인으로 전환)은 웹개발 담당이 정합니다. 이 표만으로는 로그인이 바뀌지 않습니다. [확인 필요]",
+            "로그인 방식(토큰 유지 / 회원 로그인으로 전환)은 웹개발 담당이 정합니다. 이 표만으로는 로그인이 바뀌지 않습니다. 팀의 관리자 화면(`feature/admin-page` 브랜치, 아직 `main`에 합치지 않음)은 공유 비밀번호 쿠키로 로그인하고 `leads`·`content_requests`만 읽으므로, 관리자 표 4개는 아직 쓰이지 않습니다. 사람별 권한·작업 기록을 남기려면 웹개발 담당이 그 화면에 연결해야 합니다. [확인 필요]",
         ],
         cols=[
             C_ID,
@@ -408,7 +474,7 @@ TABLES: list[dict] = [
             "회원이 아닌 신청자(`leads`)에게도 줄 수 있도록 `member_id` 또는 `lead_id` 중 하나는 있어야 한다는 검사 제약을 걸었습니다. [제안]",
             "범위 칸(구·동·업종)이 비어 있으면 \"전체\"입니다. [제안]",
             "`members.plan`(현재 요금제)과 이 표(부여 이력)가 어긋나지 않게 앱이 함께 고쳐야 합니다. 무료/유료 정책이 정해지지 않았습니다. [확인 필요]",
-            "`leads`는 지워 둔 상태라, 신청자에게 줄 때는 그 표를 먼저 다시 만들어야 합니다. [확인 필요]",
+            "`leads`는 복구 SQL만 만들어 두었고 아직 실행하지 않아 DB에 없습니다. [제안]",
         ],
         cols=[
             C_ID,
@@ -433,7 +499,7 @@ TABLES: list[dict] = [
         purpose="신청 한 건의 상태(결제 대기 / 접수 / 생성 중 / 게시 완료 / 실패)가 바뀔 때마다 한 줄씩 쌓습니다. 실패 사유와 게시된 글 주소도 남깁니다.",
         decisions=[
             "신청 표(`content_requests`)에는 현재 상태만 있고, 이 표가 **언제 누가 무엇으로 바꿨는지**를 맡습니다. 기획서 F07의 \"승인·게시 현황과 실패 사유\"를 위한 표입니다. [제안]",
-            "`content_requests`는 지워 둔 상태라, 관리자 페이지가 신청을 다루려면 `20261203_b_create_web_app_tables.sql`로 먼저 다시 만들어야 합니다. [확인 필요]",
+            "`content_requests`는 복구 SQL만 만들어 두었고 아직 실행하지 않아 DB에 없습니다. [제안]",
             "`changed_by`가 비어 있으면 시스템이 바꾼 것입니다(결제 완료로 접수가 되는 경우 등). [제안]",
         ],
         cols=[
@@ -448,7 +514,132 @@ TABLES: list[dict] = [
             ("note", "메모", "관리 메모", "관리용", P),
         ],
     ),
+    # ───────────────────────── 자동 수집·분석 결과 (n8n) ─────────────────────────
+    dict(
+        name="analysis_reports", kr="상권분석보고서", group=G_AUTO,
+        card="행정동 × 업종 × 기준월 상권분석보고서(본문·숫자·AI 해설)",
+        purpose="행정동 하나와 업종 하나의 상권분석보고서 한 건이 1행입니다. 경쟁·입지·인구·유동인구·사업체·폐업 통계를 읽어 규칙으로 본문을 만들고, OpenAI 해설은 별도 칸에 둡니다. n8n 워크플로 '상권분석보고서 자동 생성'이 매달 만듭니다.",
+        decisions=[
+            "본문(`report_md`)과 숫자(`metrics`)는 규칙으로 계산하고, `ai_commentary`만 OpenAI가 씁니다. 통계에 없는 숫자가 들어간 해설은 저장하지 않고 비웁니다. [제안]",
+            "같은 (동, 업종, 기준월)을 다시 만들면 덮어씁니다. 기준월은 상가 자료 기준월(`data_meta.base_month`)입니다. [제안]",
+            "OpenAI 없이 쓰기로 하면 `ai_commentary`, `llm_model`은 계속 비어 있습니다. 나머지 보고서는 정상입니다. [제안]",
+            "한 동에 해당 업종 점포가 5곳 미만인 보고서가 약 277개 있어 본문에 주의 문구가 들어갑니다. [제안]",
+        ],
+        cols=[
+            ("adong_code", "행정동코드", "행정동 코드 8자리", "어느 동의 보고서인지", P),
+            ("sub_code", "업종소분류코드", "세부 업종 코드(14개)", "어느 업종의 보고서인지", P),
+            ("base_month", "기준월", "상가 자료 기준월(YYYY-MM)", "자료 시점 표시", P),
+            ("sigungu_code", "시군구코드", "구 코드", "구 단위로 모아 보려고", P),
+            ("adong_name", "행정동명", "동 이름", "화면 표시", P),
+            ("sub_name", "업종명", "업종 이름(예: 카페)", "화면 표시", P),
+            ("n_stores", "점포수", "그 동의 그 업종 점포 수", "요약 지표", P),
+            ("grade", "경쟁등급", "낮음 / 보통 / 높음", "한눈에 경쟁 정도 보기", P),
+            ("percentile", "경쟁백분위", "경쟁 강도 백분위(0~100)", "등급의 근거", P),
+            ("summary", "요약", "2~3문장 요약", "목록·카드 표시", P),
+            ("report_md", "보고서본문", "보고서 전문(마크다운)", "보고서 화면의 본문", P),
+            ("metrics", "사용숫자", "보고서에 쓴 숫자 전부(JSON)", "화면 표시·검산", P),
+            ("ai_commentary", "AI해설", "OpenAI가 통계를 보고 쓴 해설과 제안. 못 만들었으면 비움", "읽기 쉬운 해설", P),
+            ("llm_model", "AI모델", "해설을 쓴 모델 이름", "결과 추적", P),
+            ("generator", "생성방법", "만든 방법과 버전(n8n-rule-v1 등)", "결과 추적", P),
+            ("generated_at", "생성일시", "만든 시각(UTC)", "최신 여부 확인", P),
+        ],
+    ),
+    dict(
+        name="sns_keyword_stats", kr="SNS 키워드 게시물 수", group=G_AUTO,
+        card="업종·트렌드 키워드의 기간별 블로그·인스타그램 게시물 수",
+        purpose="업종(카페·미용실 등 14개, 광주 한정)과 트렌드(예: 치이카와) 키워드마다, 한 수집 기간의 네이버 블로그·인스타그램 게시물 수를 담습니다. 데이터 수집기(SOMETREND)와 같은 API를 쓰며 업종은 2주마다, 트렌드는 매주 모읍니다.",
+        decisions=[
+            "`topic_type`이 industry면 `topic_key`는 업종 코드(`analysis_reports.sub_code`와 같음), trend면 검색한 말입니다. [제안]",
+            "게시물 수는 수집 시점 값이라 시간이 지나면 달라질 수 있습니다. 광고·무관한 글이 섞일 수 있습니다. [제안]",
+        ],
+        cols=[
+            ("period_end", "기간끝", "수집 기간의 마지막 날(YYYY-MM-DD)", "언제 모은 값인지", P),
+            ("period_days", "기간일수", "수집 기간 일수(업종 14, 트렌드 7)", "기간 길이가 다른 값을 구분", P),
+            ("source", "출처", "naver_blog / insta", "플랫폼 구분", P),
+            ("topic_type", "주제유형", "industry(업종) / trend(트렌드)", "업종과 트렌드를 구분", P),
+            ("topic_key", "주제키", "업종 코드 또는 트렌드 말", "주제 하나를 가리킴", P),
+            ("topic_label", "주제이름", "화면에 보일 이름(카페, 치이카와)", "화면 표시", P),
+            ("keyword", "검색식", "실제로 검색한 식(예: 광주 && 카페)", "무엇을 찾았는지 기록", P),
+            ("total_cnt", "전체게시물수", "기간 안에 조건에 맞는 게시물 전체 수", "관심도·변화 비교", P),
+            ("pool_cnt", "살펴본게시물수", "그중 살펴본 게시물 수", "상위 글을 고른 풀의 크기", P),
+            ("collected_at", "수집일시", "수집한 시각(UTC)", "수집 시점 확인", P),
+        ],
+    ),
+    dict(
+        name="sns_trend_posts", kr="SNS 인기 게시물", group=G_AUTO,
+        card="주제별로 반응(좋아요+댓글)이 많았던 게시물 상위 20건",
+        purpose="한 수집 기간에 주제(업종·트렌드)별로 반응이 가장 컸던 블로그·인스타그램 게시물 상위 20건입니다. 게시글을 쓸 때 참고하는 근거 자료이며, 본문은 앞 500자만 저장하고 원문은 주소로 찾아갑니다.",
+        decisions=[
+            "작성자 이름·계정 아이디는 개인정보라 저장하지 않습니다. 계정 규모(`account_size`)와 분야만 담습니다. [제안]",
+            "인스타그램은 영상 게시물 여부(`is_video`)만 알 수 있고 릴스인지는 알 수 없습니다. [제안]",
+            "게시물 내용의 저장·재가공·공개 허용 범위는 확인하지 못했습니다. 서비스 공개 전에 확인합니다. [확인 필요]",
+        ],
+        cols=[
+            ("period_end", "기간끝", "수집 기간의 마지막 날", "언제 모은 값인지", P),
+            ("source", "출처", "naver_blog / insta", "플랫폼 구분", P),
+            ("topic_type", "주제유형", "industry / trend", "업종과 트렌드를 구분", P),
+            ("topic_key", "주제키", "업종 코드 또는 트렌드 말", "주제 하나를 가리킴", P),
+            ("rank", "순위", "반응이 많은 순 1부터", "정렬", P),
+            ("published_at", "게시일시", "게시물을 올린 시각", "최근성 판단", P),
+            ("title", "제목", "블로그 제목(인스타그램은 없음)", "화면 표시", P),
+            ("content", "본문앞부분", "본문 앞 500자", "내용 파악", P),
+            ("tags", "태그", "태그·해시태그를 쉼표로 이은 것", "자주 쓰는 해시태그 파악", P),
+            ("url", "원문주소", "게시물 원문 주소", "원문 확인", P),
+            ("likes", "좋아요수", "좋아요(블로그는 공감) 수. 모르면 비움", "반응 크기", P),
+            ("comments", "댓글수", "댓글 수. 모르면 비움", "반응 크기", P),
+            ("engagement", "반응합계", "좋아요 + 댓글", "순위의 기준", P),
+            ("account_size", "계정규모", "블로그는 누적 방문자, 인스타그램은 팔로워", "영향력 판단", P),
+            ("account_category", "계정분야", "계정 분류(예: 사진 스튜디오, 맛집)", "어떤 계정이 쓴 글인지", P),
+            ("is_video", "영상여부", "영상 게시물 여부(인스타그램만)", "영상 콘텐츠 비중", P),
+            ("collected_at", "수집일시", "수집한 시각(UTC)", "수집 시점 확인", P),
+        ],
+    ),
+    dict(
+        name="content_references", kr="게시글 참고자료", group=G_AUTO,
+        card="주제별 해시태그와 AI가 쓴 게시글 작성 참고자료",
+        purpose="게시글을 만들 때 참고하는 자료 한 건이 1행입니다. 자주 나온 해시태그와 블로그·인스타그램 게시물 수는 게시물에서 센 값이고, 참고자료 글(`reference_md`)은 OpenAI가 상위 게시물을 읽고 씁니다.",
+        decisions=[
+            "해시태그는 게시물에서 직접 센 값입니다(AI가 만들지 않음). `reference_md`는 OpenAI가 쓰며, OpenAI를 쓰지 않으면 비어 있습니다. [제안]",
+            "통계에 없는 숫자가 들어간 AI 글은 저장하지 않고 비웁니다. 게시물 속 지시문은 따르지 않도록 지시합니다. [제안]",
+        ],
+        cols=[
+            ("period_end", "기간끝", "수집 기간의 마지막 날", "언제 모은 값인지", P),
+            ("period_days", "기간일수", "수집 기간 일수", "기간 길이 구분", P),
+            ("topic_type", "주제유형", "industry / trend", "업종과 트렌드를 구분", P),
+            ("topic_key", "주제키", "업종 코드 또는 트렌드 말", "주제 하나를 가리킴", P),
+            ("topic_label", "주제이름", "화면에 보일 이름", "화면 표시", P),
+            ("hashtags", "해시태그", "자주 나온 해시태그(상위 12개, 쉼표로 이음)", "게시글 해시태그 고르기", P),
+            ("blog_cnt", "블로그게시물수", "기간 안 블로그 게시물 수", "관심도 비교", P),
+            ("insta_cnt", "인스타게시물수", "기간 안 인스타그램 게시물 수", "관심도 비교", P),
+            ("reference_md", "참고자료글", "게시글 작성 참고 자료(AI). 못 만들었으면 비움", "무엇을 어떻게 쓸지 참고", P),
+            ("llm_model", "AI모델", "글을 쓴 모델 이름", "결과 추적", P),
+            ("generated_at", "생성일시", "만든 시각(UTC)", "최신 여부 확인", P),
+        ],
+    ),
+    dict(
+        name="video_trend_reports", kr="영상 트렌드 분석", group=G_AUTO,
+        card="유튜브 쇼츠·인스타그램 릴스의 주간 트렌드 분석 글",
+        purpose="플랫폼(유튜브 쇼츠, 인스타그램 영상)별로 한 수집 기간의 영상을 OpenAI가 분석한 트렌드 글입니다. 분석 대상 영상 목록은 `trend_videos`에 있습니다.",
+        decisions=[
+            "인스타그램은 영상 게시물만 구분할 수 있어 릴스로 단정하지 못합니다. 유튜브 쇼츠는 길이 60초 이하로 고릅니다. [제안]",
+            "OpenAI를 쓰지 않으면 `summary_md`는 비어 있습니다. 영상 목록(`trend_videos`)은 그대로 저장됩니다. [제안]",
+        ],
+        cols=[
+            ("period_end", "기간끝", "수집 기간의 마지막 날", "언제 모은 값인지", P),
+            ("platform", "플랫폼", "youtube / instagram", "플랫폼 구분", P),
+            ("kind", "영상종류", "shorts / reel", "영상 형태 구분", P),
+            ("n_videos", "영상수", "분석한 영상 수", "분석 규모 표시", P),
+            ("summary_md", "트렌드분석글", "트렌드 분석(AI). 못 만들었으면 비움", "영상 만들 때 참고", P),
+            ("llm_model", "AI모델", "분석한 모델 이름", "결과 추적", P),
+            ("generated_at", "생성일시", "만든 시각(UTC)", "최신 여부 확인", P),
+        ],
+    ),
 ]
+
+# 복구 SQL(20261208_a_restore_leads_and_content_requests.sql)을 아직 실행하지 않아 DB에 없는 표.
+# 실행한 뒤에는 이 집합을 비우고(set()), tools/schema_spec.py 의 SUPERSEDED 에서 그 파일 이름도 지운다.
+PENDING_TABLES = {"leads", "content_requests"}
+TABLES[:] = [t for t in TABLES if t["name"] not in PENDING_TABLES]
 
 BY_NAME = {t["name"]: t for t in TABLES}
 ORDER = [t["name"] for t in TABLES]
@@ -466,6 +657,12 @@ RELATIONS = [
     ("dong_population", "dong_population_age", "1 : N", "dong_population_age.adong_code → dong_population.adong_code", "같은 행정동 코드. 연령 표는 월마다 행이 쌓임"),
     ("dong_population", "dong_floating_population", "1 : N", "dong_floating_population.adong_code → dong_population.adong_code", "같은 행정동 코드. 유동인구 표는 월마다 행이 쌓임"),
     ("dong_population", "dong_business_stats", "1 : N", "dong_business_stats.adong_code → dong_population.adong_code", "같은 행정동 코드. 사업체 표는 연도×산업마다 행이 쌓임"),
+    ("members", "leads", "1 : N (선택)", "leads.member_id → members.id", "제약 없음, 로그인 없이 신청하면 비어 있음"),
+    ("members", "content_requests", "1 : N (선택)", "content_requests.member_id → members.id", "제약 없음, 로그인 없이 신청하면 비어 있음"),
+    ("leads", "content_requests", "1 : N", "content_requests.lead_id → leads.id", "제약 없음, 앱이 관리"),
+    ("trend_videos", "content_requests", "1 : N (선택)", "content_requests.trend_id → trend_videos.id", "제약 없음, 앱이 관리"),
+    ("content_requests", "content_request_events", "1 : N", "content_request_events.request_id → content_requests.id", "제약 없음, 상태가 바뀔 때마다 한 줄"),
+    ("leads", "access_grants", "1 : N (선택)", "access_grants.lead_id → leads.id", "제약 없음, 회원이 아닌 신청자에게 줄 때"),
     ("members", "admin_users", "1 : 1 (선택)", "admin_users.member_id → members.id", "제약 없음, 관리자는 회원 중 한 사람"),
     ("admin_users", "admin_audit_log", "1 : N", "admin_audit_log.admin_id → admin_users.id", "제약 없음, 비어 있으면 시스템"),
     ("admin_users", "access_grants", "1 : N", "access_grants.granted_by → admin_users.id", "제약 없음, 회수자는 revoked_by"),
@@ -473,4 +670,10 @@ RELATIONS = [
     ("admin_users", "content_request_events", "1 : N (선택)", "content_request_events.changed_by → admin_users.id", "제약 없음, 비어 있으면 시스템"),
     ("admin_users", "trend_videos", "1 : N (선택)", "trend_videos.reviewed_by → admin_users.id", "제약 없음, 검수한 관리자"),
     ("Auth 사용자 (auth.users)", "members", "1 : 1 (선택)", "members.supabase_id → auth.users.id", "Supabase Auth와 글자로 연결"),
+    ("dong_population", "analysis_reports", "1 : N", "analysis_reports.adong_code → dong_population.adong_code", "같은 행정동 코드. 보고서는 동 × 업종 × 기준월마다 한 행"),
+    ("analysis_reports", "sns_keyword_stats", "1 : N (선택)", "sns_keyword_stats.topic_key → analysis_reports.sub_code", "주제유형이 industry일 때 같은 업종 코드로 연결. 보고서가 SNS 관심도를 읽음"),
+    ("sns_keyword_stats", "sns_trend_posts", "1 : N", "sns_trend_posts.topic_key → sns_keyword_stats.topic_key", "기간끝·출처·주제유형·주제키 4칸이 같은 것끼리 연결"),
+    ("content_references", "sns_keyword_stats", "1 : N", "sns_keyword_stats.topic_key → content_references.topic_key", "기간끝·주제유형·주제키가 같은 것끼리 연결(출처는 블로그·인스타그램 2개)"),
+    ("video_trend_reports", "trend_videos", "1 : N", "trend_videos.platform → video_trend_reports.platform", "같은 플랫폼·종류·수집 기간의 영상을 분석한 글. 영상 한 건은 `platform`, `kind`, `period_end`로 찾음"),
 ]
+RELATIONS[:] = [r for r in RELATIONS if r[0] not in PENDING_TABLES and r[1] not in PENDING_TABLES]

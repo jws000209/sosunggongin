@@ -18,6 +18,9 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "n8n" / "인구_월간_갱신.json"
 
 SWAGGER_URL = "https://infuser.odcloud.kr/oas/docs?namespace=15097972/v1"
+# n8n 인증 정보(Credential)의 고정 ID와 이름. 가져온 뒤 같은 ID의 인증 정보를 만들면 노드가 자동으로 연결된다(키 값은 JSON에 넣지 않는다).
+CRED_DATA_GO_KR = {"httpQueryAuth": {"id": "ssg-data-go-kr", "name": "공공데이터포털 인증키"}}
+CRED_SUPABASE = {"httpHeaderAuth": {"id": "ssg-supabase-secret", "name": "Supabase secret 키"}}
 SUPABASE_URL = "https://여기에_프로젝트참조.supabase.co"
 
 JS_PICK_LATEST = r"""
@@ -133,7 +136,7 @@ def build() -> dict:
                 {"name": "perPage", "value": "1000"},
                 {"name": "returnType", "value": "JSON"}]},
             "options": {"timeout": 60000}},
-            retryOnFail=True, maxTries=3, waitBetweenTries=3000),
+            retryOnFail=True, maxTries=3, waitBetweenTries=3000, credentials=CRED_DATA_GO_KR),
         node("광주 96개 동으로 정리", "n8n-nodes-base.code", 2, [1300, 90], {"jsCode": JS_TO_GWANGJU.strip()}),
         node("96개 동 묶음 만들기", "n8n-nodes-base.code", 2, [1560, 90], {"jsCode": JS_PACK.strip()}),
         node("Supabase에 저장", "n8n-nodes-base.httpRequest", 4.2, [1820, 90], {
@@ -145,7 +148,7 @@ def build() -> dict:
             "sendBody": True, "specifyBody": "json",
             "jsonBody": "={{ JSON.stringify($json.rows) }}",
             "options": {"timeout": 60000}},
-            retryOnFail=True, maxTries=2, waitBetweenTries=3000),
+            retryOnFail=True, maxTries=2, waitBetweenTries=3000, credentials=CRED_SUPABASE),
         node("결과 남기기", "n8n-nodes-base.code", 2, [2080, 90], {"jsCode": JS_SUMMARY.strip()}),
     ]
     chain = ["Swagger 문서 받기", "최신 월 파일 고르기", "페이지 목록 만들기", "인구 데이터 받기",

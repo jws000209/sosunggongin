@@ -120,11 +120,15 @@ def check_structure(api, spec_db, sp):
 def check_rowcounts(api, sp):
     counts = {}
     for t in sorted(sp):
-        counts[t] = api.count(t)
+        try:
+            counts[t] = api.count(t)
+        except urllib.error.HTTPError as e:   # DB에 표가 없으면(설계에만 있음) 멈추지 않고 실패로 보고한다. 구조 점검(A)에도 나온다
+            rec("FAIL", "B 행 수", f"{t}: 행 수를 세지 못함(HTTP {e.code}, DB에 표가 없는 것으로 보임)")
+            continue
         want = B.ROWS.get(t, 0)
         if counts[t] != want:
             rec("FAIL", "B 행 수", f"{t}: 설계서 {want:,}행 / DB {counts[t]:,}행")
-    if all(counts[t] == B.ROWS.get(t, 0) for t in sp):
+    if len(counts) == len(sp) and all(counts[t] == B.ROWS.get(t, 0) for t in sp):
         loaded = sum(v for v in counts.values())
         rec("OK", "B 행 수", f"모든 표의 행 수가 설계서와 같음(합계 {loaded:,}행)")
     empty = sorted(t for t, v in counts.items() if v == 0)

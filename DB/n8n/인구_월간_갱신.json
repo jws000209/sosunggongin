@@ -129,7 +129,13 @@
       ],
       "retryOnFail": true,
       "maxTries": 3,
-      "waitBetweenTries": 3000
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "httpQueryAuth": {
+          "id": "ssg-data-go-kr",
+          "name": "공공데이터포털 인증키"
+        }
+      }
     },
     {
       "parameters": {
@@ -189,7 +195,13 @@
       ],
       "retryOnFail": true,
       "maxTries": 2,
-      "waitBetweenTries": 3000
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "ssg-supabase-secret",
+          "name": "Supabase secret 키"
+        }
+      }
     },
     {
       "parameters": {
