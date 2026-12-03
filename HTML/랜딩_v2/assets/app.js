@@ -58,6 +58,8 @@
     reset: function () { mem = {}; try { localStorage.removeItem(KEY); } catch (e) {} },
     addPost: function (p) { var s = load(); s.posts = (s.posts || []); s.posts.unshift(p); s.posts = s.posts.slice(0, 20); save(s); },
     posts: function () { return load().posts || []; },
+    get: function (k) { return load()[k]; },
+    set: function (k, v) { var s = load(); s[k] = v; save(s); },
     esc: function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   };
   window.SSG = S;

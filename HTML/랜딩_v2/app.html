@@ -23,6 +23,8 @@
 .meter i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--cyan-l))}
 .up{margin-top:16px;border-radius:20px;padding:22px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;background:linear-gradient(90deg,rgba(0,210,255,.1),rgba(11,37,81,.25))}
 .recent{margin-top:16px}
+.weekly-cta{margin-top:24px;color:#fff}
+.weekly-cta:hover{transform:translateY(-1px)}
 @media (max-width:1024px){.svc{grid-template-columns:1fr 1fr}.svc a:last-child{grid-column:1/-1;min-height:0}}
 @media (max-width:760px){.svc{grid-template-columns:1fr}.svc a{min-height:0}}
 </style>
@@ -39,6 +41,15 @@
       </div>
       <span id="plan-tag"></span>
     </div>
+
+    <a class="up glass weekly-cta" href="weekly.html" id="c-weekly" style="text-decoration:none">
+      <div>
+        <span class="tag free" id="w-tag"></span>
+        <b style="display:block;margin-top:8px;font-size:18px">이번 주 서비스</b>
+        <div class="muted" style="font-size:14px;margin-top:4px" id="w-desc"></div>
+      </div>
+      <span class="btn sm" id="w-go"></span>
+    </a>
 
     <div class="svc">
       <a class="glass" href="report.html" id="c-report">
@@ -92,6 +103,21 @@ SSG.ready(function () {
   vt.className = 'tag ' + (paid ? 'paid' : 'lock'); vt.textContent = paid ? '사용 가능' : '유료 · 잠김';
   document.getElementById('v-go').textContent = paid ? '릴스 만들기 →' : '무엇을 하는지 보기 →';
   if (!paid) { document.getElementById('c-reels').classList.add('off'); document.getElementById('up').hidden = false; }
+  /* 이번 주 서비스: 유료면 지난주 입력 여부, 무료면 잠금 + 시뮬레이션 안내 */
+  var wk = SSG.get('weekly') || [];
+  var wt = document.getElementById('w-tag');
+  if (paid) {
+    wt.textContent = '매주 월요일';
+    document.getElementById('w-desc').textContent = wk.length
+      ? '기록 ' + wk.length + '주. 지난주 매출과 재료 남은 양을 적으면 이번 주 손님 서비스와 알릴 글이 나옵니다.'
+      : '지난주 매출과 재료 남은 양을 적으면, 버려질 재료로 손님 서비스(공짜 덤·조건부 덤)를 정하고 알리는 글·배달앱 공지까지 만들어 드려요.';
+    document.getElementById('w-go').textContent = wk.length ? '이번 주 서비스 보기' : '매출·재고 적기';
+    document.getElementById('c-weekly').href = 'weekly.html#live';
+  } else {
+    wt.className = 'tag lock'; wt.textContent = '라이트·기본 플랜';
+    document.getElementById('w-desc').textContent = '매출·재고로 이번 주 손님 서비스와 알릴 글을 매주 정해 드려요. 가상 가게 4곳(국밥·카페·빵집·포차) 9주 시뮬레이션으로 먼저 보세요.';
+    document.getElementById('w-go').textContent = '시뮬레이션 보기';
+  }
   var ps = SSG.posts();
   document.getElementById('recent').innerHTML = ps.length
     ? '<table><thead><tr><th>날짜</th><th>올릴 곳</th><th>내용</th></tr></thead><tbody>' + ps.slice(0, 5).map(function (p) {
