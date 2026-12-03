@@ -143,15 +143,36 @@ def legend(y, W, counts):
 
 
 # ───────────────── 전체 그림 ─────────────────
-def overview(tables, rel_ok, kr, nrows, pk):
-    W, H, BW, BH = 2170, 1170, 230, 64
+# 문서에 넣기 좋은 A4 세로 한 쪽 크기(가로 : 세로 = 약 0.87) 배치. 4열 × 표 상자 235×64.
+PAGE = dict(W=1040, H=1205, BW=235, BH=64, legend_y=1112, tx=20, title_y=32,
+            POS={
+                "metric_store_grid": (20, 100), "store_road": (275, 100), "metric_diversity": (530, 100), "metric_lq": (785, 100),
+                "metric_grid": (20, 200), "stores": (275, 200), "metric_comp_summary": (530, 200),
+                "metric_competition": (20, 300),
+                "dong_population_age": (20, 440), "dong_floating_population": (530, 440), "gu_closure_stats": (785, 440),
+                "dong_population": (275, 540), "dong_business_stats": (530, 540),
+                "members": (20, 675), "trend_videos": (275, 675), "member_sessions": (20, 775), "data_meta": (275, 775),
+                "admin_users": (530, 675), "admin_audit_log": (785, 675), "access_grants": (530, 775), "content_request_events": (785, 775),
+                "analysis_reports": (20, 920), "sns_keyword_stats": (275, 920), "content_references": (530, 920), "video_trend_reports": (785, 920),
+                "sns_trend_posts": (275, 1020),
+            },
+            CLUSTERS=[("1", 10, 66, 1020, 312), ("2", 10, 398, 1020, 215), ("3", 10, 633, 510, 228), ("4", 520, 633, 510, 228), ("5", 10, 880, 1020, 208)],
+            title="Supabase 데이터베이스 ERD (표 {n}개)")
+
+
+def overview(tables, rel_ok, kr, nrows, pk, lay=None):
+    lay = lay or {}
+    W, H, BW, BH = lay.get("W", 2170), lay.get("H", 1170), lay.get("BW", 230), lay.get("BH", 64)
+    pos, clusters = lay.get("POS", POS), lay.get("CLUSTERS", CLUSTERS)
+    page = bool(lay)
     out = [svg_open(W, H, "Supabase 표 연결 전체 그림"),
-           f'<text x="30" y="38" font-size="20" font-weight="700" fill="#111827">Supabase 데이터베이스 ERD — 표 {len(tables)}개 전체 개요</text>']
-    for gid, x, y, w, h in CLUSTERS:
+           f'<text x="{lay.get("tx", 30)}" y="{lay.get("title_y", 38)}" font-size="{19 if page else 20}" font-weight="700" fill="#111827">'
+           + esc(lay["title"].format(n=len(tables)) if page else f"Supabase 데이터베이스 ERD — 표 {len(tables)}개 전체 개요") + '</text>']
+    for gid, x, y, w, h in clusters:
         g = next(g for g in GROUPS if g[0] == gid)
         out.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="14" fill="{g[2]}" fill-opacity="0.045" stroke="{g[2]}" stroke-opacity="0.45"/>'
                    f'<text x="{x + 16}" y="{y + 26}" font-size="14.5" font-weight="700" fill="{g[2]}">{esc(g[1])}</text>')
-    boxes = {t: (POS[t][0], POS[t][1], BW, BH) for t in tables if t in POS}
+    boxes = {t: (pos[t][0], pos[t][1], BW, BH) for t in tables if t in pos}
     skipped = []
     for pt, pc, ct, cc, l, r in rel_ok:
         if pt in boxes and ct in boxes:
@@ -168,10 +189,21 @@ def overview(tables, rel_ok, kr, nrows, pk):
                    f'<text x="{x + 10}" y="{y + 42}" font-size="12" fill="#111827">{esc(kr.get(t, ""))}</text>'
                    f'<text x="{x + 10}" y="{y + 57}" font-family="{MONO}" font-size="10.5" fill="#6b7280">PK {esc(pk[t] if len(pk[t]) <= 34 else pk[t][:33] + "…")}</text></g>')
     total_cols = sum(len(DBCOLS[t]) for t in tables)
-    out.append(legend(1085, W, f"표 {len(tables)}개 · 컬럼 {total_cols}개 · 적재된 행 {sum(nrows.values()):,}개 · 기준 {RUN_DATE} · 상자: 표 이름, 한글 이름, 행 수, 기본키(PK)"))
+    ly = lay.get("legend_y", 1085)
+    out.append(legend(ly, W, f"표 {len(tables)}개 · 컬럼 {total_cols}개 · 적재된 행 {sum(nrows.values()):,}개 · 기준 {RUN_DATE} · 상자: 표 이름, 한글 이름, 행 수, 기본키(PK)"))
     if skipped:
-        out.append(f'<text x="30" y="{H - 28}" font-size="11.5" fill="#6b7280">선이 다른 표를 가로질러 이 그림에서 뺀 연결: '
-                   + esc(" / ".join(skipped)) + ' (묶음별 ERD 1~5의 "다른 그룹과의 연결"에 있음)</text>')
+        head = "선이 다른 표를 가로질러 이 그림에서 뺀 연결: "
+        text = head + " / ".join(skipped) + ' (묶음별 ERD 1~5의 "다른 그룹과의 연결"에 있음)'
+        width = 120 if page else 400
+        lines, cur = [], ""
+        for w_ in text.split(" "):
+            if len(cur) + len(w_) + 1 > width:
+                lines.append(cur); cur = w_
+            else:
+                cur = (cur + " " + w_).strip()
+        lines.append(cur)
+        for i, ln in enumerate(lines):
+            out.append(f'<text x="{lay.get("tx", 30)}" y="{(ly + 52 if page else H - 28) + 15 * i}" font-size="11" fill="#6b7280">{esc(ln)}</text>')
     out.append("</svg>")
     return W, H, "".join(out)
 
@@ -284,6 +316,10 @@ def main() -> None:
     made = []
     w, h, svg = overview(tables, rel_ok, kr, nrows, pk)
     f = OUT / "ERD_0_전체.svg"
+    f.write_text(svg, encoding="utf-8")
+    made.append((f, w, h))
+    w, h, svg = overview(tables, rel_ok, kr, nrows, pk, PAGE)
+    f = OUT / "ERD_문서용_A4세로.svg"
     f.write_text(svg, encoding="utf-8")
     made.append((f, w, h))
     names = {"1": "상가상권", "2": "인구통계", "3": "서비스콘텐츠", "4": "관리자", "5": "자동수집분석"}

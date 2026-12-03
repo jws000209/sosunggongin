@@ -16,7 +16,7 @@
 | `docs/` | DB 설계서(md·html), 근거 문서, DB 통합 계획, 이전 버전 |
 | `산출문서/`, `산출문서양식/` | 제출용 hwpx(테이블 명세서, 요구사항 분석서, 데이터 명세서)와 양식 |
 | `n8n/` | n8n 워크플로 5개(상가 API·지표 갱신, 연령별 인구, 상권분석보고서, SNS 게시글 참고자료, 쇼츠·릴스 트렌드)와 사용법([n8n/README_자동화.md](n8n/README_자동화.md)) |
-| `제출자료/` | 보낼 자료: 테이블 명세서(hwpx)와 ERD 그림 6장(png·svg) |
+| `제출자료/` | 보낼 자료: 산출문서 hwpx 3종(테이블 명세서·요구사항 분석서·데이터 명세서)과 ERD 그림 6장(png·svg) |
 | `.claude/agents/` | 이 폴더에서 Claude Code로 일할 때 쓰는 에이전트: `agent-db-manager`, `doc-producer`, `db-table-checker`(읽기 전용 표 점검) |
 
 ## 처음 쓰는 법
