@@ -32,13 +32,14 @@ GROUPS = [
                                   "metric_comp_summary", "metric_diversity", "metric_lq"]),
     ("2", "인구·통계", "#0f9d58", ["dong_population", "dong_population_age", "dong_floating_population",
                                   "dong_business_stats", "gu_closure_stats"]),
-    ("3", "서비스·콘텐츠", "#d97706", ["members", "member_sessions", "leads", "content_requests", "trend_videos", "data_meta"]),
+    ("3", "서비스·콘텐츠", "#d97706", ["members", "member_sessions", "leads", "content_requests", "content_payments", "campaigns", "campaign_files", "trend_videos", "data_meta"]),
     ("4", "관리자", "#7c3aed", ["admin_users", "admin_audit_log", "access_grants", "content_request_events"]),
     ("5", "자동 수집·분석", "#db2777", ["analysis_reports", "sns_keyword_stats", "sns_trend_posts", "content_references", "video_trend_reports"]),
 ]
 LAYOUT = {
     "2": [["dong_population_age", "dong_floating_population"], ["dong_population"], ["dong_business_stats", "gu_closure_stats"]],
     "4": [["admin_users"], ["admin_audit_log", "content_request_events", "access_grants"]],
+    "3": [["members", "member_sessions", "campaigns", "campaign_files"], ["leads", "content_requests", "content_payments"], ["trend_videos", "data_meta"]],
     "5": [["analysis_reports", "video_trend_reports"], ["content_references", "sns_keyword_stats", "sns_trend_posts"]],
     "1": [["metric_diversity", "stores", "store_road"], ["metric_competition", "metric_store_grid", "metric_comp_summary"], ["metric_grid", "metric_lq"]],
 }
@@ -51,7 +52,7 @@ POS = {
     "stores": (330, 270), "metric_diversity": (570, 110), "metric_comp_summary": (330, 470), "metric_lq": (570, 470),
     "dong_population": (870, 270), "dong_population_age": (1250, 110), "dong_floating_population": (1250, 210),
     "dong_business_stats": (1250, 310), "gu_closure_stats": (1250, 430),
-    "data_meta": (60, 680), "leads": (310, 800),
+    "data_meta": (60, 680), "leads": (310, 800), "campaigns": (60, 800), "campaign_files": (60, 920), "content_payments": (310, 680),
     "content_requests": (310, 920), "trend_videos": (560, 680), "members": (560, 800), "member_sessions": (560, 920),
     "admin_users": (870, 680), "admin_audit_log": (1250, 680), "access_grants": (1250, 800), "content_request_events": (1250, 920),
     "analysis_reports": (1590, 270), "sns_keyword_stats": (1590, 430), "sns_trend_posts": (1590, 570),
@@ -144,19 +145,21 @@ def legend(y, W, counts):
 
 # ───────────────── 전체 그림 ─────────────────
 # 문서에 넣기 좋은 A4 세로 한 쪽 크기(가로 : 세로 = 약 0.87) 배치. 4열 × 표 상자 235×64.
-PAGE = dict(W=1040, H=1205, BW=235, BH=64, legend_y=1112, tx=20, title_y=32,
+PAGE = dict(W=1040, H=1440, BW=235, BH=64, legend_y=1312, tx=20, title_y=32,
             POS={
                 "metric_store_grid": (20, 100), "store_road": (275, 100), "metric_diversity": (530, 100), "metric_lq": (785, 100),
                 "metric_grid": (20, 200), "stores": (275, 200), "metric_comp_summary": (530, 200),
                 "metric_competition": (20, 300),
                 "dong_population_age": (20, 440), "dong_floating_population": (530, 440), "gu_closure_stats": (785, 440),
                 "dong_population": (275, 540), "dong_business_stats": (530, 540),
-                "members": (20, 675), "trend_videos": (275, 675), "member_sessions": (20, 775), "data_meta": (275, 775),
-                "admin_users": (530, 675), "admin_audit_log": (785, 675), "access_grants": (530, 775), "content_request_events": (785, 775),
-                "analysis_reports": (20, 920), "sns_keyword_stats": (275, 920), "content_references": (530, 920), "video_trend_reports": (785, 920),
-                "sns_trend_posts": (275, 1020),
+                "members": (20, 675), "leads": (275, 675), "member_sessions": (20, 775), "content_requests": (275, 775),
+                "campaigns": (20, 875), "trend_videos": (275, 875), "campaign_files": (20, 975), "data_meta": (275, 975),
+                "admin_users": (530, 675), "admin_audit_log": (785, 675), "content_request_events": (530, 775), "access_grants": (785, 775),
+                "content_payments": (530, 875),
+                "analysis_reports": (20, 1120), "sns_keyword_stats": (275, 1120), "content_references": (530, 1120), "video_trend_reports": (785, 1120),
+                "sns_trend_posts": (275, 1220),
             },
-            CLUSTERS=[("1", 10, 66, 1020, 312), ("2", 10, 398, 1020, 215), ("3", 10, 633, 510, 228), ("4", 520, 633, 510, 228), ("5", 10, 880, 1020, 208)],
+            CLUSTERS=[("1", 10, 66, 1020, 312), ("2", 10, 398, 1020, 215), ("3", 10, 633, 510, 430), ("4", 520, 633, 510, 430), ("5", 10, 1080, 1020, 210)],
             title="Supabase 데이터베이스 ERD (표 {n}개)")
 
 

@@ -23,9 +23,9 @@ OLD_HTML = DOCS / "_이전버전" / "DB설계서_v0.6_20261203.html"
 OUT_MD = DOCS / "DB설계서.md"
 OUT_HTML = DOCS / "DB설계서.html"
 
-VERSION, DATE = "v1.6", "2026-12-03"
+VERSION, DATE = "v1.8", "2026-12-03"
 N = len(D.ORDER)
-REMOVED = "`shortform_videos`, `content_payments`, `campaigns`, `campaign_files`"   # 2026-12-02 비어 있어 지운 표   # 설계서에 담긴 테이블 수(SQL 파일에서 읽은 표와 일치하는지 specs()가 확인)
+REMOVED = "`shortform_videos`"   # 2026-12-02 비어 있어 지운 표   # 설계서에 담긴 테이블 수(SQL 파일에서 읽은 표와 일치하는지 specs()가 확인)
 TODAY_STATUS = "Supabase에 생성됨 (2026-12-02)"
 # 2026-12-02 읽기 전용 점검(PostgREST count)으로 센 행 수. 적재하면 이 값을 고쳐 다시 만든다.
 ROWS = {"stores": 76445, "store_road": 76445, "dong_population": 96, "dong_population_age": 96, "dong_floating_population": 96, "data_meta": 5, "trend_videos": 156,
@@ -86,14 +86,14 @@ NEW_DECISIONS = [  # (상태, 결정, 이유, 근거)
      "사용자 결정: 데이터를 넣을 수 있을 때 다시 추가한다. 지우는 SQL은 행이 하나라도 있으면 멈추도록 만들었다. 다시 만들 때는 4절의 안내대로 이전 SQL 파일을 실행한다. 웹사이트(FastAPI)를 이 DB에 연결하기 전에는 신청·결제·마케팅 표가 다시 필요하다", "사용자 실행, 2026-12-02 확인"),
     ("제안", "관리자 페이지용 표 4개(`admin_users`, `admin_audit_log`, `access_grants`, `content_request_events`)와 트렌드 영상 검수 칸 4개를 둔다",
      "기획서 F07(신청 목록, 열람 권한 부여, 콘텐츠 승인·게시 현황)과 위험 R7(결제 없이 관리자가 수동으로 권한 부여)을 담기 위해서다. 지금 웹사이트는 환경변수 토큰 하나로만 관리자를 구분해 누가 했는지 남지 않는다. 관리자는 회원 중 한 사람으로 보고 `admin_users.member_id`로 잇는다. 외래키는 만들지 않는다. 신청 표(`leads`, `content_requests`)는 지워 둔 상태라 관리자 페이지가 신청을 다루려면 먼저 다시 만들어야 한다", "사용자 실행, 2026-12-03 확인"),
-    ("확정", "신청 표 2개(`leads`, `content_requests`)를 다시 만든다(복구 SQL 작성, 실행 전). 결제·마케팅·숏폼 표는 지운 채로 둔다",
+    ("확정", "신청 표 2개(`leads`, `content_requests`)와 결제·마케팅 표 3개(`content_payments`, `campaigns`, `campaign_files`)를 다시 만든다(2026-12-03 실행함, 웹사이트 연결 준비). 숏폼 표는 지운 채로 둔다",
      "관리자 표(`access_grants`, `content_request_events`)가 이 두 표의 번호를 가리키므로 관리자 페이지를 쓰려면 필요하다. 구조는 `20261203_b`의 두 표와 같고 회원 연결 칸(`member_id`)을 처음부터 넣었다. 웹사이트(`models.py`)가 쓰는 칸은 그대로라서 코드를 고치지 않아도 된다. 비어 있다", "사용자 요청, 2026-12-03"),
 ]
 
 QUESTIONS = [  # (분류, 제목, 설명)
     ("연결", "웹사이트를 Supabase에 연결하는 시점과 담당", "웹개발 담당이 `SSG_DATABASE_URL`을 바꾸고, DB 접속 주소(비밀번호 포함)를 안전하게 받아야 합니다. `python -m app.loader`는 분석 테이블 10개를 지우고 다시 넣으므로 공용 DB에서는 한 사람만 실행하는 규칙이 필요합니다."),
     ("회원", "무료/유료 정책과 회원 구조", "랜딩 시안은 무료/유료와 주간 사용 횟수로 나누고, 설계서 REQ-03은 \"요약은 누구나, 상세는 무료 신청자\"입니다. 어느 쪽이 서비스 정책인지 정해야 합니다. 요금제·내 가게 칸은 `members`에 SQL(`20261204_a`)로 더했고, 웹개발 담당이 `models.py`에 같은 칸을 더하고 값을 채워야 쓸 수 있습니다. 주간 사용 횟수는 신청 표(`content_requests`)를 세어서 계산할 수 있습니다."),
-    ("회원", "로그인 없는 신청자와 회원을 잇는 방법", "신청자 표(`leads`)와 신청 표(`content_requests`)는 `member_id` 칸이 있게 복구하는 SQL을 준비했지만 아직 실행하지 않았습니다. 로그인한 회원이 신청하면 이 칸을 채우고, 로그인 없이 신청하면 비워 둡니다. 결제 표(`content_payments`)는 지워 둔 상태라, 다시 만들 때 회원이 신청자 기록 없이 결제하는 경우를 어떻게 처리할지 정해야 합니다."),
+    ("회원", "로그인 없는 신청자와 회원을 잇는 방법", "신청자 표(`leads`)와 신청 표(`content_requests`)를 다시 만들어 `member_id` 칸이 있습니다. 로그인한 회원이 신청하면 이 칸을 채우고, 로그인 없이 신청하면 비워 둡니다. 결제 표(`content_payments`)는 지워 둔 상태라, 다시 만들 때 회원이 신청자 기록 없이 결제하는 경우를 어떻게 처리할지 정해야 합니다."),
     ("동의", "개인정보 수집·이용 동의 기록", "신청자 표(`leads`)에 연락처가 들어오지만 동의 시각을 남기는 칸이 없습니다. 웹개발 담당과 칸을 더할지 정해야 합니다."),
     ("유동인구", "유동인구 자료의 갱신 방법과 이용 조건", "지금 자료는 2026-09 한 달 파일입니다. 다음 달부터 어떻게 받을지(API 명세, 화면 내려받기), 월별 비교를 언제 시작할지, 소상공인365 자료의 저장·재가공·공개 허용 범위를 확인해야 합니다. 값이 통신사 추정치이고 업소수가 `stores`와 다르다는 점도 보고서에 밝혀야 합니다."),
     ("폐업", "폐업 자료의 단위와 랜딩 통계 출처", "구 단위 연간 폐업자 수(2023~2025)는 적재했습니다. 동·업종·월별 자료와 분모(영업 중 사업자 수)는 없어서 폐업률은 낼 수 없습니다. 랜딩의 폐업 통계(41,659곳, 27.2%)는 출처 원문을 확인하지 못했으니 공개 전에 확인하거나 이 자료로 바꿔야 합니다."),
@@ -103,15 +103,14 @@ QUESTIONS = [  # (분류, 제목, 설명)
     ("AI", "가게·신청 정보를 AI 서비스로 보낼 때의 범위와 동의", "보고서·글 생성에 어떤 정보를 어느 AI로 보낼지, 동의를 어떻게 받을지 정해야 합니다."),
     ("n8n", "n8n을 다시 할지, 한다면 어떤 방식으로", "지금은 보류입니다(워크플로 초안은 `n8n/`, 실행해 보지 않음). 하게 되면 클라우드(월 약 20~50유로, 실행 횟수 제한) 또는 직접 설치(서버 월 5~20달러, 관리 부담)를 고릅니다. 비용은 블로그 자료 기준이라 가격 페이지 확인이 필요합니다."),
     ("게시", "네이버 블로그 게시 방식의 약관·계정 위험", "공식 글쓰기 API가 종료되어(2020, 뉴스 보도) 웹사이트는 Chrome 로그인 자동화를 씁니다. 발행 직전에서 멈추는 반자동 방식을 유지할지 정해야 합니다."),
-    ("결제", "실제 결제 방식", "결제 표(`content_payments`)는 지워 둔 상태입니다. 다시 만들 때 테스트 결제로 갈지, 결제 대행사를 붙일지 먼저 정해야 구조가 정해집니다."),
-    ("용량", "무료 요금제 DB 용량과 파일 저장 위치", "`stores`가 행이 많고, 사업체 표도 8,438행입니다. 업로드 파일 기능(마케팅 표)을 다시 만들 때는 서버 폴더에 둘지 Storage로 할지 정해야 합니다. 용량 한도 확인이 필요합니다."),
+    ("결제", "실제 결제 방식", "결제 표(`content_payments`)는 테스트 결제 기록용으로 다시 만들었습니다(비어 있음). 실제 결제로 갈 때는 결제 대행사를 붙일지 먼저 정해야 구조가 정해집니다."),
+    ("용량", "무료 요금제 DB 용량과 파일 저장 위치", "`stores`가 행이 많고, 사업체 표도 8,438행입니다. 업로드 파일 기능(마케팅 표 `campaigns`, `campaign_files`)은 파일을 서버 폴더에 두고 있어, 서버를 옮기거나 늘릴 때는 Storage로 할지 정해야 합니다. 용량 한도 확인이 필요합니다."),
     ("분기", "분기 비교를 언제 시작하는가", "상가정보는 2026-09 한 분기뿐이라 증감을 계산할 수 없습니다. 다음 갱신(2027-01 예정) 때 같은 구조로 쌓을지 정해야 합니다."),
     ("랜딩", "랜딩에 쓴 통계의 출처 원문 확인", "폐업 41,659곳, 27.2%, 21분. DB와 무관하지만 공개 전에 확인이 필요합니다."),
-    ("관리자", "관리자 로그인 방식과 첫 관리자 등록", "관리자 표는 만들었지만 로그인 방식(환경변수 토큰 유지 / 회원 로그인으로 전환)은 웹개발 담당이 정해야 합니다. 신청 표(`leads`·`content_requests`)는 복구 SQL만 준비했고 아직 실행 전이며, `members.plan`과 `access_grants`가 어긋나지 않게 앱이 함께 고쳐야 합니다. 첫 관리자(`admin_users`)는 직접 등록해야 합니다. 팀의 관리자 화면(`feature/admin-page` 브랜치, 아직 `main`에 합치지 않음)은 공유 비밀번호 쿠키 로그인이고 `leads`·`content_requests`만 쓰므로, 관리자 표 4개를 쓰려면 그 화면과 맞춰야 합니다."),
+    ("관리자", "관리자 로그인 방식과 첫 관리자 등록", "관리자 표는 만들었지만 로그인 방식(환경변수 토큰 유지 / 회원 로그인으로 전환)은 웹개발 담당이 정해야 합니다. 신청 표(`leads`·`content_requests`)는 2026-12-03에 다시 만들었고, `members.plan`과 `access_grants`가 어긋나지 않게 앱이 함께 고쳐야 합니다. 첫 관리자(`admin_users`)는 직접 등록해야 합니다. 팀의 관리자 화면(`feature/admin-page` 브랜치, 아직 `main`에 합치지 않음)은 공유 비밀번호 쿠키 로그인이고 `leads`·`content_requests`만 쓰므로, 관리자 표 4개를 쓰려면 그 화면과 맞춰야 합니다."),
 ]
 
 NEXT_TABLES = [  # (이름, 이유)
-    ("content_payments, campaigns, campaign_files", "웹사이트의 결제·마케팅 기능이 쓰는 표. 2026-12-02 비어 있어 지웠음. 다시 만들 때는 `20261203_b_create_web_app_tables.sql`을 실행(이미 있는 표는 건너뜀). 웹사이트를 이 DB에 연결하기 전에 필요"),
     ("shortform_videos", "숏폼 영상 원자료(541건 파일). 2026-12-02 비어 있어 지웠음. 이용 조건이 정해져 적재할 수 있을 때 `20261126_create_shortform_videos.sql`로 다시 만듦"),
     ("폐업 현황 (더 잘게 나눈 것)", "구 단위 연간 폐업자 수는 적재했음. 동·업종·월 단위 자료와 분모(영업 중 사업자 수)를 구하면 폐업률을 낼 수 있음(7절 \"폐업\")"),
     ("consents (가칭)", "개인정보 수집·이용 동의 기록. 연락처를 받는 신청자 표와 `members`에 필요(7절 \"동의\")"),
@@ -185,8 +184,8 @@ def build_md(sp) -> str:
         n = t["name"]
         a(f"| `{n}` | {t['kr']}: {t['card']} | {status_label(n)} | {len(sp[n].columns)} | {rows_label(n)} |")
     a("")
-    a(f"**설계서의 표는 {N}개, 총 {total_cols}컬럼입니다.** 2026-12-03 읽기 전용 점검에서 Supabase의 표 {N}개와 컬럼 수가 설계와 같았습니다. 비어 있던 표 6개는 사용자 결정으로 지웠고, 그중 `leads`·`content_requests`는 복구 SQL(`20261208_a_*.sql`)만 만들어 두었고 아직 실행하지 않아 이 문서의 표에서는 빠져 있습니다. 지운 채인 표는 {REMOVED}이며 필요할 때 4절의 안내대로 다시 만듭니다. 옛 테이블 8개(`trend_analysis`, `trend_formats`, `inquiries`, `reel_projects`, `reel_cuts`, `reel_versions`와 옛 구조의 `members`, `stores`)도 지워졌습니다.")
-    a("**관리자 표(2026-12-03)**: 관리자 페이지용 표 4개(`admin_users`, `admin_audit_log`, `access_grants`, `content_request_events`)를 만들었고 모두 비어 있습니다. 트렌드 영상에는 검수 칸 4개를 더했습니다(기존 10건은 대기). 신청 표(`leads`, `content_requests`)는 복구 SQL만 만들어 두었고 아직 실행하지 않았습니다. 자동 수집·분석 표 5개(`analysis_reports`, `sns_keyword_stats`, `sns_trend_posts`, `content_references`, `video_trend_reports`)를 2026-12-03에 만들었고 `trend_videos`에 칸 7개를 더했습니다. n8n 자동화가 채울 표이며 AI가 쓰는 칸은 OpenAI 없이는 비어 있습니다.")
+    a(f"**설계서의 표는 {N}개, 총 {total_cols}컬럼입니다.** 2026-12-03 읽기 전용 점검에서 Supabase의 표 {N}개와 컬럼 수가 설계와 같았습니다. 비어 있던 표 6개는 사용자 결정으로 지웠고, 그중 `leads`·`content_requests`와 결제·마케팅 표 3개(`content_payments`, `campaigns`, `campaign_files`)는 2026-12-03에 다시 만들었습니다. 지운 채인 표는 {REMOVED}이며 필요할 때 4절의 안내대로 다시 만듭니다. 옛 테이블 8개(`trend_analysis`, `trend_formats`, `inquiries`, `reel_projects`, `reel_cuts`, `reel_versions`와 옛 구조의 `members`, `stores`)도 지워졌습니다.")
+    a("**관리자 표(2026-12-03)**: 관리자 페이지용 표 4개(`admin_users`, `admin_audit_log`, `access_grants`, `content_request_events`)를 만들었고 모두 비어 있습니다. 트렌드 영상에는 검수 칸 4개를 더했습니다(기존 10건은 대기). 신청 표(`leads`, `content_requests`)는 같은 날 다시 만들었습니다(비어 있음). 자동 수집·분석 표 5개(`analysis_reports`, `sns_keyword_stats`, `sns_trend_posts`, `content_references`, `video_trend_reports`)를 2026-12-03에 만들었고 `trend_videos`에 칸 7개를 더했습니다. n8n 자동화가 채울 표이며 AI가 쓰는 칸은 OpenAI 없이는 비어 있습니다.")
     a(f"**적재한 것**: `stores`·`store_road` {ROWS['stores']:,}행(광주 5개 구, 2026-09), `dong_population`·`dong_population_age` 96행(광주 96개 동, 2026-10), `dong_floating_population` 96행(2026-09), `dong_business_stats` {ROWS['dong_business_stats']:,}행(2020~2024), `gu_closure_stats` {ROWS['gu_closure_stats']}행(2023~2025), `trend_videos` 156행(팀 영상 10 + 인스타그램 영상 146), `data_meta` 5행, `metric_*` 6개(격자 76,445·2,620, 경쟁 24,639·1,350, 다양성 96, 입지계수 70), 자동화가 만든 `analysis_reports` 1,266행(AI 해설 1,209건)과 `video_trend_reports` 1행. `sns_*`·`content_references`는 수집기 호출이 막혀 아직 비어 있습니다. `members`·`member_sessions`는 비어 있지만 유지합니다.")
     a("**유동인구 검증**: 적재 후 합계 8,463,570, 구별 합계 5개, 업소수 합 84,414가 원본 파일과 모두 같았습니다.")
     a("**사업체·폐업자 검증**: 적재 전에 동 합산이 파일의 구별 합계 행과 모든 연도에서 같고, 폐업자 총계가 법인 + 개인과 같음을 확인했습니다. 적재 후 충장동 2023 사업체 5,927·종사자 21,830과 구별 폐업자 15행이 원본과 같았습니다.")
@@ -197,13 +196,13 @@ def build_md(sp) -> str:
     a("| 이미지·웹사이트에 있는 것 | 담는 곳 |")
     a("|---|---|")
     for left, right in [
-        ("대상: 오프라인 매장이 있는 사장님 / 타깃: 신규 창업 [이미지]", "회원 `members`(요금제·내 가게 칸은 `20261204_a` SQL). 신청자 `leads`(복구 SQL만 있고 아직 DB에 없음). 회원 유형 칸은 웹사이트에 없음(7절 \"회원\")"),
+        ("대상: 오프라인 매장이 있는 사장님 / 타깃: 신규 창업 [이미지]", "회원 `members`(요금제·내 가게 칸은 `20261204_a` SQL). 신청자 `leads`(비어 있음). 회원 유형 칸은 웹사이트에 없음(7절 \"회원\")"),
         ("지역별·업종별 상권 분석 (분기 데이터) [이미지]", "`stores`(상가정보) + `metric_*`(계산 결과) + `dong_population`·`dong_population_age`(인구) + `dong_floating_population`(유동인구) + `dong_business_stats`(사업체·종사자 추세). 상가정보는 2026-09 한 분기"),
-        ("트렌드 분석 → 컨텐츠 생성 요청 (홍보 게시글 / 트렌드 릴스) [이미지]", "`trend_videos`(랭킹). 신청은 `content_requests`(복구 SQL만 있고 아직 DB에 없음)로 이어짐. 숏폼 원자료 표(`shortform_videos`)는 지워 둠(4절)"),
-        ("인스타그램 / 네이버 블로그 자동 생성·게시 [이미지]", "마케팅 표(`campaigns`, `campaign_files`)는 지워 둠, 게시 결과는 `content_requests.blog_post_url`. 게시 이력 테이블은 아직 없음(4절)"),
-        ("랜딩 페이지: 무료 신청, 리드마그넷(상세 분석 일부) [이미지]", "`leads`(열람 키로 상세 보고서 열람. 복구 SQL만 있고 아직 DB에 없음). 요약 보고서는 누구나 열람"),
-        ("유저 페이지: 지역/업종 선택, 상세 분석 보고서, 컨텐츠 신청 [이미지]", "보고서(실시간 계산)는 `stores`·`metric_*`·인구 표로 가능. 신청 표(`content_requests`)는 복구 SQL만 있고 아직 DB에 없고, 결제·마케팅 표는 지워 둠(4절)"),
-        ("관리자 페이지 [이미지]", "화면은 아직 없음. 표는 `admin_users`(누가 관리자인지), `admin_audit_log`(작업 기록), `access_grants`(수동 열람 권한), `content_request_events`(신청 상태 이력), `trend_videos`의 검수 칸. 신청 표(`leads`, `content_requests`)는 복구 SQL만 준비(아직 실행 전)"),
+        ("트렌드 분석 → 컨텐츠 생성 요청 (홍보 게시글 / 트렌드 릴스) [이미지]", "`trend_videos`(랭킹). 신청은 `content_requests`(비어 있음)로 이어짐. 숏폼 원자료 표(`shortform_videos`)는 지워 둠(4절)"),
+        ("인스타그램 / 네이버 블로그 자동 생성·게시 [이미지]", "마케팅 표(`campaigns`, `campaign_files`)는 2026-12-03에 다시 만듦(비어 있음), 게시 결과는 `content_requests.blog_post_url`. 게시 이력 테이블은 아직 없음(4절)"),
+        ("랜딩 페이지: 무료 신청, 리드마그넷(상세 분석 일부) [이미지]", "`leads`(열람 키로 상세 보고서 열람, 비어 있음). 요약 보고서는 누구나 열람"),
+        ("유저 페이지: 지역/업종 선택, 상세 분석 보고서, 컨텐츠 신청 [이미지]", "보고서(실시간 계산)는 `stores`·`metric_*`·인구 표로 가능. 신청 표(`content_requests`)는 있고(비어 있음), 결제·마케팅 표는 다시 만듦(비어 있음)"),
+        ("관리자 페이지 [이미지]", "화면은 아직 없음. 표는 `admin_users`(누가 관리자인지), `admin_audit_log`(작업 기록), `access_grants`(수동 열람 권한), `content_request_events`(신청 상태 이력), `trend_videos`의 검수 칸. 신청 표(`leads`, `content_requests`)는 다시 만듦"),
         ("로그인 [웹사이트]", "`members`, `member_sessions`. 이메일 확인은 Supabase Auth"),
         ("유동인구·매출·개폐업 추이 [웹사이트: 미포함]", "유동인구는 `dong_floating_population`(2026-09 한 달), 사업체·종사자 추세는 `dong_business_stats`(2020~2024), 구별 폐업자는 `gu_closure_stats`(2023~2025). 매출은 없음(4절)"),
         ("역할: 데이터 수집(DB 적재까지)·분석 = 영남, 순관 / 웹 개발 = 우석 / 웹 디자인 = 윤혁 [이미지]", "적재는 서버가, 화면은 서버를 거쳐 읽게 나눔(5절)"),
@@ -245,7 +244,7 @@ def build_md(sp) -> str:
     a("- **유동인구 값의 성격**: 통신사 추정치이고 남녀·연령 합이 총합과 ±2명 다릅니다. `업소수`는 `stores` 점포 수와 다릅니다. 보고서에 이 점을 밝혀야 합니다.")
     a("- **사업체·폐업자 값의 성격**: 사업체는 연말 기준, 종사자는 낮에 일하는 사람(직장인구 대용)입니다. 폐업자는 연간·구 단위·전 업종 합계라 폐업률이 아닙니다. 행정동 개편(진월동 2021 신설, 중흥동 2024 통합 등)으로 동별 증감이 왜곡될 수 있어 `note`를 확인해야 합니다.")
     a("- **관리자 작업 기록**: 권한을 주거나 회수하고 신청 상태를 바꾸고 영상을 검수할 때마다 `admin_audit_log`에 한 줄씩 남겨야 합니다. 쌓기 전용은 앱의 규칙이며 DB가 지우는 것을 막지는 않습니다. 관리자 계정(`admin_users`)은 비어 있어 첫 관리자를 직접 등록해야 합니다.")
-    a("- **결제**: 결제 표는 지워 둔 상태입니다. 다시 만들 때도 카드 정보를 받지 않는 것을 원칙으로 합니다.")
+    a("- **결제**: 결제 표(`content_payments`)는 테스트 결제 기록용입니다. 카드 정보를 받지 않는 것을 원칙으로 합니다.")
     a("- **영상·음원 저작권**: 트렌드 영상은 파일을 저장하지 않고 주소와 통계만 둡니다(랜딩의 공개 약속). 숏폼 원자료를 다시 적재할 때도 유튜브 설명(이메일 포함)은 저장하지 않습니다.")
     a("- **서버 키는 브라우저·프런트엔드 코드에 넣지 않습니다.** `.env`는 Git에 올리지 않고, 채팅이나 문서에 붙여 넣지 않습니다. `SUPABASE_URL`은 `https://프로젝트참조.supabase.co`까지만 적습니다(뒤에 `/rest/v1/`을 붙이지 않음).\n")
     a("### 점검 쿼리 (SQL Editor에서 실행)\n")
@@ -297,8 +296,10 @@ def build_md(sp) -> str:
     a("| v1.2 | 2026-12-02 | **지표 6개 적재.** `metric_*` 6개를 `stores`에서 직접 계산해 적재(경쟁 요약 1,350행 등). 결정 기록 1건 추가, 8절 상태 갱신. 산출문서 재생성 | `data/compute_metrics.py` |")
     a(f"| v1.3 | 2026-12-02 | **통계 표 추가, 빈 표 정리.** `dong_business_stats`(8,438행)와 `gu_closure_stats`(15행)를 추가·적재하고, 비어 있던 표 6개를 지움(회원 2개 유지) → 표 17개, 총 145컬럼. 결정 기록 2건 추가, 4·5·7·8절 갱신. 산출문서 재생성 | `supabase/migrations/20261205_a_create_business_and_closure_stats.sql`, `20261206_a_remove_empty_tables.sql`, `data/load_business_stats.py` |")
     a(f"| v1.4 | 2026-12-03 | **관리자 표 추가.** `admin_users`, `admin_audit_log`, `access_grants`, `content_request_events` 4개를 만들고 `trend_videos`에 검수 칸 4개를 더함 → 표 21개, 총 188컬럼. 결정 기록 1건 추가, 질문·보안 규칙·서비스와 DB 표 갱신. 산출문서 재생성 | `supabase/migrations/20261207_a_create_admin_tables.sql` |")
-    a(f"| v1.5 | 2026-12-03 | **신청 표 복구 SQL 작성.** `leads`, `content_requests`를 `member_id` 칸과 함께 다시 만드는 SQL을 썼지만 **아직 실행하지 않음**(DB에 없음). 이 설계서의 표 목록에서는 제외 | `supabase/migrations/20261208_a_restore_leads_and_content_requests.sql` |")
-    a(f"| v1.6 | 2026-12-03 | **자동 수집·분석 표 5개 추가.** `analysis_reports`, `sns_keyword_stats`, `sns_trend_posts`, `content_references`, `video_trend_reports`를 만들고 `trend_videos`에 조회수·좋아요·댓글·길이·올린 일시·검색어·수집 기간 칸 7개를 더함 → 표 {N}개, 총 {total_cols}컬럼. n8n 자동화 4종이 채움(AI 칸은 OpenAI 없이는 비어 있음). 산출문서 재생성 | `supabase/migrations/20261209_a_create_automation_tables.sql`, `n8n/README_자동화.md` |")
+    a(f"| v1.5 | 2026-12-03 | **신청 표 복구 SQL 작성.** `leads`, `content_requests`를 `member_id` 칸과 함께 다시 만드는 SQL을 씀(이때는 실행 전, v1.7에서 실행) | `supabase/migrations/20261208_a_restore_leads_and_content_requests.sql` |")
+    a(f"| v1.6 | 2026-12-03 | **자동 수집·분석 표 5개 추가.** `analysis_reports`, `sns_keyword_stats`, `sns_trend_posts`, `content_references`, `video_trend_reports`를 만들고 `trend_videos`에 조회수·좋아요·댓글·길이·올린 일시·검색어·수집 기간 칸 7개를 더함 → 표 26개, 총 256컬럼. n8n 자동화 4종이 채움(AI 칸은 OpenAI 없이는 비어 있음). 산출문서 재생성 | `supabase/migrations/20261209_a_create_automation_tables.sql`, `n8n/README_자동화.md` |")
+    a(f"| v1.7 | 2026-12-03 | **신청 표 2개 복구 실행.** `leads`, `content_requests`를 SQL Editor에서 실행해 만듦(비어 있음) → 표 {N}개, 총 {total_cols}컬럼. 서비스·관리자 표의 연결(신청자·신청 ↔ 회원·열람 권한·신청 상태 이력)이 모두 이어짐. 산출문서 재생성 | `supabase/migrations/20261208_a_restore_leads_and_content_requests.sql` |")
+    a(f"| v1.8 | 2026-12-03 | **웹사이트 연결 준비: 결제·마케팅 표 3개 복구.** `content_payments`, `campaigns`, `campaign_files`를 RLS를 켠 채로 다시 만듦(비어 있음, 웹사이트가 스스로 만들면 RLS가 꺼지기 때문) → 표 {N}개, 총 {total_cols}컬럼. 산출문서·ERD 재생성 | `supabase/migrations/20261210_a_restore_payments_and_campaigns.sql`, `docs/웹사이트_DB연결_가이드.md` |")
     return "\n".join(L) + "\n"
 
 
@@ -375,7 +376,7 @@ def build_html(sp) -> str:
                  ("확인 필요", "팀이 정해야 할 것.")]:
         a(f'          <div class="legend-row"><span>{badge(t)}</span><span class="t">{d}</span></div>')
     a("        </div>\n      </header>")
-    a(f'      <div class="decide warn"><h4>통합 안내</h4><ul><li>웹사이트(SQLite)와 이 프로젝트 Supabase가 따로 있던 것을 <strong>Supabase 한 곳</strong>으로 합쳤습니다. 웹사이트 구조를 기준으로 했고, 옛 테이블 8개는 지웠습니다. 웹사이트가 이 DB를 쓰도록 주소를 바꾸는 일은 아직 안 했습니다.</li><li>v1.1에서 표 21개로 늘었고(연령별 인구, 유동인구), v1.2에서 <code>metric_*</code> 6개를 적재했습니다. v1.3에서 사업체·폐업자 표를 더하고 비어 있던 표 6개를 지워 표 17개가 되었습니다(다시 만드는 방법은 "앞으로 만들 테이블"). v1.4에서 관리자 표 4개를 더해 표 21개가 되었고, v1.6에서 자동 수집·분석 표 5개를 더해 표 {N}개입니다(신청 표 2개는 복구 SQL만 있고 아직 실행 전).</li><li>자세한 이유와 순서는 <code>docs/DB통합계획.md</code>, 통합 전 문서는 <code>docs/_이전버전/</code>에 있습니다.</li></ul></div>')
+    a(f'      <div class="decide warn"><h4>통합 안내</h4><ul><li>웹사이트(SQLite)와 이 프로젝트 Supabase가 따로 있던 것을 <strong>Supabase 한 곳</strong>으로 합쳤습니다. 웹사이트 구조를 기준으로 했고, 옛 테이블 8개는 지웠습니다. 웹사이트가 이 DB를 쓰도록 주소를 바꾸는 일은 아직 안 했습니다.</li><li>v1.1에서 표 21개로 늘었고(연령별 인구, 유동인구), v1.2에서 <code>metric_*</code> 6개를 적재했습니다. v1.3에서 사업체·폐업자 표를 더하고 비어 있던 표 6개를 지워 표 17개가 되었습니다(다시 만드는 방법은 "앞으로 만들 테이블"). v1.4에서 관리자 표 4개를 더해 표 21개가 되었고, v1.6에서 자동 수집·분석 표 5개를 더해 표 26개가 되었고, v1.7에서 신청 표 2개를 다시 만들어 표 {N}개입니다.</li><li>자세한 이유와 순서는 <code>docs/DB통합계획.md</code>, 통합 전 문서는 <code>docs/_이전버전/</code>에 있습니다.</li></ul></div>')
     a("      <h3>현재 상태</h3>\n      <div class=\"cards\">")
     for t in D.TABLES:
         n = t["name"]
@@ -396,7 +397,7 @@ def build_html(sp) -> str:
         ["대상: 오프라인 매장이 있는 사장님 / 타깃: 신규 창업 " + badge("이미지"), "회원 <code>members</code>(요금제·내 가게 칸은 <code>20261204_a</code> SQL). 신청자 <code>leads</code>(복구 SQL만 있고 아직 DB에 없음). 회원 유형 칸은 웹사이트에 없음"],
         ["지역별·업종별 상권 분석 (분기 데이터) " + badge("이미지"), "<code>stores</code>(상가정보) + <code>metric_*</code>(계산 결과) + <code>dong_population</code>·<code>dong_population_age</code>(인구) + <code>dong_floating_population</code>(유동인구) + <code>dong_business_stats</code>(사업체·종사자 추세). 상가정보는 2026-09 한 분기"],
         ["트렌드 분석 → 컨텐츠 생성 요청 (홍보 게시글 / 트렌드 릴스) " + badge("이미지"), "<code>trend_videos</code>(랭킹). 신청은 <code>content_requests</code>(복구 SQL만 있고 아직 DB에 없음)로 이어짐. 숏폼 원자료 표(<code>shortform_videos</code>)는 지워 둠"],
-        ["인스타그램 / 네이버 블로그 자동 생성·게시 " + badge("이미지"), "마케팅 표(<code>campaigns</code>, <code>campaign_files</code>)는 지워 둠, 게시 결과는 <code>content_requests.blog_post_url</code>. 게시 이력 테이블은 아직 없음"],
+        ["인스타그램 / 네이버 블로그 자동 생성·게시 " + badge("이미지"), "마케팅 표(<code>campaigns</code>, <code>campaign_files</code>)는 2026-12-03에 다시 만듦(비어 있음), 게시 결과는 <code>content_requests.blog_post_url</code>. 게시 이력 테이블은 아직 없음"],
         ["랜딩 페이지: 무료 신청, 리드마그넷 " + badge("이미지"), "<code>leads</code>(열람 키로 상세 보고서 열람. 복구 SQL만 있고 아직 DB에 없음). 요약 보고서는 누구나 열람"],
         ["유저 페이지: 지역/업종 선택, 상세 분석 보고서, 컨텐츠 신청 " + badge("이미지"), "보고서(실시간 계산)는 <code>stores</code>·<code>metric_*</code>·인구 표로 가능. 신청 표(<code>content_requests</code>)는 복구 SQL만 있고 아직 DB에 없고, 결제·마케팅 표는 지워 둠"],
         ["관리자 페이지 " + badge("이미지"), "화면은 아직 없음. 표는 <code>admin_users</code>(누가 관리자인지), <code>admin_audit_log</code>(작업 기록), <code>access_grants</code>(수동 열람 권한), <code>content_request_events</code>(신청 상태 이력), <code>trend_videos</code>의 검수 칸. 신청 표(<code>leads</code>, <code>content_requests</code>)는 복구 SQL만 준비(아직 실행 전)"],
@@ -458,7 +459,7 @@ def build_html(sp) -> str:
         "**유동인구 값의 성격**: 통신사 추정치이고 남녀·연령 합이 총합과 ±2명 다릅니다. `업소수`는 `stores` 점포 수와 다릅니다. 보고서에 이 점을 밝혀야 합니다.",
         "**사업체·폐업자 값의 성격**: 사업체는 연말 기준, 종사자는 낮에 일하는 사람(직장인구 대용)입니다. 폐업자는 연간·구 단위·전 업종 합계라 폐업률이 아닙니다. 행정동 개편(진월동 2021 신설, 중흥동 2024 통합 등)으로 동별 증감이 왜곡될 수 있어 `note`를 확인해야 합니다.",
         "**관리자 작업 기록**: 권한을 주거나 회수하고 신청 상태를 바꾸고 영상을 검수할 때마다 `admin_audit_log`에 한 줄씩 남겨야 합니다. 쌓기 전용은 앱의 규칙이며 DB가 지우는 것을 막지는 않습니다. 관리자 계정(`admin_users`)은 비어 있어 첫 관리자를 직접 등록해야 합니다.",
-        "**결제**: 결제 표는 지워 둔 상태입니다. 다시 만들 때도 카드 정보를 받지 않는 것을 원칙으로 합니다.",
+        "**결제**: 결제 표(`content_payments`)는 테스트 결제 기록용입니다. 카드 정보를 받지 않는 것을 원칙으로 합니다.",
         "**영상·음원 저작권**: 트렌드 영상은 파일을 저장하지 않고 주소와 통계만 둡니다(랜딩의 공개 약속). 숏폼 원자료를 다시 적재할 때도 유튜브 설명(이메일 포함)은 저장하지 않습니다.",
         "**서버 키는 브라우저·프런트엔드 코드에 넣지 않습니다.** `.env`는 Git에 올리지 않고, 채팅이나 문서에 붙여 넣지 않습니다. `SUPABASE_URL`은 `https://프로젝트참조.supabase.co`까지만 적습니다(뒤에 `/rest/v1/`을 붙이지 않음).",
     ]:
@@ -496,8 +497,10 @@ def build_html(sp) -> str:
     a('          <tr><td class="col">v1.2</td><td class="date">2026-12-02</td><td class="why"><strong>지표 6개 적재.</strong> <code>metric_*</code> 6개를 <code>stores</code>에서 직접 계산해 적재(경쟁 요약 1,350행 등). 결정 기록 1건 추가, 수집·적재 계획 갱신. 산출문서 재생성</td><td class="col" style="white-space:normal">data/compute_metrics.py</td></tr>')
     a(f'          <tr><td class="col">v1.3</td><td class="date">2026-12-02</td><td class="why"><strong>통계 표 추가, 빈 표 정리.</strong> <code>dong_business_stats</code>(8,438행)와 <code>gu_closure_stats</code>(15행)를 추가·적재하고, 비어 있던 표 6개를 지움(회원 2개 유지) → 표 17개, 총 145컬럼. 결정 기록 2건 추가, 앞으로 만들 테이블·보안 규칙·수집 계획·질문 갱신. 산출문서 재생성</td><td class="col" style="white-space:normal">supabase/migrations/20261205_a_create_business_and_closure_stats.sql, 20261206_a_remove_empty_tables.sql, data/load_business_stats.py</td></tr>')
     a(f'          <tr><td class="col">v1.4</td><td class="date">2026-12-03</td><td class="why"><strong>관리자 표 추가.</strong> <code>admin_users</code>, <code>admin_audit_log</code>, <code>access_grants</code>, <code>content_request_events</code> 4개를 만들고 <code>trend_videos</code>에 검수 칸 4개를 더함 → 표 21개, 총 188컬럼. 결정 기록 1건 추가, 질문·보안 규칙·서비스와 DB 표 갱신. 산출문서 재생성</td><td class="col" style="white-space:normal">supabase/migrations/20261207_a_create_admin_tables.sql</td></tr>')
-    a(f'          <tr><td class="col">v1.5</td><td class="date">2026-12-03</td><td class="why"><strong>신청 표 복구 SQL 작성.</strong> <code>leads</code>, <code>content_requests</code>를 다시 만드는 SQL을 썼지만 <strong>아직 실행하지 않음</strong>(DB에 없음). 이 설계서의 표 목록에서는 제외</td><td class="col" style="white-space:normal">supabase/migrations/20261208_a_restore_leads_and_content_requests.sql</td></tr>')
-    a(f'          <tr><td class="col">v1.6</td><td class="date">2026-12-03</td><td class="why"><strong>자동 수집·분석 표 5개 추가.</strong> <code>analysis_reports</code>, <code>sns_keyword_stats</code>, <code>sns_trend_posts</code>, <code>content_references</code>, <code>video_trend_reports</code>를 만들고 <code>trend_videos</code>에 칸 7개를 더함 → 표 {N}개, 총 {total_cols}컬럼. n8n 자동화 4종이 채움(AI 칸은 OpenAI 없이는 비어 있음). 산출문서 재생성</td><td class="col" style="white-space:normal">supabase/migrations/20261209_a_create_automation_tables.sql, n8n/README_자동화.md</td></tr>')
+    a(f'          <tr><td class="col">v1.5</td><td class="date">2026-12-03</td><td class="why"><strong>신청 표 복구 SQL 작성.</strong> <code>leads</code>, <code>content_requests</code>를 다시 만드는 SQL을 씀(이때는 실행 전, v1.7에서 실행)</td><td class="col" style="white-space:normal">supabase/migrations/20261208_a_restore_leads_and_content_requests.sql</td></tr>')
+    a(f'          <tr><td class="col">v1.6</td><td class="date">2026-12-03</td><td class="why"><strong>자동 수집·분석 표 5개 추가.</strong> <code>analysis_reports</code>, <code>sns_keyword_stats</code>, <code>sns_trend_posts</code>, <code>content_references</code>, <code>video_trend_reports</code>를 만들고 <code>trend_videos</code>에 칸 7개를 더함 → 표 26개, 총 256컬럼. n8n 자동화 4종이 채움(AI 칸은 OpenAI 없이는 비어 있음). 산출문서 재생성</td><td class="col" style="white-space:normal">supabase/migrations/20261209_a_create_automation_tables.sql, n8n/README_자동화.md</td></tr>')
+    a(f'          <tr><td class="col">v1.7</td><td class="date">2026-12-03</td><td class="why"><strong>신청 표 2개 복구 실행.</strong> <code>leads</code>, <code>content_requests</code>를 SQL Editor에서 실행해 만듦(비어 있음) → 표 {N}개, 총 {total_cols}컬럼. 서비스·관리자 표의 연결이 모두 이어짐. 산출문서 재생성</td><td class="col" style="white-space:normal">supabase/migrations/20261208_a_restore_leads_and_content_requests.sql</td></tr>')
+    a(f'          <tr><td class="col">v1.8</td><td class="date">2026-12-03</td><td class="why"><strong>웹사이트 연결 준비: 결제·마케팅 표 3개 복구.</strong> <code>content_payments</code>, <code>campaigns</code>, <code>campaign_files</code>를 RLS를 켠 채로 다시 만듦(비어 있음) → 표 {N}개, 총 {total_cols}컬럼. 산출문서·ERD 재생성</td><td class="col" style="white-space:normal">supabase/migrations/20261210_a_restore_payments_and_campaigns.sql, docs/웹사이트_DB연결_가이드.md</td></tr>')
     a("        </tbody>\n      </table></div>")
     a("      <footer>원본은 <code>docs/DB설계서.md</code>이고, 이 페이지는 그 내용을 보기 쉽게 옮긴 것입니다. 두 파일은 <code>tools/build_design_docs.py</code>로 함께 만듭니다.</footer>\n    </section>\n  ")
     return head + "\n".join(P) + tail

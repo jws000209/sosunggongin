@@ -2,7 +2,7 @@
 
 소성공인(지역산업연계 데이터 분석 서비스)이 쓰는 **Supabase(PostgreSQL) 한 곳**의 표 구조(SQL), 데이터를 넣는 스크립트, 설계 문서, 점검 도구입니다. 웹사이트(`../웹사이트`)와 같은 DB를 쓰도록 합쳤고, 표 구조는 웹사이트의 `models.py`를 기준으로 했습니다.
 
-- 상태(2026-12-03): 표 26개, 컬럼 256개. 광주 5개 구·행정동 96개. 점포 76,445개와 상권 지표는 상가(상권)정보 API로도 받아 비교·갱신할 수 있고, 보고서·SNS·영상 트렌드는 n8n 자동화가 채웁니다.
+- 상태(2026-12-03): 표 31개, 컬럼 316개. 광주 5개 구·행정동 96개. 점포 76,445개와 상권 지표는 상가(상권)정보 API로도 받아 비교·갱신할 수 있고, 보고서·SNS·영상 트렌드는 n8n 자동화가 채웁니다.
 - **웹사이트는 아직 이 DB에 연결하지 않았습니다**(웹사이트 `SSG_DATABASE_URL`은 기본이 SQLite).
 - 처음 읽을 문서: [docs/DB_구조와_설계근거.md](docs/DB_구조와_설계근거.md)(쉬운 요약), 전체 컬럼 명세는 [docs/DB설계서.md](docs/DB설계서.md).
 
@@ -41,7 +41,9 @@
 | `20261205_a_create_business_and_closure_stats.sql` | 사업체·종사자, 폐업자 표 | 실행함 |
 | `20261206_a_remove_empty_tables.sql` | 비어 있던 표 6개 삭제 | 실행함 |
 | `20261207_a_create_admin_tables.sql` | 관리자 표 4개, 트렌드 영상 검수 칸 | 실행함 |
+| `20261208_a_restore_leads_and_content_requests.sql` | 신청 표 2개(`leads`, `content_requests`) 복구 | 실행함 |
 | `20261209_a_create_automation_tables.sql` | 자동 수집·분석 표 5개(`analysis_reports`, `sns_keyword_stats`, `sns_trend_posts`, `content_references`, `video_trend_reports`), `trend_videos`에 조회수·좋아요·댓글·길이·올린 일시·검색어·수집 기간 칸 7개 | 실행함 |
+| `20261210_a_restore_payments_and_campaigns.sql` | 결제·마케팅 표 3개(`content_payments`, `campaigns`, `campaign_files`) 복구(웹사이트 연결 준비, RLS 켬) | 실행함 |
 | `20261125_*`, `20261202_*` | 옛 설계·보류한 SQL | **실행하지 않음**(대체됨) |
 
 ## 데이터를 넣는 스크립트
@@ -74,7 +76,7 @@
 
 ## 알아두세요
 
-- **지운 표**: 2026-12-02에 비어 있던 표 6개(`shortform_videos`, `leads`, `content_requests`, `content_payments`, `campaigns`, `campaign_files`)를 지웠습니다. **웹사이트를 이 DB에 연결하기 전에는 신청·결제·마케팅 표가 다시 필요합니다.** 다시 만들 때는 `20261203_b_create_web_app_tables.sql`(이미 있는 표는 건너뜀)과 `20261204_a_member_plan_and_links.sql`을 실행합니다.
+- **지웠다가 다시 만든 표**: 2026-12-02에 비어 있던 표 6개를 지웠고, 웹사이트 연결 준비를 위해 2026-12-03에 5개(`leads`, `content_requests`, `content_payments`, `campaigns`, `campaign_files`)를 다시 만들었습니다(모두 비어 있음, RLS 켬). `shortform_videos`만 지운 채입니다. 웹사이트 연결 방법은 [docs/웹사이트_DB연결_가이드.md](docs/웹사이트_DB연결_가이드.md).
 - **n8n 자동화**(`n8n/README_자동화.md`): 워크플로 JSON에는 키와 프로젝트 주소가 없습니다(주소는 `여기에_프로젝트참조` 자리표시). 키는 n8n 인증 정보에만 넣습니다. 소상공인365 유동인구는 API로 받을 수 없어 파일 적재입니다. 인스타그램은 릴스 전용 API가 없어 영상 게시물만, 유튜브는 일일 검색 한도(쿼터)가 있습니다. OpenAI가 쓰는 글(보고서 해설·참고자료·트렌드 분석)은 통계에 없는 숫자가 있으면 버립니다.
 - **개인 이름 상호**: CSV로 넣은 `stores.name`에는 개인 이름이 들어간 상호가 있습니다(상가 API는 `***`로 가려 줌). 서비스를 공개하기 전에 가릴지 정해야 합니다.
 - **관리자 표 4개**(`admin_users`, `admin_audit_log`, `access_grants`, `content_request_events`)와 `trend_videos`의 검수 칸은 기획서 F07을 바탕으로 만들었지만 **아직 쓰이지 않습니다.** 팀의 관리자 화면(`feature/admin-page` 브랜치)은 공유 비밀번호 쿠키로 로그인하고 `leads`·`content_requests`만 읽습니다. 사람별 권한·작업 기록을 남기려면 그 화면과 맞춰야 합니다.

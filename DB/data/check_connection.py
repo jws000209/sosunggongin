@@ -22,12 +22,13 @@ for _s in (sys.stdout, sys.stderr):
         pass
 
 ROOT = Path(__file__).resolve().parents[1]
-TABLES = [  # 26개(2026-12-03): 상가·상권 8, 인구·통계 5, 서비스 4, 관리자 4, 자동 수집·분석 5. leads·content_requests는 복구 SQL 실행 전이라 뺌
+TABLES = [  # 31개(2026-12-03): 상가·상권 8, 인구·통계 5, 서비스·콘텐츠 9(신청·결제·마케팅 표 포함), 관리자 4, 자동 수집·분석 5
     "stores", "metric_store_grid", "metric_grid", "metric_competition", "metric_comp_summary",
     "metric_diversity", "metric_lq", "store_road", "dong_population", "data_meta",
     "dong_population_age", "dong_floating_population", "dong_business_stats", "gu_closure_stats",
     "members", "member_sessions", "trend_videos",
     "admin_users", "admin_audit_log", "access_grants", "content_request_events",
+    "leads", "content_requests", "content_payments", "campaigns", "campaign_files",
     "analysis_reports", "sns_keyword_stats", "sns_trend_posts", "content_references", "video_trend_reports",
 ]
 _secrets: list[str] = []

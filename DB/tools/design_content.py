@@ -15,7 +15,7 @@ G_AUTO = "자동 수집·분석 결과"
 GROUPS = [
     (G_ANALYSIS, "상가정보와 그 계산 결과. 웹사이트의 `python -m app.loader`가 통째로 교체해 적재합니다."),
     (G_EXT, "연령별 인구, 유동인구, 사업체·종사자, 폐업자. 웹사이트 loader와 따로 적재하는 표라서, loader가 지워도 남습니다. 스크립트(`data/*.py`)가 공공 자료와 팀이 받아 온 파일로 넣습니다."),
-    (G_SERVICE, "신청자, 콘텐츠 신청, 회원과 로그인 상태처럼 사람이 만든 데이터. 다시 적재해도 보존됩니다. 결제·마케팅 표는 비어 있어서 지웠습니다(설계서 4절 참고)."),
+    (G_SERVICE, "신청자, 콘텐츠 신청, 회원과 로그인 상태처럼 사람이 만든 데이터. 다시 적재해도 보존됩니다. 결제·마케팅 표는 한 번 지웠다가 웹사이트 연결을 위해 2026-12-03에 다시 만들었습니다(비어 있음)."),
     (G_TREND, "랭킹에 쓰는 영상 목록(관리자 검수 칸 포함). 재료가 되는 숏폼 원자료 표는 비어 있어서 지웠습니다(설계서 4절 참고)."),
     (G_AUTO, "n8n 자동화가 채우는 표. 상권분석보고서, 업종·트렌드 SNS 게시물 수와 상위 게시물, 게시글 참고자료, 쇼츠·릴스 트렌드 분석. 모두 [제안]이며 규칙으로 계산한 값과 OpenAI가 쓴 글(비어 있을 수 있음)을 담습니다."),
     (G_ADMIN, "관리자 페이지가 쓰는 표. 관리자 계정, 작업 기록, 수동 열람 권한, 신청 상태 이력. 기획서 F07(신청 목록, 열람 권한 부여, 콘텐츠 승인·게시 현황) 기준이며 모두 [제안]입니다."),
@@ -341,6 +341,66 @@ TABLES: list[dict] = [
         ],
     ),
     dict(
+        name="content_payments", kr="테스트 결제", group=G_SERVICE,
+        card="콘텐츠 신청의 테스트 결제 기록 (실제 결제 아님)",
+        purpose="콘텐츠 신청의 테스트 결제 기록입니다. 결제 대행사와 연결되지 않고 카드 정보도 받지 않으며, 실제로 돈이 오가지 않습니다.",
+        decisions=[
+            "2026-12-02에 비어 있어 지웠다가, 웹사이트(FastAPI)를 이 DB에 연결하기 위해 2026-12-03에 다시 만들었습니다(비어 있음). 웹사이트가 스스로 만들면 RLS가 꺼지므로 RLS를 켠 채로 미리 만들었습니다. [웹사이트]",
+            "실제 결제를 붙이면 구조가 바뀝니다(결제 대행사 응답, 환불 등). 그때 다시 설계합니다. [확인 필요]",
+            "금액은 `config.CONTENT_PRICES`의 시험용 임시값입니다. 회원 번호 칸은 두지 않았습니다(웹사이트 구조 그대로). [웹사이트]",
+        ],
+        cols=[
+            C_ID,
+            C_CREATED,
+            ("order_no", "주문번호", "주문 번호(중복 불가)", "결제 건 구분", W),
+            ("lead_id", "신청자번호", "`leads`의 번호(제약 없음)", "누가 결제했는지", W),
+            ("request_id", "신청번호", "`content_requests`의 번호(제약 없음)", "어느 신청의 결제인지", W),
+            ("item", "상품명", "홍보 게시글 제작 / 트렌드 릴스 제작", "결제 항목", W),
+            ("amount", "금액", "금액(원)", "결제 금액", W),
+            ("method", "결제수단", "화면에서 고른 결제 수단 이름", "화면 선택 기록", W),
+            ("status", "상태", "기본값 '테스트 승인'", "결제 결과", W),
+        ],
+    ),
+    dict(
+        name="campaigns", kr="마케팅 설정", group=G_SERVICE,
+        card="마케팅 설정 1건(지역·업종→플랫폼→자료)",
+        purpose="마케팅 설정 한 건입니다. 지역·업종을 고르고, 플랫폼을 고르고, 사진·동영상을 올리는 순서의 결과를 담습니다.",
+        decisions=[
+            "2026-12-02에 비어 있어 지웠다가, 웹사이트 연결을 위해 2026-12-03에 RLS를 켠 채로 다시 만들었습니다(비어 있음). [웹사이트]",
+            "플랫폼은 쉼표로 이은 글자 한 칸(`instagram,naver_blog`)입니다. 플랫폼별 검색이 필요해지면 나눠야 합니다. [웹사이트]",
+            "인스타그램·네이버 블로그만 활성이고 나머지는 개발중입니다. [웹사이트]",
+        ],
+        cols=[
+            C_ID,
+            C_CREATED,
+            ("member_id", "회원번호", "`members`의 번호(제약 없음)", "누구의 설정인지", W),
+            ("sigungu_code", "시군구코드", "대상 구", "트렌드·상권 소재", W),
+            ("adong_code", "행정동코드", "대상 동(선택)", "동 단위 소재", W),
+            ("adong_name", "행정동명", "대상 동 이름", "화면 표시", W),
+            ("industry_code", "업종코드", "대상 업종 코드", "소재 선택", W),
+            ("industry_name", "업종명", "대상 업종 이름", "화면 표시", W),
+            ("platforms", "플랫폼", "쉼표로 이은 플랫폼 키", "게시 대상", W),
+            ("media_type", "자료종류", "사진 / 동영상", "올릴 자료", W),
+            ("video_source", "영상출처", "사진으로 만들기 / 직접 촬영", "제작 방식", W),
+            ("status", "상태", "작성 중 / 자료 접수", "진행 단계", W),
+        ],
+    ),
+    dict(
+        name="campaign_files", kr="올린 파일", group=G_SERVICE,
+        card="마케팅 설정에 올린 사진·동영상의 이름과 크기",
+        purpose="마케팅 설정에 올린 사진·동영상의 정보입니다. 파일은 서버 폴더(`data/uploads/_members/<설정 번호>/`)에 있고 여기에는 이름만 둡니다.",
+        decisions=["파일이 서버 폴더에 있어서 서버가 여러 대가 되거나 서버를 옮기면 따라가지 못합니다. 그때 Storage로 옮깁니다. [확인 필요]"],
+        cols=[
+            C_ID,
+            C_CREATED,
+            ("campaign_id", "설정번호", "`campaigns`의 번호(제약 없음)", "어느 설정의 파일인지", W),
+            ("kind", "종류", "사진 / 동영상", "파일 종류", W),
+            ("stored_name", "저장이름", "서버가 붙인 파일 이름(추측할 수 없게 만듦)", "파일 위치", W),
+            ("original_name", "원래이름", "올린 파일의 원래 이름", "화면 표시", W),
+            ("size", "크기", "바이트", "용량 관리", W),
+        ],
+    ),
+    dict(
         name="members", kr="회원", group=G_SERVICE,
         card="회원(이름·이메일·로그인 연결 정보)",
         purpose="회원입니다. 비밀번호는 해시만 저장하고, Supabase Auth로 확인하는 회원은 빈 값입니다. 요금제(무료/유료)와 회원의 가게 정보도 이 표에 둡니다.",
@@ -351,7 +411,7 @@ TABLES: list[dict] = [
             "이전에 설계했던 동의 기록·상태 칸은 아직 없습니다(동의 기록은 팀이 정해야 함). [확인 필요]",
             "회원 정보가 두 곳(Supabase Auth, 이 테이블)에 있습니다. `supabase_id`로 이어집니다. [웹사이트]",
             "새 칸은 SQL로 더했고 웹사이트 `models.py`는 아직 모릅니다. 쓰려면 웹개발 담당이 같은 칸을 더해야 합니다. [확인 필요]",
-            "비어 있지만 사용자 요청(2026-12-02)으로 남겨 둡니다. 신청 표(`leads`, `content_requests`)는 복구 SQL만 만들어 두었고 아직 실행하지 않았으며, 결제·마케팅 표는 지운 채입니다. [제안]",
+            "비어 있지만 사용자 요청(2026-12-02)으로 남겨 둡니다. 신청 표(`leads`, `content_requests`)는 2026-12-03에 `member_id` 칸과 함께 다시 만들었고(비어 있음), 결제·마케팅 표(`content_payments`, `campaigns`, `campaign_files`)도 같은 날 다시 만들었습니다. [제안]",
         ],
         cols=[
             C_ID,
@@ -474,7 +534,7 @@ TABLES: list[dict] = [
             "회원이 아닌 신청자(`leads`)에게도 줄 수 있도록 `member_id` 또는 `lead_id` 중 하나는 있어야 한다는 검사 제약을 걸었습니다. [제안]",
             "범위 칸(구·동·업종)이 비어 있으면 \"전체\"입니다. [제안]",
             "`members.plan`(현재 요금제)과 이 표(부여 이력)가 어긋나지 않게 앱이 함께 고쳐야 합니다. 무료/유료 정책이 정해지지 않았습니다. [확인 필요]",
-            "`leads`는 복구 SQL만 만들어 두었고 아직 실행하지 않아 DB에 없습니다. [제안]",
+            "`leads`는 2026-12-03에 다시 만들었습니다(비어 있음). [제안]",
         ],
         cols=[
             C_ID,
@@ -499,7 +559,7 @@ TABLES: list[dict] = [
         purpose="신청 한 건의 상태(결제 대기 / 접수 / 생성 중 / 게시 완료 / 실패)가 바뀔 때마다 한 줄씩 쌓습니다. 실패 사유와 게시된 글 주소도 남깁니다.",
         decisions=[
             "신청 표(`content_requests`)에는 현재 상태만 있고, 이 표가 **언제 누가 무엇으로 바꿨는지**를 맡습니다. 기획서 F07의 \"승인·게시 현황과 실패 사유\"를 위한 표입니다. [제안]",
-            "`content_requests`는 복구 SQL만 만들어 두었고 아직 실행하지 않아 DB에 없습니다. [제안]",
+            "`content_requests`는 2026-12-03에 다시 만들었습니다(비어 있음). [제안]",
             "`changed_by`가 비어 있으면 시스템이 바꾼 것입니다(결제 완료로 접수가 되는 경우 등). [제안]",
         ],
         cols=[
@@ -636,9 +696,8 @@ TABLES: list[dict] = [
     ),
 ]
 
-# 복구 SQL(20261208_a_restore_leads_and_content_requests.sql)을 아직 실행하지 않아 DB에 없는 표.
-# 실행한 뒤에는 이 집합을 비우고(set()), tools/schema_spec.py 의 SUPERSEDED 에서 그 파일 이름도 지운다.
-PENDING_TABLES = {"leads", "content_requests"}
+# DB에 아직 없는 표를 문서에서 빼는 데 쓴다. 복구 SQL(20261208_a)을 2026-12-03에 실행했으므로 비어 있다.
+PENDING_TABLES: set[str] = set()
 TABLES[:] = [t for t in TABLES if t["name"] not in PENDING_TABLES]
 
 BY_NAME = {t["name"]: t for t in TABLES}
@@ -670,6 +729,10 @@ RELATIONS = [
     ("admin_users", "content_request_events", "1 : N (선택)", "content_request_events.changed_by → admin_users.id", "제약 없음, 비어 있으면 시스템"),
     ("admin_users", "trend_videos", "1 : N (선택)", "trend_videos.reviewed_by → admin_users.id", "제약 없음, 검수한 관리자"),
     ("Auth 사용자 (auth.users)", "members", "1 : 1 (선택)", "members.supabase_id → auth.users.id", "Supabase Auth와 글자로 연결"),
+    ("members", "campaigns", "1 : N", "campaigns.member_id → members.id", "제약 없음, 앱이 관리"),
+    ("campaigns", "campaign_files", "1 : N", "campaign_files.campaign_id → campaigns.id", "제약 없음, 앱이 관리"),
+    ("leads", "content_payments", "1 : N", "content_payments.lead_id → leads.id", "제약 없음, 앱이 관리"),
+    ("content_requests", "content_payments", "1 : N", "content_payments.request_id → content_requests.id", "제약 없음, 앱이 관리"),
     ("dong_population", "analysis_reports", "1 : N", "analysis_reports.adong_code → dong_population.adong_code", "같은 행정동 코드. 보고서는 동 × 업종 × 기준월마다 한 행"),
     ("analysis_reports", "sns_keyword_stats", "1 : N (선택)", "sns_keyword_stats.topic_key → analysis_reports.sub_code", "주제유형이 industry일 때 같은 업종 코드로 연결. 보고서가 SNS 관심도를 읽음"),
     ("sns_keyword_stats", "sns_trend_posts", "1 : N", "sns_trend_posts.topic_key → sns_keyword_stats.topic_key", "기간끝·출처·주제유형·주제키 4칸이 같은 것끼리 연결"),

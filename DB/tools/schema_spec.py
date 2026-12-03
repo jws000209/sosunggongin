@@ -47,7 +47,6 @@ SUPERSEDED = {
     "20261125_create_members_and_trend_analysis.sql",   # members, trend_analysis 삭제됨 (members는 웹사이트 구조로 재생성)
     "20261125_create_landing_tables.sql",               # stores, trend_formats, inquiries, reel_* 삭제됨
     "20261202_create_trade_area_and_reports.sql",       # 보류, 실행하지 않음
-    "20261208_a_restore_leads_and_content_requests.sql",  # 아직 실행하지 않음. 실행한 뒤 이 줄과 design_content.PENDING_TABLES 를 지운다
 }
 
 
