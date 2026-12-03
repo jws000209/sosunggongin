@@ -25,6 +25,13 @@
       "computedHash": "ad8a6916adb55b21341e150a02373cfbd3007845b2e8b5026d70037dee493297",
       "installMode": "copy"
     },
+    "fact-check-workflow": {
+      "source": "jamditis/claude-skills-journalism",
+      "commit": "dc20f2fcce314195ff3bf6b5057f36153df293eb",
+      "sourceType": "github",
+      "skillPath": "journalism-core/skills/fact-check-workflow/SKILL.md",
+      "computedHash": "d257ca5469911116e3a9735061dfb83a2c2315fa97cb926689b505de4aad6a10"
+    },
     "ffmpeg-video-editor": {
       "source": "sundial-org/awesome-openclaw-skills",
       "commit": "b80cde2ef85241dd4fd54a1b934f5e22835f78ba",
@@ -41,6 +48,13 @@
       "computedHash": "7bc223e2aafbdbf6e50ea243ba6ef67fe432bb069ab439fea0390795dac0bf7f",
       "installMode": "copy"
     },
+    "hwpx": {
+      "source": "Canine89/hwpxskill",
+      "commit": "cb5f25b6557b47b0339398d3b5d45a57bdcb4b28",
+      "sourceType": "github",
+      "skillPath": "SKILL.md",
+      "computedHash": "e7e1f1dc29a4a37180de9534aba58b280a5a39c7eaf6560eb67ad85b4f605952"
+    },
     "svg-character-animation": {
       "source": "OpenMontageInc/OpenMontage",
       "commit": "2e003e65fa99a0f329478a2c1cdcf26bc481933a",
@@ -48,6 +62,13 @@
       "skillPath": ".agents/skills/svg-character-animation/SKILL.md",
       "computedHash": "f97194f882d070bb45b0f75730944ed166a885c143883d595e433da81f1ccf69",
       "installMode": "copy"
+    },
+    "verification-before-completion": {
+      "source": "obra/superpowers",
+      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "sourceType": "github",
+      "skillPath": "skills/verification-before-completion/SKILL.md",
+      "computedHash": "09b0e3a4689c1c38a3b8fc6ef57a1d4165aa33c0013d546dbde9dd348941a319"
     },
     "video-editing": {
       "source": "affaan-m/ECC",
