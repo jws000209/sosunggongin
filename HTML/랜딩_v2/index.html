@@ -78,10 +78,12 @@ section.block{padding:clamp(64px,9vw,120px) 0}
 @keyframes fade-up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 
 /* 요금제 */
-.plans{margin-top:44px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.plans{margin-top:44px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .plan{border-radius:22px;padding:32px;display:flex;flex-direction:column}
 .plan h3{margin:12px 0 0;font-size:26px;font-weight:700;letter-spacing:-.02em}
-.plan .price{margin:6px 0 0;font-size:14px;color:var(--mute)}
+.plan .price{margin:8px 0 0;font-size:30px;font-weight:700;letter-spacing:-.02em}
+.plan .price small{font-size:13px;font-weight:500;color:var(--mute)}
+.plan .sub{margin:4px 0 0;font-size:13px;color:var(--faint)}
 .plan ul{list-style:none;margin:22px 0 0;padding:0}
 .plan li{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 0;border-top:1px solid var(--line);font-size:15px}
 .plan li .v{font-weight:600;text-align:right}
@@ -94,7 +96,8 @@ section.block{padding:clamp(64px,9vw,120px) 0}
 .plan li .v.no{color:var(--faint);font-weight:500}
 .plan li .v.big{font-size:20px;letter-spacing:-.02em}
 .plan .btn,.plan > .tag{align-self:flex-start}
-.plan .btn{margin-top:24px}
+.plan .btn{margin-top:auto}
+.plan ul{margin-bottom:24px}
 .plan.paid{background:linear-gradient(180deg,rgba(0,210,255,.09),rgba(11,37,81,.2))}
 .plan.paid li .v{color:var(--cyan-l)}
 .note{margin-top:14px;font-size:13px;color:var(--faint)}
@@ -107,7 +110,7 @@ section.block{padding:clamp(64px,9vw,120px) 0}
 .feat h3{margin:14px 0 0;font-size:24px;font-weight:700;letter-spacing:-.025em}
 .feat .what{margin:10px 0 0;color:var(--mute);font-size:14px;line-height:1.6}
 .feat .demo{margin-top:20px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.02);padding:16px;position:relative;overflow:hidden}
-.feat .tiers{margin-top:auto;padding-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px}
+.feat .tiers{margin-top:auto;padding-top:18px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;font-size:13px}
 .feat .tiers div{border-top:1px solid var(--line);padding-top:12px}
 .feat .tiers b{display:block;font-size:12px;font-weight:600;margin-bottom:4px}
 .feat .tiers .f b{color:var(--faint)}
@@ -184,6 +187,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 
 /* 반응형 */
 @media (max-width:1024px){
+  .plans{grid-template-columns:1fr}
   .features{grid-template-columns:1fr 1fr}
   .features .feat:last-child{grid-column:1/-1}
   .flow{grid-template-columns:repeat(2,1fr)}
@@ -220,8 +224,9 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
     </a>
     <nav class="menu" aria-label="주 메뉴">
       <a href="#report">상권 보고서</a>
-      <a href="#posts">게시글 만들기</a>
+      <a href="#posts">게시글 만들기 <span class="tag paid">유료</span></a>
       <a href="#reels">릴스 제작기 <span class="tag paid">유료</span></a>
+      <a href="weekly.html">이번 주 서비스 <span class="tag paid">유료</span></a>
       <a href="#plans">요금제</a>
     </nav>
     <a class="btn sm" href="login.html">로그인</a>
@@ -229,8 +234,9 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
   </div>
   <div class="drawer glass" id="drawer">
     <a href="#report">상권 보고서</a>
-    <a href="#posts">게시글 만들기</a>
+    <a href="#posts">게시글 만들기 <span class="tag paid">유료</span></a>
     <a href="#reels">릴스 제작기 <span class="tag paid">유료</span></a>
+    <a href="weekly.html">이번 주 서비스 <span class="tag paid">유료</span></a>
     <a href="#plans">요금제</a>
     <a class="btn" href="login.html" style="justify-content:center;margin-top:6px">로그인</a>
   </div>
@@ -249,7 +255,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
   </div>
   <h1 class="wordmark">소성공인</h1>
   <div class="motto"><span class="shiny">우리 동네를 읽고, 우리 가게를 알립니다.</span></div>
-  <p class="desc">가입하면 우리 동네 상권 보고서와 매주 게시글 토큰 3개가 무료입니다. 더 필요하면 유료 플랜으로 릴스까지 만드세요.</p>
+  <p class="desc">가입하면 우리 동네 상권 보고서를 무료로 봅니다. 게시글과 릴스는 월 4,900원 라이트 플랜부터 만들 수 있어요.</p>
   <div class="actions" id="start">
     <a class="btn" href="signup.html">무료로 시작하기<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
     <a class="btn ghost" href="#plans">요금제 보기</a>
@@ -262,34 +268,50 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 <section class="block" id="plans">
   <div class="wrap">
     <div class="eyebrow">요금제</div>
-    <h2 class="title">가입하면 무료로 시작합니다.<br><span class="shiny">더 많이 쓰면 유료로.</span></h2>
-    <p class="lead">두 플랜의 차이는 세 가지뿐입니다. 상권 보고서를 어디까지 보는지, 매주 받는 게시글 토큰 수, 릴스 제작기를 쓸 수 있는지.</p>
+    <h2 class="title">보는 것은 무료,<br><span class="shiny">만드는 것은 월 4,900원부터.</span></h2>
+    <p class="lead">무료 플랜은 상권 보고서 열람만 됩니다. 인스타그램·블로그 게시글과 릴스는 라이트·기본 플랜에서 만듭니다. 금액은 부가세 포함, 한 달 기준입니다.</p>
 
     <div class="plans">
       <div class="plan glass">
-        <span class="tag free">무료 플랜</span>
+        <span class="tag free">무료</span>
         <h3>무료</h3>
-        <p class="price">0원 · 가입만 하면 됩니다</p>
+        <p class="price">0원</p>
+        <p class="sub">가입만 하면 됩니다</p>
         <ul>
           <li>상권 보고서<span class="v">요약 · 아래쪽 모자이크</span></li>
-          <li>인스타그램 · 블로그 게시글 토큰<span class="v big">주 3개</span></li>
-          <li>릴스 제작기<span class="v no">사용 불가</span></li>
+          <li>게시글<span class="v no">없음</span></li>
+          <li>릴스 제작기<span class="v no">없음</span></li>
         </ul>
         <a class="btn ghost" href="signup.html">무료로 가입</a>
       </div>
       <div class="plan paid glass">
-        <span class="tag paid">유료 플랜</span>
-        <h3>유료</h3>
-        <p class="price">금액 확정 전</p>
+        <span class="tag paid">추천 · 입구</span>
+        <h3>라이트</h3>
+        <p class="price">4,900원<small> / 월</small></p>
+        <p class="sub">필요한 만큼만 써 보는 플랜</p>
         <ul>
           <li>상권 보고서<span class="v">상세 전체 · PDF</span></li>
-          <li>인스타그램 · 블로그 게시글 토큰<span class="v big">주 50개</span></li>
-          <li>릴스 제작기<span class="v">사용</span></li>
+          <li>인스타그램 · 블로그 게시글<span class="v big">주 20개</span></li>
+          <li>릴스 제작기<span class="v big">주 2개</span></li>
+          <li>상권 조언 챗봇<span class="v">하루 5회</span></li>
         </ul>
-        <a class="btn" href="signup.html">가입하고 유료로 올리기</a>
+        <a class="btn" href="signup.html">가입하고 라이트로 시작</a>
+      </div>
+      <div class="plan paid glass">
+        <span class="tag paid">많이 쓰는 가게</span>
+        <h3>기본</h3>
+        <p class="price">9,900원<small> / 월</small></p>
+        <p class="sub">매일 올리는 가게를 위한 플랜</p>
+        <ul>
+          <li>상권 보고서<span class="v">상세 전체 · PDF</span></li>
+          <li>인스타그램 · 블로그 게시글<span class="v big">주 50개</span></li>
+          <li>릴스 제작기<span class="v big">하루 1개</span></li>
+          <li>상권 조언 챗봇<span class="v">하루 20회</span></li>
+        </ul>
+        <a class="btn" href="signup.html">가입하고 기본으로 시작</a>
       </div>
     </div>
-    <p class="note">토큰은 매주 다시 채워집니다. 토큰 1개로 게시글 1개를 만듭니다. <a href="plans.html" style="color:var(--cyan-l)">요금제 자세히 →</a></p>
+    <p class="note">게시글 1개에 토큰 1개를 쓰고, 매주 월요일 다시 채워집니다. <a href="plans.html" style="color:var(--cyan-l)">요금제와 금액 근거 자세히 →</a></p>
   </div>
 </section>
 
@@ -315,38 +337,40 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
               <div class="rp-row"><span>근접 경쟁</span><i style="width:35%"></i></div>
               <div class="grid"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div>
             </div>
-            <div class="rp-cover"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>유료 플랜에서 전체 보기</div>
+            <div class="rp-cover"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>라이트 플랜부터 전체 보기</div>
           </div>
         </div>
         <div class="tiers">
-          <div class="f"><b>무료</b><span>요약 공개, 아래쪽 모자이크</span></div>
-          <div class="p"><b>유료</b><span>상세 전체, PDF 저장</span></div>
+          <div class="f"><b>무료</b><span>요약, 아래쪽 모자이크</span></div>
+          <div class="p"><b>라이트</b><span>상세 전체 + PDF</span></div>
+          <div class="p"><b>기본</b><span>상세 전체 + PDF</span></div>
         </div>
         <a class="feat-go" href="report.html">상권 보고서 열기 →</a>
       </article>
 
       <article class="feat glass" id="posts">
-        <div class="head"><span class="no">02</span><span class="tag free">무료 · 토큰</span></div>
+        <div class="head"><span class="no">02</span><span class="tag paid">라이트부터</span></div>
         <h3>게시글 만들기</h3>
         <p class="what">사진과 알리고 싶은 내용을 넣으면 인스타그램·네이버 블로그에 맞는 게시글을 만들어 드립니다.</p>
         <div class="demo tok">
           <div class="chips"><span>인스타그램</span><span>네이버 블로그</span></div>
           <div>
-            <div class="row">무료 · 이번 주<b>3</b></div>
+            <div class="row">라이트 · 이번 주<b>20</b></div>
           </div>
           <div>
-            <div class="row">유료 · 이번 주<b>50</b></div>
+            <div class="row">기본 · 이번 주<b>50</b></div>
           </div>
         </div>
         <div class="tiers">
-          <div class="f"><b>무료</b><span>주 3토큰</span></div>
-          <div class="p"><b>유료</b><span>주 50토큰</span></div>
+          <div class="f"><b>무료</b><span>없음</span></div>
+          <div class="p"><b>라이트</b><span>주 20개</span></div>
+          <div class="p"><b>기본</b><span>주 50개</span></div>
         </div>
         <a class="feat-go" href="posts.html">게시글 만들기 →</a>
       </article>
 
       <article class="feat glass" id="reels">
-        <div class="head"><span class="no">03</span><span class="tag paid">유료</span></div>
+        <div class="head"><span class="no">03</span><span class="tag paid">라이트부터</span></div>
         <h3>릴스 제작기</h3>
         <p class="what">요즘 뜨는 릴스 형식을 골라 가이드대로 찍으면, 우리 가게 버전 세로 영상으로 편집합니다.</p>
         <div class="demo">
@@ -359,8 +383,9 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
           </ol>
         </div>
         <div class="tiers">
-          <div class="f"><b>무료</b><span>잠금</span></div>
-          <div class="p"><b>유료</b><span>사용</span></div>
+          <div class="f"><b>무료</b><span>없음</span></div>
+          <div class="p"><b>라이트</b><span>주 2개</span></div>
+          <div class="p"><b>기본</b><span>하루 1개</span></div>
         </div>
         <a class="feat-go" href="reels.html">릴스 제작기 보기 →</a>
       </article>
@@ -396,9 +421,9 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
     <h2 class="title">가입하고, 써 보고, 필요하면 올립니다.</h2>
     <ol class="flow">
       <li class="glass"><div class="k">STEP 1</div><h4>가입</h4><p>내 정보와 내 가게를 적고 확인 메일의 링크를 누릅니다.</p></li>
-      <li class="glass"><div class="k">STEP 2</div><h4>무료로 쓰기</h4><p>상권 보고서 요약을 보고, 매주 3개 토큰으로 게시글을 만듭니다.</p></li>
-      <li class="glass gate"><div class="k">STEP 3</div><h4>유료로 올리기</h4><p>보고서 전체, 주 50토큰, 릴스 제작기가 바로 열립니다.</p></li>
-      <li class="glass"><div class="k">STEP 4</div><h4>매주 충전</h4><p>토큰은 매주 다시 채워집니다. 남은 토큰은 내 가게 화면에서 봅니다.</p></li>
+      <li class="glass"><div class="k">STEP 2</div><h4>무료로 보기</h4><p>우리 동네 상권 보고서 요약을 무료로 봅니다.</p></li>
+      <li class="glass gate"><div class="k">STEP 3</div><h4>라이트로 올리기</h4><p>월 4,900원부터 상세 보고서, 게시글, 릴스 제작기가 바로 열립니다.</p></li>
+      <li class="glass"><div class="k">STEP 4</div><h4>매주 충전</h4><p>게시글은 매주 다시 채워집니다. 더 많이 쓰면 기본(월 9,900원)으로 올립니다.</p></li>
     </ol>
   </div>
 </section>
@@ -422,7 +447,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
     <div class="final glass">
       <svg viewBox="11 11.5 42 42" aria-hidden="true"><circle cx="32" cy="20.5" r="6.2" fill="#00d2ff"/><path d="M18 47.5 32 33.5l14 14" fill="none" stroke="#fff" stroke-width="6.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <h2>먼저 우리 동네부터<br><span class="shiny">무료로 확인해 보세요.</span></h2>
-      <p>가입은 무료입니다. 더 많이 쓰고 싶을 때 유료로 올리세요.</p>
+      <p>가입은 무료입니다. 글과 영상이 필요할 때 월 4,900원 라이트로 올리세요.</p>
       <div class="actions">
         <a class="btn" href="signup.html">무료로 가입하기</a>
         <a class="btn ghost" href="#plans">요금제 보기</a>

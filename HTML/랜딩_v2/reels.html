@@ -37,7 +37,7 @@
 <header id="top"></header>
 <main id="main">
   <div class="wrap">
-    <div class="eyebrow">릴스 제작기 · 유료 플랜</div>
+    <div class="eyebrow">릴스 제작기 · 라이트 주 2개 · 기본 하루 1개</div>
     <h1 class="page">요즘 뜨는 형식을<br><span class="shiny">우리 가게 버전으로.</span></h1>
     <p class="lead">트렌드 랭킹에서 형식을 고르고, 컷별 가이드대로 찍어 올리면 9:16 세로 영상으로 편집합니다.</p>
     <ol class="steps-bar" id="bar">
@@ -83,16 +83,23 @@ SSG.ready(function () {
   if (!SSG.isPaid()) {   // 무료: 잠금 화면
     bar(0);
     app.innerHTML = '<div class="gate glass" style="margin-top:22px"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#A4F4FD" stroke-width="1.6" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>' +
-      '<h2>릴스 제작기는 유료 플랜에서 열려요</h2><p>형식 고르기부터 컷별 촬영 가이드, 자동 편집, 내려받기까지 한 번에 진행합니다.</p>' +
-      '<div class="row"><a class="btn" href="plans.html">유료 플랜 보기</a><a class="btn ghost" href="posts.html">게시글 먼저 만들기</a></div></div>' +
-      '<div class="lockrank locked"><div class="blur" aria-hidden="true">' + rankHtml(false) + '</div><div class="cover"><b>이번 주 트렌드 랭킹 10개</b><span class="muted" style="font-size:14px">유료 플랜에서 골라 바로 만들 수 있어요</span></div></div>';
+      '<h2>릴스 제작기는 라이트 플랜부터 열려요</h2><p>형식 고르기부터 컷별 촬영 가이드, 자동 편집, 내려받기까지 한 번에 진행합니다. 라이트(월 4,900원)는 주 2개, 기본(월 9,900원)은 하루 1개를 만들 수 있어요.</p>' +
+      '<div class="row"><a class="btn" href="plans.html">요금제 보기</a><a class="btn ghost" href="report.html">상권 보고서 먼저 보기</a></div></div>' +
+      '<div class="lockrank locked"><div class="blur" aria-hidden="true">' + rankHtml(false) + '</div><div class="cover"><b>이번 주 트렌드 랭킹 10개</b><span class="muted" style="font-size:14px">라이트 플랜부터 골라 바로 만들 수 있어요</span></div></div>';
     return;
   }
 
+  function quotaLine() {
+    var u = SSG.reelsUnit(), left = SSG.reelsLeft(), q = SSG.reelsQuota();
+    return '<div class="card glass" style="margin-top:16px;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">' +
+      '<div><span class="faint">' + (u === '하루' ? '오늘' : '이번 주') + ' 남은 릴스</span> <b style="font-size:20px;margin-left:6px">' + left + '</b><span class="muted"> / ' + q + '개</span></div>' +
+      '<div class="faint">다음 충전 ' + SSG.reelsRefill() + (SSG.plan() === 'lite' ? ' · <a href="plans.html">기본 플랜은 하루 1개</a>' : '') + '</div></div>';
+  }
   function step1() {
     bar(1);
-    app.innerHTML = '<div class="pane"><p class="faint" style="margin:0">「예시 가게 버전」은 저장소의 기준 가게(청년국밥)로 바꾼 제목입니다. 실제 서비스에서는 내 가게 정보로 바뀝니다.</p>' + rankHtml(true) +
-      '<div class="nav-row"><button class="btn" type="button" id="next" ' + (pick === null ? 'disabled' : '') + '>이 형식으로 만들기</button></div></div>';
+    var none = SSG.reelsLeft() <= 0;
+    app.innerHTML = quotaLine() + '<div class="pane"><p class="faint" style="margin:0">「예시 가게 버전」은 저장소의 기준 가게(청년국밥)로 바꾼 제목입니다. 실제 서비스에서는 내 가게 정보로 바뀝니다.</p>' + rankHtml(true) +
+      '<div class="nav-row"><button class="btn" type="button" id="next" ' + (pick === null || none ? 'disabled' : '') + '>' + (none ? '남은 릴스가 없어요 · 다음 충전 ' + SSG.reelsRefill() : '이 형식으로 만들기') + '</button></div></div>';
     app.querySelectorAll('.rank li').forEach(function (li) {
       function sel() { pick = +li.getAttribute('data-i'); step1(); }
       li.addEventListener('click', function (ev) { if (!ev.target.closest('a')) sel(); });
@@ -125,6 +132,7 @@ SSG.ready(function () {
     document.getElementById('next').addEventListener('click', step4);
   }
   function step4() {
+    if (!SSG.useReel()) { step1(); return; }   // 편집을 시작할 때 1개 차감
     bar(4);
     app.innerHTML = '<div class="card glass pane"><h2 style="margin:0;font-size:20px">자동 편집 중</h2><p class="muted" id="st">컷 순서대로 이어 붙이는 중…</p><div class="prog"><i id="pg"></i></div></div>';
     var msgs = ['컷 순서대로 이어 붙이는 중…', '세로 1080×1920으로 맞추는 중…', '자막 넣는 중…', '무료 음원 넣는 중…'], k = 0;
@@ -139,6 +147,7 @@ SSG.ready(function () {
     app.innerHTML = '<div class="card glass pane" style="text-align:center"><h2 style="margin:0;font-size:22px">초안이 나왔어요</h2>' +
       '<div class="phone">' + e(t[5]) + '<br><br>9:16 · 컷 ' + t[7].length + '개</div>' +
       '<p class="notice" style="text-align:left;margin-top:18px">시안 화면입니다. 실제 편집은 서버에서 가이드의 편집 규칙대로 만듭니다(저장소 자동 초안). 여기서는 영상을 만들지 않습니다.</p>' +
+      '<p class="faint">남은 릴스 ' + SSG.reelsLeft() + ' / ' + SSG.reelsQuota() + '개</p>' +
       '<div class="nav-row" style="justify-content:center"><button class="btn" type="button" disabled>내려받기 (서버 연결 후)</button><button class="btn ghost" type="button" disabled>인스타그램에 올리기 (준비 중)</button><button class="btn ghost" type="button" id="again">다른 릴스 만들기</button></div></div>';
     document.getElementById('again').addEventListener('click', function () { pick = null; files = {}; step1(); });
   }

@@ -58,13 +58,13 @@
         <p id="r-desc"></p>
         <span class="go">보고서 열기 →</span>
       </a>
-      <a class="glass" href="posts.html">
-        <span class="tag free">토큰</span>
+      <a class="glass" href="posts.html" id="c-posts">
+        <span class="tag" id="p-tag"></span>
         <h3>게시글 만들기</h3>
-        <p>인스타그램·네이버 블로그 게시글. 이번 주 남은 토큰 <b id="left"></b>개</p>
-        <div class="meter" aria-hidden="true"><i id="meter"></i></div>
+        <p id="p-desc"></p>
+        <div class="meter" aria-hidden="true" id="meter-w"><i id="meter"></i></div>
         <p class="faint" id="refill"></p>
-        <span class="go">게시글 만들기 →</span>
+        <span class="go" id="p-go"></span>
       </a>
       <a class="glass" href="reels.html" id="c-reels">
         <span class="tag" id="v-tag"></span>
@@ -75,7 +75,7 @@
     </div>
 
     <div class="up glass" id="up" hidden>
-      <div><b>유료 플랜으로 올리면</b><div class="muted" style="font-size:14px;margin-top:4px">상세 보고서 전체 · 게시글 토큰 주 50개 · 릴스 제작기</div></div>
+      <div><b id="up-h"></b><div class="muted" style="font-size:14px;margin-top:4px" id="up-d"></div></div>
       <a class="btn" href="plans.html">요금제 보기</a>
     </div>
 
@@ -93,16 +93,36 @@ SSG.ready(function () {
   document.getElementById('hi').innerHTML = e(m.store) + ' <span class="shiny">' + e(m.name) + ' 님</span>';
   document.getElementById('store').innerHTML = ['광주 ' + m.gu + ' ' + m.dong, m.industry, m.ig, m.blog]
     .filter(Boolean).map(function (t) { return '<span>' + e(t) + '</span>'; }).join('');
-  document.getElementById('plan-tag').innerHTML = paid ? '<span class="tag paid">유료 플랜</span>' : '<span class="tag free">무료 플랜</span>';
+  var plan = SSG.plan(), info = SSG.info();
+  document.getElementById('plan-tag').innerHTML = SSG.planTag();
   document.getElementById('r-tag').textContent = paid ? '상세 전체' : '요약 · 아래쪽 모자이크';
   document.getElementById('r-desc').textContent = '광주 ' + m.gu + ' · ' + m.industry + ' 기준으로 열립니다.' + (paid ? ' PDF로 저장할 수 있어요.' : '');
-  document.getElementById('left').textContent = SSG.left() + ' / ' + SSG.quota();
-  document.getElementById('meter').style.width = (SSG.left() / SSG.quota() * 100) + '%';
-  document.getElementById('refill').textContent = '다음 충전 ' + SSG.nextRefill();
+  var pt = document.getElementById('p-tag');
+  if (paid) {
+    pt.className = 'tag free'; pt.textContent = '주 ' + SSG.quota() + '개';
+    document.getElementById('p-desc').innerHTML = '인스타그램·네이버 블로그 게시글. 이번 주 남은 토큰 <b>' + SSG.left() + ' / ' + SSG.quota() + '</b>개';
+    document.getElementById('meter').style.width = (SSG.left() / SSG.quota() * 100) + '%';
+    document.getElementById('refill').textContent = '다음 충전 ' + SSG.nextRefill();
+    document.getElementById('p-go').textContent = '게시글 만들기 →';
+  } else {
+    pt.className = 'tag lock'; pt.textContent = '라이트부터';
+    document.getElementById('p-desc').textContent = '인스타그램·네이버 블로그 게시글. 라이트는 주 20개, 기본은 주 50개를 만들어요.';
+    document.getElementById('meter-w').hidden = true;
+    document.getElementById('p-go').textContent = '무엇을 하는지 보기 →';
+    document.getElementById('c-posts').classList.add('off');
+  }
   var vt = document.getElementById('v-tag');
-  vt.className = 'tag ' + (paid ? 'paid' : 'lock'); vt.textContent = paid ? '사용 가능' : '유료 · 잠김';
+  vt.className = 'tag ' + (paid ? 'free' : 'lock');
+  vt.textContent = paid ? SSG.reelsUnit() + ' ' + SSG.reelsQuota() + '개 · 남은 ' + SSG.reelsLeft() + '개' : '라이트부터';
   document.getElementById('v-go').textContent = paid ? '릴스 만들기 →' : '무엇을 하는지 보기 →';
-  if (!paid) { document.getElementById('c-reels').classList.add('off'); document.getElementById('up').hidden = false; }
+  if (!paid) document.getElementById('c-reels').classList.add('off');
+  if (plan !== 'basic') {   // 무료 → 라이트, 라이트 → 기본 안내
+    document.getElementById('up').hidden = false;
+    document.getElementById('up-h').textContent = plan === 'free' ? '라이트 플랜(월 4,900원)으로 올리면' : '기본 플랜(월 9,900원)으로 올리면';
+    document.getElementById('up-d').textContent = plan === 'free'
+      ? '상세 보고서 전체 + PDF · 게시글 주 20개 · 릴스 주 2개 · 이번 주 서비스'
+      : '게시글 주 50개 · 릴스 하루 1개 · 상권 조언 챗봇 하루 20회';
+  }
   /* 이번 주 서비스: 유료면 지난주 입력 여부, 무료면 잠금 + 시뮬레이션 안내 */
   var wk = SSG.get('weekly') || [];
   var wt = document.getElementById('w-tag');
