@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT, FORMS = ROOT / "산출문서", ROOT / "산출문서양식"
 HP = "{http://www.hancom.co.kr/hwpml/2011/paragraph}"
 TEAM = "개취네쒜"   # tools/build_deliverables.py 의 DEFAULT_TEAM 과 같게
-tpl = {f"테이블명세서_{TEAM}":"테이블명세서_팀명",f"데이터베이스요구사항분석서_{TEAM}":"데이터베이스요구사항분석서_팀명",f"데이터_명세서_{TEAM}":"데이터_명세서_양식"}
+tpl = {f"테이블명세서_{TEAM}":"테이블명세서_팀명",f"데이터베이스요구사항분석서_{TEAM}":"데이터베이스요구사항분석서_팀명",f"데이터명세서_{TEAM}":"데이터_명세서_양식"}
 bad = 0
 for out, src in tpl.items():
     zo = zipfile.ZipFile(OUT / f"{out}.hwpx")
