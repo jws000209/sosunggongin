@@ -1,8 +1,8 @@
 """산출문서 3종을 양식(hwpx)에서 만든다.
 
-  산출문서양식/테이블명세서_팀명.hwpx              → 산출문서/테이블명세서_개취네쒜.hwpx
-  산출문서양식/데이터베이스요구사항분석서_팀명.hwpx  → 산출문서/데이터베이스요구사항분석서_개취네쒜.hwpx
-  산출문서양식/데이터_명세서_양식.hwpx              → 산출문서/데이터명세서_개취네쒜.hwpx
+  산출문서양식/테이블명세서_팀명.hwpx              → 산출문서/테이블명세서_개치네쒜.hwpx
+  산출문서양식/데이터베이스요구사항분석서_팀명.hwpx  → 산출문서/데이터베이스요구사항분석서_개치네쒜.hwpx
+  산출문서양식/데이터_명세서_양식.hwpx              → 산출문서/데이터_명세서_개치네쒜.hwpx
 
 테이블·컬럼은 supabase/migrations/*.sql 과 docs/DB설계서.md 를 읽어 만든다(손으로 옮겨 적지 않는다).
 요구사항·데이터 목록은 이 파일의 REQS, DATASETS 를 고친 뒤 다시 실행한다. 원본 양식은 수정하지 않는다.
@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 FORMS = ROOT / "산출문서양식"
 OUT = ROOT / "산출문서"
 
-DEFAULT_TEAM = "개취네쒜"   # 양식 파일 이름의 "_팀명" 자리와 데이터 명세서의 팀 명 칸에 쓴다
+DEFAULT_TEAM = "개치네쒜"   # 양식 파일 이름의 "_팀명" 자리와 데이터 명세서의 팀 명 칸에 쓴다
 PROJECT_NAME = "상권·재고·트렌드 데이터 기반 소상공인 AI 마케팅 지원 서비스"  # 팀 기획서의 과제명
 PRESENT_DATE = "2026. 12. 10. ~ 12. 16."   # 팀 문서 표지의 날짜(발표 기간)
 MENTEES = "조윤혁, 정우석, 윤영남, 윤순관"   # 팀이 문서에 적은 멘티 이름
@@ -369,7 +369,7 @@ def build_data_spec(args) -> Path:
             blocks.append(Form.with_page_break(blank))
         blocks += [t.to_para(), blank]
     form.paras[base_idx:base_idx + 2] = blocks
-    out = form.save(OUT / f"데이터명세서_{args.team}.hwpx")
+    out = form.save(OUT / f"데이터_명세서_{args.team}.hwpx")
     return out
 
 
