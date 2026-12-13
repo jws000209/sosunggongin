@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#0a0a0c;color:#fff;font-family:Pretendard,'Noto Sans KR','Malgun Gothic',sans-serif;word-break:keep-all}
+.bg{position:absolute;inset:0;background:radial-gradient(ellipse 880px 440px at 50% -70px,rgba(24,118,186,.72),rgba(14,70,115,.28) 55%,transparent 78%)}
+.logo{position:absolute;left:108px;top:58px;display:flex;align-items:center;gap:10px;font-size:29px;font-weight:800}
+.logo svg{width:46px;height:46px}
+.label{position:absolute;left:110px;top:142px;font-size:28px;font-weight:700;color:#14d3ff}
+h1{position:absolute;left:108px;top:190px;font-size:60px;font-weight:800;letter-spacing:-1px;line-height:1.2;white-space:nowrap}
+h1 span{color:#31dcff}
+.area{position:absolute;left:110px;top:314px;width:1700px}
+.card{background:linear-gradient(180deg,#1e2024,#141518);border:2px solid #34363c;border-radius:26px}
+.note{position:absolute;left:110px;width:1700px;text-align:center;font-size:24px;color:#9b9ca1;line-height:1.6}
+table{width:100%;border-collapse:collapse}
+.tbl{padding:8px 40px}
+th{font-size:24px;font-weight:600;color:#9b9ca1;text-align:left;padding:16px 14px;border-bottom:2px solid #383a41}
+td{font-size:28px;padding:0 14px;border-bottom:1px solid #2c2e34;vertical-align:middle}
+tr:last-child td{border-bottom:0}
+td.k{font-weight:700}
+.dim{color:#a9abb1}
+.c{color:#31dcff}
+.mid{text-align:center}
+.badge{display:inline-block;min-width:170px;text-align:center;font-size:24px;font-weight:700;border-radius:999px;padding:7px 18px;border:2px solid}
+.b-ok{color:#9ff0ff;border-color:#1f8ea8;background:rgba(20,211,255,.13)}
+.b-run{color:#fff;border-color:#6a6d75}
+.b-mock{color:#ffd466;border-color:#8a6d1f;background:rgba(255,200,60,.08)}
+.b-wait{color:#a9abb1;border-color:#4a4c53}
+.teal{background:linear-gradient(135deg,rgba(24,80,110,.55),rgba(12,40,50,.55));border:2px solid #14647c;border-radius:26px}
+.num{font-size:62px;font-weight:800;color:#31dcff;letter-spacing:-1px;line-height:1.1}
+.num small{font-size:32px;color:#fff;margin-left:4px}
+</style></head>
+<body><div class="bg"></div>
+<div class="logo"><svg viewBox="11 11.5 42 42"><circle cx="32" cy="20.5" r="6.2" fill="#00d2ff"/><path d="M18 47.5 32 33.5l14 14" fill="none" stroke="#fff" stroke-width="6.6" stroke-linecap="round" stroke-linejoin="round"/></svg>소성공인</div>
+<div id="root"></div>
+<script>
+var P = location.hash.slice(1) || 'A';
+var BIS = P === 'A2' ? 'O' : '△';
+if (P === 'A2') P = 'A';
+function head(label, title){ return '<div class="label">'+label+'</div><h1>'+title+'</h1>'; }
+function note(top, html){ return '<div class="note" style="top:'+top+'px">'+html+'</div>'; }
+function table(widths, heads, rows, rowH, hl){
+  var h = '<table><colgroup>' + widths.map(function(w){return '<col style="width:'+w+'">'}).join('') + '</colgroup>';
+  if (heads) h += '<tr>' + heads.map(function(t,i){return '<th'+(hl&&hl.indexOf(i)>=0?' class="mid"':'')+'>'+t+'</th>'}).join('') + '</tr>';
+  rows.forEach(function(r){ h += '<tr style="height:'+rowH+'px">' + r.map(function(c,i){ return typeof c === 'string' ? '<td'+(i===0?' class="k"':'')+'>'+c+'</td>' : '<td class="'+c.cls+'">'+c.t+'</td>'; }).join('') + '</tr>'; });
+  return h + '</table>';
+}
+var S = {};
+S.A = function(){
+  function m(v){ var color = v==='O'?'#31dcff':v==='△'?'#e8e9ec':'#5d5f66'; return {t:'<span style="font-size:34px;font-weight:800;color:'+color+'">'+v+'</span>', cls:'mid'}; }
+  function row(n, a){ return [n].concat(a.map(m)); }
+  var rows = [row('동·업종 상권분석',['O','X','X','△','O']), row('홍보 게시글(SNS) 작성',['X','X','X','O','O']), row('숏폼 영상 제작·편집',['X',BIS,'O','X','O']), row('트렌드 형식 랭킹·촬영 안내',['X','X','X','X','O']), row('재고 기반 이벤트 제안',['X','X','X','X','O'])];
+  return head('기존 사례 조사','상권 분석은 있지만, <span>홍보 실행까지는 따로입니다</span>')
+  + '<div class="area" style="top:312px"><div style="position:absolute;right:40px;top:0;width:260px;height:458px;border-radius:22px;background:rgba(20,211,255,.12);border:2px solid #14647c"></div>'
+  + '<div class="card tbl" style="position:relative;background:rgba(26,28,32,.72)">' + table(['25%','12%','12%','12%','12%','16%'],['구분','소상공인365','비스킷 AI','캡컷 오토컷','KT 소마AI','<span class="c" style="font-weight:800">소성공인</span>'], rows, 76, [1,2,3,4,5]) + '</div></div>'
+  + '<div class="note" style="top:806px;font-size:34px;font-weight:700;color:#fff">상권·재고 데이터에서 출발해 <span class="c">홍보 결과물까지 이어 줍니다</span></div>'
+  + note(900,'O 공개 자료에서 확인 · △ 일부만 확인 · X 공개 자료에서 확인되지 않음 · 소성공인은 개발 계획 기준<br>출처: 뉴시스 2024.12.18 · AI매터스 2026.5.15 · 디지털데일리 2026.6.24 · CapCut 소개 페이지 · 아이티데일리·이투데이 (2026.11 확인)');
+};
+S.B = function(){
+  var cols = [['데이터 원천',['공공데이터','유튜브·인스타그램','점주 입력']],['수집·적재',['n8n 워크플로 5개','Python','적재 스크립트']],['저장',['Supabase','(PostgreSQL)']],['분석·생성',['pandas·SciPy','GPT 해설·요약','숫자 검사']],['서비스',['FastAPI','HTML·CSS·JS','FFmpeg 영상 편집']]];
+  var h = head('아키텍처와 개발 환경','수집부터 화면까지 <span>한 흐름으로 설계했습니다</span>') + '<div class="area" style="display:flex;gap:30px">';
+  cols.forEach(function(c,i){
+    h += '<div class="card" style="position:relative;width:316px;height:360px;padding:34px 26px;text-align:center"><div style="font-size:26px;font-weight:700;color:#14d3ff">0'+(i+1)+'</div><div style="font-size:36px;font-weight:800;margin-top:8px">'+c[0]+'</div><div style="height:2px;background:#33353b;margin:28px 0"></div><div style="font-size:27px;line-height:1.9;color:#e4e5e8">'+c[1].join('<br>')+'</div>'
+      + (i<4?'<div style="position:absolute;right:-27px;top:158px;font-size:30px;color:#31dcff;z-index:2">→</div>':'') + '</div>';
+  });
+  h += '</div><div class="area teal" style="top:710px;padding:30px 44px;display:flex;gap:40px;align-items:center"><div style="font-size:32px;font-weight:800;white-space:nowrap">개발 환경</div><div style="font-size:26px;line-height:1.75;color:#e4e5e8">Python·FastAPI·SQLAlchemy&nbsp; / &nbsp;pandas·NumPy·SciPy&nbsp; / &nbsp;Supabase·SQLite<br>n8n 2.50.6&nbsp; / &nbsp;FFmpeg·OpenCV·Pillow&nbsp; / &nbsp;GitHub·Claude Code</div></div>';
+  return h + note(930,'현재 웹사이트는 SQLite로 동작하며, Supabase 연결은 다음 단계입니다');
+};
+S.C = function(){
+  function n(v){ return {t:'<span style="font-size:38px;font-weight:800;color:#31dcff">'+v+'</span>', cls:'mid'}; }
+  function t(v){ return {t:v, cls:'dim'}; }
+  var rows = [['상가·상권',n(8),t('stores, store_road, metric_grid, metric_competition, metric_lq')],['인구·통계',n(5),t('dong_population, dong_population_age, dong_floating_population,<br>dong_business_stats, gu_closure_stats')],['자동 수집·분석',n(5),t('analysis_reports, sns_keyword_stats, sns_trend_posts,<br>content_references, video_trend_reports')],['서비스·콘텐츠',n(11),t('members, trend_videos, content_requests, campaigns, plan_usage')],['관리자',n(4),t('admin_users, admin_audit_log, access_grants, content_request_events')]];
+  return head('데이터베이스','33개 테이블을 <span>5개 묶음으로 나눴습니다</span>')
+  + '<div class="area card tbl">' + table(['20%','10%','70%'],['묶음','<div class="mid">개수</div>','대표 테이블'], rows, 88) + '</div>'
+  + '<div class="area" style="top:854px;display:flex;gap:28px"><div class="teal" style="flex:1;padding:22px 34px;font-size:27px"><b class="c">연결 키</b>&nbsp;&nbsp; 상가업소번호(점포), 행정동 코드 8자리(동)</div><div class="teal" style="flex:1;padding:22px 34px;font-size:27px"><b class="c">접근 통제</b>&nbsp;&nbsp; RLS 설계 · 서버만 접근</div></div>'
+  + note(980,'적재 약 26.7만 행 · 외래키 대신 같은 코드로 논리적 연결');
+};
+S.D = function(){
+  function d(v){ return {t:v, cls:'dim'}; }
+  var rows = [['상가(상권)정보','광주 5개 구 점포 76,445건',d('2026.9'),d('소상공인시장진흥공단')],['주민·연령 인구','행정동 96개',d('2026.10'),d('행정안전부')],['유동인구','행정동 96개, 합계 8,463,570',d('2026.9'),d('소상공인365')],['사업체·종사자 / 폐업자','8,438행 / 15행',d('2020~2024 / 2023~2025'),d('KOSIS')],['숏폼 원자료','541건 (쇼츠 476·릴스 27·틱톡 38)',d('2026.11'),d('팀 수집')],['홍보 게시글(베이커리)','블로그 195건·인스타 103건',d('2026.11~12'),d('SNS 글 수집 도구')],['트렌드 영상 형식 라벨','10건 (훅·컷·구도·자막)',d('2026.11'),d('팀 선정, Claude 에이전트 분석')]];
+  rows = rows.map(function(r){ return [r[0],{t:r[1],cls:''},r[2],r[3]]; });
+  return head('데이터 확보','공공데이터와 <span>직접 모은 데이터를 함께 씁니다</span>')
+  + '<div class="area card tbl">' + table(['23%','33%','21%','23%'],['데이터','규모','기준','출처'], rows, 74) + '</div>'
+  + note(952,'가게 매출·재고는 점주가 직접 입력 (재고 입력 화면 구현, 매출 입력은 화면 시안)');
+};
+S.E = function(){
+  var steps = ['광주 5개 구 추출','좌표 누락·중복 점검 (0건)','행정동 코드 연결 (96/96)','행정동 개편 반영 (분동·통합)','DB 적재'];
+  var h = head('전처리와 분석','점포 76,445곳을 <span>동·업종 지표로 바꿨습니다</span>') + '<div class="area" style="display:flex;gap:14px;align-items:center">';
+  steps.forEach(function(s,i){ h += '<div class="card" style="flex:1;padding:22px 8px;text-align:center;font-size:25px;font-weight:700;border-radius:18px;white-space:nowrap">'+s.replace(' (','<br><span style="color:#a9abb1;font-weight:500">(')+(s.indexOf('(')>0?'</span>':'<br>&nbsp;')+'</div>' + (i<4?'<div class="c" style="font-size:28px">→</div>':''); });
+  var nums = [['2,620','칸','250m 격자'],['24,639','건','점포별 300m 이웃 수'],['1,350','행','경쟁 강도 요약'],['1,266','건','동·업종 보고서']];
+  h += '</div><div class="area" style="top:476px;display:flex;gap:28px">' + nums.map(function(n){ return '<div class="card" style="flex:1;text-align:center;padding:30px 0"><div class="num">'+n[0]+'<small>'+n[1]+'</small></div><div style="font-size:26px;color:#c6c8cd;margin-top:10px">'+n[2]+'</div></div>'; }).join('') + '</div>';
+  var ex = [['44곳','주변 300m 카페 중앙값'],['상위 5%','광주 안 경쟁 강도 (백분위 95.2)'],['1.34','동구 카페 입지계수 (1 초과 = 몰림)']];
+  h += '<div class="area teal" style="top:690px;padding:30px 44px"><div style="font-size:30px;font-weight:800">분석 예시 · 충장동 카페</div><div style="display:flex;margin-top:18px">' + ex.map(function(e){ return '<div style="flex:1"><div class="num" style="font-size:54px">'+e[0]+'</div><div style="font-size:26px;color:#c6c8cd;margin-top:6px">'+e[1]+'</div></div>'; }).join('') + '</div></div>';
+  return h + '<div class="note" style="top:966px;font-size:27px;color:#d5d6da">광주 전체: 동별 유동인구와 점포 수의 순위상관 <b class="c">0.79</b></div>';
+};
+S.F = function(){
+  function t(v){ return {t:v, cls:''}; }
+  var rows = [['경쟁 강도',t('반경 300m 같은 업종 수(KD-tree), 광주 백분위 3등급(33 미만 낮음, 67 이상 높음)')],['밀집·구성',t('250m 격자, 업종 다양성(엔트로피), 구별 입지계수, 동별 인구 비교')],['이벤트 본전<br><span class="badge b-mock" style="font-size:20px;min-width:0;padding:2px 14px">화면 시안</span>',t('본전 손님 = 추가 비용 ÷ [객단가 × (1 − 재료비 비율)]')],['게시글 반응',t('log(좋아요+댓글+1), 계정 크기 영향 제거, 상·하위 1/3 비교, bootstrap 3,000회')]];
+  var v = [['0건','이웃 수 불일치<br>(별도 구현과 대조)'],['0','다양성·입지계수<br>차이'],['0.99','음식 점포 수와 음식·숙박<br>사업체의 순위상관'],['57건','AI 해설 중 숫자 점검에서<br>제외 (1,266건 중)']];
+  return head('알고리즘과 검증','예측 모델 대신 <span>설명할 수 있는 계산을 씁니다</span>')
+  + '<div class="area card tbl">' + table(['19%','81%'],null, rows, 90) + '</div>'
+  + '<div style="position:absolute;left:112px;top:728px;font-size:30px;font-weight:800">검증</div>'
+  + '<div class="area" style="top:782px;display:flex;gap:28px">' + v.map(function(x){ return '<div class="teal" style="flex:1;text-align:center;padding:24px 0 26px"><div class="num" style="font-size:56px">'+x[0]+'</div><div style="font-size:24px;color:#d5d6da;margin-top:10px;line-height:1.5">'+x[1]+'</div></div>'; }).join('') + '</div>';
+};
+S.G = function(){
+  var L = [['광주 5개 구 음식 점포','21,456','곳','2026.9'],['사장님 본전 (라이트 4,900원)','3.9','명','한 달 새 손님, 영업이익 기준'],['서버비 회수 (라이트)','5','명','유료 회원 · 회원당 3,084원, 월 12,450원']];
+  var R = [['업종 확장','요식업 → 미용·의류'],['교육 연계','지자체·상인회 상권 이해·홍보 교육'],['지원사업 연계 검토','2026 혁신 소상공인 AI 활용지원<br>(예산 144억 원)']];
+  return head('사업성과 활용 가능성','작게 시작해 <span>업종과 교육으로 넓힙니다</span>')
+  + '<div class="area" style="display:flex;gap:36px"><div class="teal" style="width:832px;height:572px;padding:20px 46px">' + L.map(function(l,i){ return '<div style="height:176px;display:flex;flex-direction:column;justify-content:center;'+(i<2?'border-bottom:1px solid #1d5668':'')+'"><div style="font-size:28px;font-weight:700">'+l[0]+'</div><div style="display:flex;align-items:baseline;gap:26px"><div class="num" style="font-size:76px">'+l[1]+'<small>'+l[2]+'</small></div><div style="font-size:24px;color:#a9abb1">'+l[3]+'</div></div></div>'; }).join('') + '</div>'
+  + '<div class="card" style="width:832px;height:572px;padding:20px 46px">' + R.map(function(r,i){ return '<div style="height:176px;display:flex;flex-direction:column;justify-content:center;'+(i<2?'border-bottom:1px solid #33353b':'')+'"><div class="c" style="font-size:28px;font-weight:700">'+r[0]+'</div><div style="font-size:34px;font-weight:700;margin-top:12px;line-height:1.4">'+r[1]+'</div></div>'; }).join('') + '</div></div>'
+  + note(926,'원가·수수료는 팀 가정값, 손님 증가를 약속하지 않음 · 객단가 14,310원·영업이익률 8.7%(2025 외식업체 경영실태조사)<br>지원 예산 출처: 중부일보 2026.5.21');
+};
+S.T = function(){
+  function t(v){ return {t:v, cls:''}; }
+  function b(v,c){ return {t:'<span class="badge '+c+'">'+v+'</span>', cls:'mid'}; }
+  var rows = [['폰 촬영 → 자동 초안',t('3컷×2회 촬영분으로 15초 릴스 생성, 약 1분'),b('구현','b-ok')],['게시글 사실 검사',t('일부러 틀린 문구를 넣어 15건 차단, 5건 확인 요청'),b('구현','b-ok')],['재고 직접 입력',t('확인 후 저장'),b('구현','b-ok')],['블로그 글 입력',t('테스트 블로그에서 사람이 발행, 정상 표시 (웹사이트와 별도 도구)'),b('구현','b-ok')],['자동 수집·보고서',t('점포 76,445곳 일치, 보고서 1,266건'),b('수동 실행','b-run')],['이벤트 시안·손익·요금제',t('HTML 화면'),b('화면 시안','b-mock')],['AI 카드 문구·재고 사진 판독',t('코드 작성'),b('실제 호출 전','b-wait')]];
+  return head('동작 테스트','지금 <span>되는 것과 남은 것</span>')
+  + '<div class="area card tbl">' + table(['24%','60%','16%'],['항목','결과','<div class="mid">상태</div>'], rows, 80) + '</div>';
+};
+S.R = function(){
+  document.querySelector('.bg').style.background = 'radial-gradient(ellipse 900px 620px at 100% 38%,rgba(24,92,140,.80),rgba(20,50,90,.45) 45%,transparent 75%),linear-gradient(100deg,#0c0c0d 45%,#12192b 80%,#161f3a)';
+  var rows = [['재고 이벤트','남는 재료가 이벤트로',['남은 재고 입력','이벤트 시안','손해·본전 계산','알리는 글']],['릴스 제작','뜨는 형식을 우리 가게로',['트렌드 영상 선택','촬영 가이드','폰으로 촬영','편집·자막']],['게시글 작성','사진과 사실만 주면',['가게 사진·사실','AI 문구·사실 검사','사장님 승인','직접 업로드']]];
+  var h = '<div class="label">서비스 개요</div><h1>사장님은 입력·촬영·승인만, <span>홍보는 소성공인이</span></h1>';
+  var xs = [590, 891, 1194, 1496];
+  rows.forEach(function(r, i){
+    var top = 322 + i * 224;
+    h += '<div style="position:absolute;left:110px;top:'+top+'px;width:1700px;height:197px;border-radius:28px;background:rgba(255,255,255,.035);border:2px solid rgba(255,255,255,.13)"></div>';
+    h += '<div style="position:absolute;left:160px;top:'+(top+48)+'px;font-size:44px;font-weight:800;color:#a4f4fd">'+r[0]+'</div>';
+    h += '<div style="position:absolute;left:162px;top:'+(top+119)+'px;font-size:26px;font-weight:600;color:#a6a6aa">'+r[1]+'</div>';
+    r[2].forEach(function(t, j){
+      var last = j === 3;
+      h += '<div style="position:absolute;left:'+xs[j]+'px;top:'+(top+55)+'px;width:251px;height:86px;border-radius:43px;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;border:2px solid '+(last?'#1788ab':'rgba(255,255,255,.17)')+';background:'+(last?'rgba(0,210,255,.13)':'rgba(255,255,255,.04)')+'">'+t+'</div>';
+      if (j < 3) h += '<div style="position:absolute;left:'+(xs[j]+258)+'px;top:'+(top+78)+'px;width:36px;height:40px;color:#00c8f0;font-size:34px;line-height:40px;text-align:center">➡</div>';
+    });
+    if (i === 0) h += '<div style="position:absolute;left:891px;width:856px;top:'+(top+152)+'px;text-align:center;font-size:21px;font-weight:700;color:#ffd466">화면 시안: 이벤트 시안 · 손해·본전 계산 · 알리는 글</div>';
+  });
+  return h;
+};
+document.getElementById('root').innerHTML = S[P]();
+</script>
+</body></html>

@@ -1,0 +1,186 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#03070b;color:#fff;font-family:'Noto Sans KR','Malgun Gothic',sans-serif;word-break:keep-all}
+div,img,canvas,svg{position:absolute}
+.bg{inset:0;background:radial-gradient(ellipse 900px 380px at 50% 0%,#0b2b3d 0%,#03070b 75%)}
+.logo{left:56px;top:44px;font-size:28px;font-weight:800;white-space:nowrap}
+.logo i{display:inline-block;width:18px;height:18px;border-radius:50%;background:#2fd6f5;margin-right:12px}
+.team{right:56px;top:48px;font-size:24px;font-weight:700;color:#9fdfee}
+.c{left:0;width:1920px;text-align:center;white-space:nowrap}
+.sub{left:50%;bottom:22px;transform:translateX(-50%);background:rgba(8,10,14,.92);border-radius:16px;padding:8px 30px 12px;font-size:40px;font-weight:700;white-space:nowrap}
+b{color:#2fd6f5}
+</style>
+<body>
+<script>
+const q = new URLSearchParams(location.search);
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const p = (t, from, dur) => clamp((t - from) / dur);           // 0→1 진행률
+const out = x => 1 - Math.pow(1 - x, 3);
+const back = x => 1 + 2.7 * Math.pow(x - 1, 3) + 1.7 * Math.pow(x - 1, 2);
+const el = (tag, attrs = {}, parent = document.body) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) k === 'html' ? e.innerHTML = v : k === 'css' ? e.style.cssText = v : e.setAttribute(k, v);
+  parent.appendChild(e); return e;
+};
+const head = () => { el('div', { class: 'logo', html: '<i></i>소성공인' }); el('div', { class: 'team', html: '팀 개치네쒜' }); };
+
+const SCENES = {
+  // ───────── 오프닝: 흩어진 점(동네 가게)이 모여 로고가 된다 ─────────
+  open() {
+    const cv = el('canvas', { width: 1920, height: 1080 }), g = cv.getContext('2d');
+    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    // 로고 모양(점 + 꺾쇠)을 점들의 목적지로 삼는다. viewBox 11 11.5 42 42 → 화면 360px, 중심 (960,380)
+    const S = 360 / 42, X = x => 960 + (x - 32) * S, Y = y => 372 + (y - 32.5) * S;
+    const dots = [];
+    for (let i = 0; i < 1400; i++) {
+      let tx, ty, cyan = i < 380;
+      if (cyan) { const a = rnd() * 6.283, r = Math.sqrt(rnd()) * 6.2; tx = X(32 + Math.cos(a) * r); ty = Y(20.5 + Math.sin(a) * r); }
+      else { const u = rnd() * 2 - 1, x = 32 + u * 14, y = 33.5 + Math.abs(u) * 14, a = rnd() * 6.283, r = Math.sqrt(rnd()) * 3.1; tx = X(x + Math.cos(a) * r); ty = Y(y + Math.sin(a) * r); }
+      dots.push({ x: rnd() * 2600 - 340, y: rnd() * 1500 - 210, tx, ty, d: rnd() * 0.9, r: 1.2 + rnd() * 2.6, cyan, ph: rnd() * 6.283 });
+    }
+    const svg = el('div', { css: 'left:780px;top:192px;width:360px;height:360px', html:
+      '<svg width="360" height="360" viewBox="11 11.5 42 42"><circle cx="32" cy="20.5" r="6.2" fill="#00d2ff"/><path d="M18 47.5 32 33.5l14 14" fill="none" stroke="#fff" stroke-width="6.6" stroke-linecap="round" stroke-linejoin="round"/></svg>' });
+    const name = el('div', { class: 'c', css: 'top:590px;font-size:176px;font-weight:900;line-height:1.15', html: '소성공인' });
+    const slogan = el('div', { class: 'c', css: 'top:836px;font-size:52px;font-weight:700', html: '우리 동네를 읽고, <b>우리 가게를 알립니다.</b>' });
+    const flash = el('div', { css: 'inset:0;background:radial-gradient(circle 760px at 960px 372px,rgba(150,235,255,.95),rgba(0,210,255,0) 70%)' });
+    const top = el('div', { css: 'left:0;top:0;width:1920px;height:0;background:#000' });
+    const bot = el('div', { css: 'left:0;bottom:0;width:1920px;height:0;background:#000' });
+    return t => {
+      g.fillStyle = '#02050a'; g.fillRect(0, 0, 1920, 1080);
+      const hit = 2.7, glow = g.createRadialGradient(960, 400, 0, 960, 400, 1000);
+      glow.addColorStop(0, `rgba(0,150,200,${0.08 + 0.3 * out(p(t, 0.6, 2.1))})`); glow.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = glow; g.fillRect(0, 0, 1920, 1080);
+      // 빛줄기
+      g.save(); g.translate(960, 372); g.rotate(t * 0.07);
+      for (let i = 0; i < 28; i++) {
+        g.rotate(6.283 / 28);
+        g.fillStyle = `rgba(80,200,255,${0.05 * p(t, 2.4, 0.8)})`;
+        g.beginPath(); g.moveTo(0, 0); g.lineTo(1500, -26); g.lineTo(1500, 26); g.fill();
+      }
+      g.restore();
+      const solid = p(t, hit, 0.25);
+      g.globalCompositeOperation = 'lighter';
+      for (const d of dots) {
+        const k = out(p(t, 0.25 + d.d * 0.8, 1.5));
+        const x = d.x + (d.tx - d.x) * k + Math.sin(t * 1.7 + d.ph) * 14 * (1 - k);
+        const y = d.y + (d.ty - d.y) * k + Math.cos(t * 1.3 + d.ph) * 14 * (1 - k);
+        const a = (0.25 + 0.6 * k) * p(t, 0, 0.5) * (1 - solid);
+        g.fillStyle = d.cyan ? `rgba(0,210,255,${a})` : `rgba(225,245,255,${a})`;
+        g.beginPath(); g.arc(x, y, d.r, 0, 6.283); g.fill();
+      }
+      // 합쳐지는 순간 퍼지는 고리
+      for (let i = 0; i < 3; i++) {
+        const k = p(t, hit + i * 0.14, 1.2);
+        if (k > 0 && k < 1) { g.strokeStyle = `rgba(0,210,255,${0.55 * (1 - k)})`; g.lineWidth = 5 * (1 - k) + 1; g.beginPath(); g.arc(960, 372, 80 + out(k) * 1100, 0, 6.283); g.stroke(); }
+      }
+      g.globalCompositeOperation = 'source-over';
+      svg.style.opacity = solid;
+      svg.style.transform = `scale(${1 + 0.18 * (1 - out(p(t, hit, 0.7)))})`;
+      svg.style.filter = `drop-shadow(0 0 ${30 + 40 * (1 - p(t, hit, 1.2))}px rgba(0,210,255,.75))`;
+      flash.style.opacity = t < hit ? 0 : 0.8 * (1 - p(t, hit, 0.6));
+      const n = out(p(t, hit + 0.2, 0.9));
+      name.style.opacity = n; name.style.letterSpacing = `${46 - 50 * n}px`; name.style.transform = `translateY(${40 * (1 - n)}px)`;
+      const s = out(p(t, hit + 1.3, 0.8));
+      slogan.style.opacity = s; slogan.style.transform = `translateY(${30 * (1 - s)}px)`;
+      top.style.height = bot.style.height = `${70 * out(p(t, 0, 0.8))}px`;
+      document.body.style.opacity = 1 - p(t, +q.get('dur') - 0.35, 0.35);
+    };
+  },
+
+  // ───────── 마무리 ─────────
+  ending() {
+    el('div', { class: 'bg' }); head();
+    const h = el('div', { class: 'c', css: 'top:408px;font-size:76px;font-weight:900', html: '가이드대로 찍으면, <b>릴스가 됩니다</b>' });
+    const s = el('div', { class: 'c', css: 'top:536px;font-size:38px;color:#9aa9b5', html: '사장님의 하루에 홍보를 더하는 소성공인' });
+    el('div', { class: 'c', css: 'top:920px;font-size:26px;color:#6d7f8d', html: '팀 개치네쒜 · 조윤혁 · 정우석 · 윤영남 · 윤순관' });
+    el('div', { class: 'sub', html: '소성공인이었습니다.' });
+    return t => { const a = out(p(t, 0, 0.5)); h.style.opacity = a; h.style.transform = 'translateY(' + 30 * (1 - a) + 'px)'; s.style.opacity = out(p(t, 0.3, 0.5)); document.body.style.opacity = p(t, 0, 0.2); };
+  },
+
+  // ───────── 소주제 슬라이드 ─────────
+  section() {
+    const [no, title, line] = [+q.get('no'), q.get('title'), q.get('line')];
+    el('div', { class: 'bg' }); head();
+    const big = el('div', { class: 'c', css: 'top:150px;font-size:520px;font-weight:900;color:rgba(47,214,245,.07);line-height:1.1', html: '0' + no });
+    const eye = el('div', { class: 'c', css: 'top:330px;font-size:34px;font-weight:800;color:#2fd6f5;letter-spacing:10px', html: 'SERVICE 0' + no });
+    const h = el('div', { class: 'c', css: 'top:396px;font-size:150px;font-weight:900;letter-spacing:-3px', html: title });
+    const bar = el('div', { css: 'left:960px;top:632px;height:6px;border-radius:3px;background:#2fd6f5' });
+    const s = el('div', { class: 'c', css: 'top:674px;font-size:46px;font-weight:700;color:#c9d6df', html: line });
+    const nav = ['상권 보고서', '게시글', '릴스', '이번 주 서비스'].map((n, i) => el('div', {
+      css: `left:${300 + i * 335}px;top:930px;width:315px;text-align:center;padding-top:18px;font-size:30px;font-weight:700;border-top:4px solid ${i === no - 1 ? '#2fd6f5' : '#1e2b36'};color:${i === no - 1 ? '#fff' : '#5d6e7c'}`, html: n }));
+    return t => {
+      const a = out(p(t, 0, 0.45));
+      big.style.opacity = a; big.style.transform = `scale(${1.12 - 0.12 * a + t * 0.012})`;
+      eye.style.opacity = a;
+      h.style.opacity = out(p(t, 0.08, 0.4)); h.style.transform = `translateY(${60 * (1 - out(p(t, 0.08, 0.5)))}px)`;
+      const w = 360 * out(p(t, 0.25, 0.5)); bar.style.width = w + 'px'; bar.style.marginLeft = -w / 2 + 'px';
+      s.style.opacity = out(p(t, 0.4, 0.4));
+      document.body.style.opacity = Math.min(p(t, 0, 0.15), 1 - p(t, +q.get('dur') - 0.2, 0.2));
+    };
+  },
+
+  // ───────── 게시글: 넣은 사진 → 카드 게시글과 올릴 글 ─────────
+  post() {
+    const base = '../../콘텐츠/카드뉴스_템플릿/';
+    el('div', { class: 'bg' }); head();
+    const title = el('div', { class: 'c', css: 'top:56px;font-size:54px;font-weight:900' });
+    el('div', { css: 'left:40px;top:800px;font-size:18px;color:#7e93a3;line-height:1.55', html: '공개 자료로 만든<br>예시 시안<br><br>사진: 광주인문<br>스토리플랫폼사업단<br>(CC BY-SA),<br>궁전제과 공식몰' });
+    // A: 넣은 사진과 가게 정보
+    const A = el('div', { css: 'inset:0' });
+    const photos = ['gj_ext', 'gj_cafe', 'shop_napi_layers', 'proc_fold', 'shop_rusk', 'cake_fruit', 'cake_blueberry', 'cake_kirsch'].map((n, i) =>
+      el('img', { src: `${base}src/photos/${n}.jpg`, css: `left:${240 + (i % 4) * 366}px;top:${180 + Math.floor(i / 4) * 316}px;width:342px;height:296px;object-fit:cover;border-radius:20px;border:3px solid rgba(47,214,245,.4)` }, A));
+    const facts = el('div', { css: 'left:0;top:850px;width:1920px;display:flex;justify-content:center;gap:20px' }, A);
+    const chips = ['1973년 4월 충장로', '나비파이 6·10개입', '이거시 러스크 5,500원', '2층 카페'].map(f =>
+      el('div', { css: 'position:static;border:2px solid #2fd6f5;border-radius:40px;padding:8px 30px 12px;font-size:32px;font-weight:700;background:#0a2430', html: f }, facts));
+    // B: 결과
+    const B = el('div', { css: 'inset:0' });
+    const phone = el('div', { css: 'left:330px;top:150px;width:580px;height:820px;background:#000;border:2px solid #2b3945;border-radius:38px;overflow:hidden' }, B);
+    el('div', { css: 'left:24px;top:18px;width:52px;height:52px;border-radius:50%;background:#ffee33;color:#111;font-size:27px;font-weight:900;text-align:center;line-height:48px', html: '궁' }, phone);
+    el('div', { css: 'left:90px;top:25px;font-size:27px;font-weight:700', html: '궁전제과' }, phone);
+    const view = el('div', { css: 'left:0;top:88px;width:576px;height:720px;overflow:hidden' }, phone);
+    const strip = el('div', { css: 'left:0;top:0;display:flex;height:720px' }, view);
+    for (let i = 1; i <= 7; i++) el('img', { src: `${base}시안E_궁전제과/0${i}.png`, css: 'position:static;width:576px;height:720px;flex:none' }, strip);
+    const count = el('div', { css: 'right:18px;top:104px;background:rgba(0,0,0,.7);border-radius:30px;padding:2px 18px 5px;font-size:24px;font-weight:700' }, phone);
+    const panel = el('div', { css: 'left:990px;top:150px;width:600px;height:820px;background:#1f2126;border:3px solid #2f7ef0;border-radius:38px;overflow:hidden' }, B);
+    el('div', { css: 'left:0;top:20px;width:594px;text-align:center;font-size:32px;font-weight:900', html: '올릴 글' }, panel);
+    const win = el('div', { css: 'left:34px;top:88px;width:530px;height:700px;overflow:hidden;border-top:1px solid #3a3d44' }, panel);
+    const text = el('div', { css: 'left:0;top:0;width:530px;padding-top:18px;font-size:26px;line-height:1.62;color:#eceef2' }, win);
+    text.innerHTML = ['🦋 접고 또 접은 겹겹의 파이, 저희 시그니처 나비파이예요',
+      '안녕하세요, 1973년 4월 충장로에서 시작한 궁전제과입니다. 카드를 넘기며 저희 메뉴를 만나 보세요.',
+      '🥐 나비파이<br>반죽을 여러 번 접어 겹겹이 쌓아 올린 파이로, 6개입과 10개입 세트가 있어요.',
+      '🥖 이거시 러스크 5,500원 (공식몰 가격)<br>식빵이 아닌 바게트를 한 번 더 구워 고소하고 바삭해요.',
+      '🎂 저희 케이크<br>과일 생크림 · 블루베리 요거트 · 키르쉬 토르테<br>케이크는 당일 배송이 안 되니 최소 2일 전에 주문해 주세요.',
+      '☕ 충장로 매장 2층에는 카페가 있어요.',
+      '📌 택배 주문 안내<br>▪ 일부 제품은 공식몰(gungjeon.co.kr)에서 주문할 수 있어요.<br>▪ 나비파이는 평일 12시 이전 주문 시 당일 출고돼요. (주말·공휴일 제외, 지역별 상이)',
+      '📍 광주 동구 충장로 93-6<br>충장로에 오시면 저희 가게에 들러 주세요. 감사합니다 🤍',
+      '<b>#궁전제과 #광주빵집 #나비파이</b>'].map(s => `<p style="margin-bottom:18px">${s}</p>`).join('');
+    const steps = ['AI 문구', '사실 검사', '사장님 승인', '직접 업로드'].map((s, i) =>
+      el('div', { css: `left:1630px;top:${330 + i * 128}px;width:240px;text-align:center;border-radius:20px;padding:16px 0 20px;font-size:30px;font-weight:800;border:2px solid #24404f`, html: s }, B));
+    const sub = el('div', { class: 'sub' });
+    return t => {
+      const bIn = out(p(t, 3.7, 0.5));
+      A.style.opacity = 1 - p(t, 3.5, 0.3);
+      B.style.opacity = bIn; B.style.transform = `translateY(${40 * (1 - bIn)}px)`;
+      photos.forEach((e, i) => { const k = p(t, 0.15 + i * 0.17, 0.4); e.style.opacity = out(k); e.style.transform = `scale(${k ? 0.7 + 0.3 * back(k) : 0.7})`; });
+      chips.forEach((e, i) => { const k = out(p(t, 1.8 + i * 0.25, 0.35)); e.style.opacity = k; e.style.transform = `translateY(${24 * (1 - k)}px)`; });
+      title.innerHTML = t < 3.65 ? '게시글 · <b>사진과 가게 정보를 넣으면</b>' : '게시글 · <b>카드 게시글과 올릴 글까지</b>';
+      let pos = 0; for (let i = 1; i < 7; i++) pos += out(p(t, 3.9 + i * 1.2, 0.35));
+      strip.style.transform = `translateX(${-576 * pos}px)`;
+      count.textContent = `${Math.round(pos) + 1}/7`;
+      text.style.transform = `translateY(${-Math.max(0, text.offsetHeight - 690) * p(t, 6, 6)}px)`;
+      const cur = t < 5.6 ? 0 : t < 7.8 ? 1 : t < 10.6 ? 2 : 3;
+      steps.forEach((e, i) => { e.style.background = i === cur ? '#2fd6f5' : '#0a1820'; e.style.color = i === cur ? '#04121a' : '#8fa6b5'; });
+      sub.textContent = t < 3.7 ? '사진과 가게 정보를 넣으면,' : t < 9.2 ? '카드 게시글과 올릴 글이 함께 만들어집니다.' : '사장님은 확인하고, 직접 올리면 됩니다.';
+      document.body.style.opacity = Math.min(p(t, 0, 0.2), 1 - p(t, +q.get('dur') - 0.25, 0.25));
+    };
+  },
+};
+
+const draw = SCENES[q.get('s')]();
+window.seek = t => draw(t);
+window.ready = Promise.all([document.fonts.load('900 40px "Noto Sans KR"'), document.fonts.load('700 40px "Noto Sans KR"'),
+  ...[...document.images].map(i => i.decode())]).then(() => document.fonts.ready).then(() => true);
+</script>
+</body>
