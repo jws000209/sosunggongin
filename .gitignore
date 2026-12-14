@@ -53,3 +53,7 @@ yt_cache.json
 !콘텐츠/카드뉴스_템플릿/src/build.py
 !콘텐츠/카드뉴스_템플릿/src/style_e_v3.py
 웹사이트/data/cardnews/
+
+# 블로그 글 만들기 결과(회원이 만든 글·이미지)
+웹사이트/data/blog/
+웹사이트/data/report_ai/

@@ -11,10 +11,11 @@ from pathlib import Path
 from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from fastapi.responses import HTMLResponse, RedirectResponse, Response
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
 from sqlalchemy.orm import Session
 
 from .. import report as R
+from .. import report_ai
 from ..access import (
     LEAD_COOKIE, LEAD_COOKIE_DAYS, detail_unlocked, lead_of,
 )
@@ -119,3 +120,23 @@ def dongs(db: Session = Depends(get_db)):
         return R.dong_options(db)
     except R.ReportError as e:
         raise HTTPException(503, str(e))
+
+
+@router.get("/api/report-ai")
+def report_ai_api(request: Request, dong: str = "", industry: str = "", only_cached: int = 0,
+                  db: Session = Depends(get_db)):
+    """보고서 아래 'AI 해설'. 회원(또는 점검용 해제)만 쓴다. only_cached=1이면 저장된 해설만 돌려주고 AI를 부르지 않는다."""
+    if not detail_unlocked(request, db):
+        return JSONResponse({"ok": False, "error": "회원가입하고 로그인하면 AI 해설을 볼 수 있습니다."}, status_code=403)
+    try:
+        r = R.build(db, dong, _industry_code(industry))
+    except R.ReportError as e:
+        return JSONResponse({"ok": False, "error": str(e)}, status_code=422)
+    code = r["meta"]["industry"]["code"]
+    if only_cached:
+        hit = report_ai.cached(r, dong, code)
+        return {"ok": bool(hit), "available": report_ai.enabled(), **(hit or {}), "cached": True}
+    try:
+        return {"ok": True, "available": True, **report_ai.explain(r, dong, code)}
+    except report_ai.ReportAIError as e:
+        return {"ok": False, "available": report_ai.enabled(), "error": str(e)}

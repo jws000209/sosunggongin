@@ -1,4 +1,4 @@
-"""AI(Claude) 호출: 사진 분류 + 자르기 중심 + 문구 쓰기를 '한 번의 호출'로 처리한다.
+"""AI(Claude 또는 OpenAI) 호출: 사진 분류 + 자르기 중심 + 문구 쓰기를 '한 번의 호출'로 처리한다.
 
 규칙 4 (비용·속도)를 지키는 방법
   1. 사진은 긴 변 768px로 줄여 보낸다(원본은 보내지 않음) -> 이미지 토큰 절약
@@ -101,11 +101,14 @@ def build_content(job: Path, job_input: dict):
 # --------------------------------------------------------------------------- 비용 예상
 def estimate(job: Path, job_input: dict) -> dict:
     content, dims = build_content(job, job_input)
-    img_tokens = sum(int(w * h / 750) for w, h in dims)                           # 이미지 토큰 대략식(가로×세로÷750)
+    if C.PROVIDER == "openai":                                                    # OpenAI: (가로/32 올림)×(세로/32 올림)×배수
+        img_tokens = sum(int(-(-w // 32) * -(-h // 32) * C.OPENAI_PATCH_MULTIPLIER) for w, h in dims)
+    else:
+        img_tokens = sum(int(w * h / 750) for w, h in dims)                       # Claude: 가로×세로÷750
     text_chars = len(SYSTEM) + sum(len(b["text"]) for b in content if b["type"] == "text") + len(json.dumps(OUTPUT_SCHEMA))
     in_est = img_tokens + int(text_chars / 1.6)                                    # 한글 위주 글자 수 -> 토큰 대략
     how = "추정(글자 수·이미지 크기 기준)"
-    if os.environ.get("ANTHROPIC_API_KEY"):
+    if C.PROVIDER == "anthropic" and os.environ.get("ANTHROPIC_API_KEY"):
         try:
             import anthropic
             r = anthropic.Anthropic().messages.count_tokens(model=C.MODEL, system=SYSTEM, messages=[{"role": "user", "content": content}])
@@ -158,12 +161,25 @@ def draft(job: Path, job_input: dict, mock=None, force: bool = False, allow_cost
     if est["worst_cost_usd"] > C.MAX_COST_USD and not allow_cost:
         raise SystemExit(f"[중단] 이번 호출의 최악 예상 비용 ${est['worst_cost_usd']:.3f}가 상한 ${C.MAX_COST_USD:.2f}를 넘습니다. "
                          f"사진 수를 줄이거나 --allow-cost 로 허용하세요.")
+    content, _ = build_content(job, job_input)
+    t0 = time.time()
+    call = _call_openai if C.PROVIDER == "openai" else _call_anthropic
+    parsed, tin, tout, request_id = call(content)
+    pin, pout = C.PRICES[C.MODEL]
+    cost = (tin * pin + tout * pout) / 1e6
+    _log(job, {"kind": "call", "provider": C.PROVIDER, "model": C.MODEL, "request_id": request_id, "input_tokens": tin,
+               "output_tokens": tout, "est_cost_usd": round(cost, 4), "seconds": round(time.time() - t0, 1)})
+    save_json(cf, {"parsed": parsed, "usage": {"input": tin, "output": tout}})
+    print(f"[완료] {C.PROVIDER} {C.MODEL} · 입력 {tin}토큰 · 출력 {tout}토큰 · 예상 ${cost:.4f} · {time.time() - t0:.1f}초")
+    return parsed
+
+
+def _call_anthropic(content):
+    """Claude 호출. (응답 JSON, 입력 토큰, 출력 토큰, 요청 번호)를 돌려준다."""
     if not os.environ.get("ANTHROPIC_API_KEY"):
         raise SystemExit("[중단] 환경변수 ANTHROPIC_API_KEY가 없습니다. (키는 코드나 파일에 쓰지 않습니다)")
     import anthropic
     client = anthropic.Anthropic(max_retries=2, timeout=120.0)
-    content, _ = build_content(job, job_input)
-    t0 = time.time()
     try:
         resp = client.messages.create(
             model=C.MODEL, max_tokens=C.MAX_OUTPUT_TOKENS, system=SYSTEM,
@@ -177,20 +193,68 @@ def draft(job: Path, job_input: dict, mock=None, force: bool = False, allow_cost
         raise SystemExit("[중단] 네트워크 오류입니다. 연결을 확인하고 다시 시도하세요.")
     except anthropic.APIStatusError as e:
         raise SystemExit(f"[중단] API 오류 {e.status_code}: {e.message}")
-    u = resp.usage
-    pin, pout = C.PRICES[C.MODEL]
-    cost = (u.input_tokens * pin + u.output_tokens * pout) / 1e6
-    _log(job, {"kind": "call", "model": C.MODEL, "request_id": getattr(resp, "_request_id", None), "input_tokens": u.input_tokens,
-               "output_tokens": u.output_tokens, "est_cost_usd": round(cost, 4), "seconds": round(time.time() - t0, 1)})
     if resp.stop_reason == "refusal":
         raise SystemExit("[중단] AI가 요청을 거절했습니다. 사진이나 사실 내용을 확인하세요.")
     if resp.stop_reason == "max_tokens":
         raise SystemExit("[중단] 응답이 길이 상한에서 잘렸습니다. 사진 수나 사실 수를 줄이세요.")
     text = next(b.text for b in resp.content if b.type == "text")
-    parsed = json.loads(text)
-    save_json(cf, {"parsed": parsed, "usage": {"input": u.input_tokens, "output": u.output_tokens}})
-    print(f"[완료] 입력 {u.input_tokens}토큰 · 출력 {u.output_tokens}토큰 · 예상 ${cost:.4f} · {time.time() - t0:.1f}초")
-    return parsed
+    return json.loads(text), resp.usage.input_tokens, resp.usage.output_tokens, getattr(resp, "_request_id", None)
+
+
+def _to_openai_input(content):
+    """Claude 형식의 내용(텍스트·사진)을 OpenAI Responses 형식으로 바꾼다."""
+    out = []
+    for b in content:
+        if b["type"] == "text":
+            out.append({"type": "input_text", "text": b["text"]})
+        else:
+            src = b["source"]
+            out.append({"type": "input_image", "image_url": f"data:{src['media_type']};base64,{src['data']}", "detail": "auto"})
+    return out
+
+
+def _call_openai(content):
+    """OpenAI 호출. 같은 시스템 지시·같은 JSON 형식을 쓰고, 자동 재시도는 하지 않는다."""
+    import httpx
+    key = os.environ.get("OPENAI_API_KEY")
+    if not key:
+        raise SystemExit("[중단] 환경변수 OPENAI_API_KEY가 없습니다. (키는 코드나 파일에 쓰지 않습니다)")
+    body = {"model": C.MODEL, "store": False, "instructions": SYSTEM,
+            "reasoning": {"effort": C.EFFORT}, "max_output_tokens": C.MAX_OUTPUT_TOKENS,
+            "input": [{"role": "user", "content": _to_openai_input(content)}],
+            "text": {"format": {"type": "json_schema", "name": "cardnews", "strict": True, "schema": OUTPUT_SCHEMA}}}
+    try:
+        r = httpx.post(C.OPENAI_URL, json=body, headers={"Authorization": f"Bearer {key}"}, timeout=120.0)
+    except httpx.HTTPError:
+        raise SystemExit("[중단] 네트워크 오류입니다. 연결을 확인하고 다시 시도하세요.")
+    if r.status_code == 401:
+        raise SystemExit("[중단] API 키가 올바르지 않습니다.")
+    if r.status_code == 429:
+        raise SystemExit("[중단] 요청이 너무 많거나 사용 한도에 걸렸습니다(429). 잠시 뒤에 다시 시도하세요.")
+    if r.status_code >= 400:
+        try:
+            msg = (r.json().get("error") or {}).get("message", "")
+        except ValueError:
+            msg = ""
+        raise SystemExit(f"[중단] API 오류 {r.status_code}: {msg[:300].replace(key, '***')}")
+    data = r.json()
+    if data.get("status") == "incomplete":
+        raise SystemExit("[중단] 응답이 길이 상한에서 잘렸습니다. 사진 수나 사실 수를 줄이세요.")
+    texts = []
+    for item in data.get("output", []):
+        if item.get("type") != "message":
+            continue
+        for part in item.get("content", []):
+            if part.get("type") == "refusal":
+                raise SystemExit("[중단] AI가 요청을 거절했습니다. 사진이나 사실 내용을 확인하세요.")
+            if part.get("type") == "output_text":
+                texts.append(part.get("text", ""))
+    try:
+        parsed = json.loads("".join(texts))
+    except ValueError:
+        raise SystemExit("[중단] AI 응답을 읽지 못했습니다. 다시 시도하세요.")
+    u = data.get("usage") or {}
+    return parsed, int(u.get("input_tokens") or 0), int(u.get("output_tokens") or 0), data.get("id")
 
 
 # --------------------------------------------------------------------------- 바이브 코딩용 안내서

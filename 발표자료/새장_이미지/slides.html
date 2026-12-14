@@ -70,11 +70,11 @@ S.B = function(){
 S.C = function(){
   function n(v){ return {t:'<span style="font-size:38px;font-weight:800;color:#31dcff">'+v+'</span>', cls:'mid'}; }
   function t(v){ return {t:v, cls:'dim'}; }
-  var rows = [['상가·상권',n(8),t('stores, store_road, metric_grid, metric_competition, metric_lq')],['인구·통계',n(5),t('dong_population, dong_population_age, dong_floating_population,<br>dong_business_stats, gu_closure_stats')],['자동 수집·분석',n(5),t('analysis_reports, sns_keyword_stats, sns_trend_posts,<br>content_references, video_trend_reports')],['서비스·콘텐츠',n(11),t('members, trend_videos, content_requests, campaigns, plan_usage')],['관리자',n(4),t('admin_users, admin_audit_log, access_grants, content_request_events')]];
-  return head('데이터베이스','33개 테이블을 <span>5개 묶음으로 나눴습니다</span>')
+  var rows = [['상가·상권',n(8),t('stores, store_road, metric_grid, metric_competition, metric_lq')],['인구·통계',n(5),t('dong_population, dong_population_age, dong_floating_population,<br>dong_business_stats, gu_closure_stats')],['자동 수집·분석',n(5),t('analysis_reports, sns_keyword_stats, sns_trend_posts,<br>content_references, video_trend_reports')],['서비스·콘텐츠',n(9),t('members, trend_videos, content_requests, campaigns, content_payments')],['관리자',n(4),t('admin_users, admin_audit_log, access_grants, content_request_events')]];
+  return head('데이터베이스','31개 테이블을 <span>5개 묶음으로 나눴습니다</span>')
   + '<div class="area card tbl">' + table(['20%','10%','70%'],['묶음','<div class="mid">개수</div>','대표 테이블'], rows, 88) + '</div>'
   + '<div class="area" style="top:854px;display:flex;gap:28px"><div class="teal" style="flex:1;padding:22px 34px;font-size:27px"><b class="c">연결 키</b>&nbsp;&nbsp; 상가업소번호(점포), 행정동 코드 8자리(동)</div><div class="teal" style="flex:1;padding:22px 34px;font-size:27px"><b class="c">접근 통제</b>&nbsp;&nbsp; RLS 설계 · 서버만 접근</div></div>'
-  + note(980,'적재 약 26.7만 행 · 외래키 대신 같은 코드로 논리적 연결');
+  + note(980,'적재 약 26.8만 행 · 외래키 대신 같은 코드로 논리적 연결');
 };
 S.D = function(){
   function d(v){ return {t:v, cls:'dim'}; }

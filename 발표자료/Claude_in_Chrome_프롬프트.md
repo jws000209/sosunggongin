@@ -110,16 +110,16 @@
 
 ## C. 데이터베이스
 위치: B 뒤, D 앞
-제목: 33개 테이블을 5개 묶음으로 나눴습니다
+제목: 31개 테이블을 5개 묶음으로 나눴습니다
 표(묶음 | 개수 | 대표 테이블):
 - 상가·상권 | 8 | stores, store_road, metric_grid, metric_competition, metric_lq
 - 인구·통계 | 5 | dong_population, dong_population_age, dong_floating_population, dong_business_stats, gu_closure_stats
 - 자동 수집·분석 | 5 | analysis_reports, sns_keyword_stats, sns_trend_posts, content_references, video_trend_reports
-- 서비스·콘텐츠 | 11 | members, trend_videos, content_requests, campaigns, plan_usage
+- 서비스·콘텐츠 | 9 | members, trend_videos, content_requests, campaigns, content_payments
 - 관리자 | 4 | admin_users, admin_audit_log, access_grants, content_request_events
 연결 키: 상가업소번호(점포), 행정동 코드 8자리(동)
 접근 통제: RLS 설계 · 서버만 접근
-각주: 적재 약 26.7만 행 · 외래키 대신 같은 코드로 논리적 연결
+각주: 적재 약 26.8만 행 · 외래키 대신 같은 코드로 논리적 연결
 
 # 기존 장 수정
 - 「폐업 현황」 장: 아래쪽에 출처 한 줄 추가. "국세통계포털 인용 보도(2026-07-06) · 중기부 소상공인실태조사(2024년 기준) · 컨슈머인사이트(2025 상반기)"

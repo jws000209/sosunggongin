@@ -54,6 +54,13 @@
   .diag div { background: var(--wash); border-radius: 8px; padding: 12px; }
   .diag b { display: block; font-size: 10.5pt; margin-bottom: 3px; }
   .diag p { margin: 0; font-size: 9pt; color: var(--ink-2); line-height: 1.55; }
+  .aibox { margin-top: 12px; background: var(--accent-wash); border-radius: 8px; padding: 12px 14px; }
+  .aibox small { font-weight: 400; color: var(--ink-3); margin-left: 6px; }
+  .aibox .aitext { margin: 6px 0; font-size: 10pt; line-height: 1.65; }
+  .aibox ul { margin: 4px 0 6px 18px; padding: 0; font-size: 9.5pt; color: var(--ink-2); }
+  .aibox button { font: inherit; font-size: 10pt; padding: 5px 12px; border-radius: 6px; border: 0; background: var(--accent); color: #fff; cursor: pointer; }
+  .aibox span { margin-left: 8px; font-size: 9pt; color: var(--ink-3); }
+  @media print { .aibox { display: none; } }
 
   table { width: 100%; border-collapse: collapse; font-size: 9.5pt; }
   th, td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: right; }
@@ -146,6 +153,38 @@
   <div class="diag">
     {% for d in diagnosis %}<div><b>{{ d.title }}</b><p>{{ d.body }}</p></div>{% endfor %}
   </div>
+  {% if not for_pdf %}
+  <div class="aibox" id="aibox" data-dong="{{ meta.dong_code }}" data-ind="{{ meta.industry.code }}" hidden>
+    <b>AI 해설 <small>위 숫자만으로 AI가 쓴 글입니다. 숫자는 위 표와 맞는지 확인해 보세요. 매출·성공 가능성은 말하지 않습니다.</small></b>
+    <p id="ai-text" class="aitext"></p>
+    <ul id="ai-points"></ul>
+    <button type="button" id="ai-btn">AI 해설 보기</button>
+    <span id="ai-msg" role="status"></span>
+  </div>
+  <script>
+  (function () {
+    var box = document.getElementById("aibox"); if (!box) return;
+    var q = "dong=" + encodeURIComponent(box.dataset.dong) + "&industry=" + encodeURIComponent(box.dataset.ind);
+    var btn = document.getElementById("ai-btn"), msg = document.getElementById("ai-msg");
+    function show(d) {
+      document.getElementById("ai-text").textContent = d.summary || "";
+      var ul = document.getElementById("ai-points"); ul.innerHTML = "";
+      (d.points || []).forEach(function (p) { var li = document.createElement("li"); li.textContent = p; ul.appendChild(li); });
+      btn.hidden = true; msg.textContent = d.cached ? "저장된 해설입니다." : "방금 만들었습니다.";
+    }
+    fetch("/api/report-ai?only_cached=1&" + q).then(function (r) { return r.json(); }).then(function (d) {
+      if (d.available === false) return;                 // AI가 꺼져 있으면 박스를 보여 주지 않는다
+      box.hidden = false; if (d.ok) show(d);
+    }).catch(function () {});
+    btn.onclick = function () {
+      btn.disabled = true; msg.textContent = "AI가 해설을 쓰는 중입니다…";
+      fetch("/api/report-ai?" + q).then(function (r) { return r.json(); }).then(function (d) {
+        if (d.ok) show(d); else { msg.textContent = d.error || "해설을 만들지 못했습니다."; btn.disabled = false; }
+      }).catch(function () { msg.textContent = "연결하지 못했습니다. 다시 시도해 주세요."; btn.disabled = false; });
+    };
+  })();
+  </script>
+  {% endif %}
 </section>
 
 <section>
