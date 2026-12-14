@@ -40,13 +40,26 @@ if (-not (Test-Path $vpy)) {
 }
 
 # 3) DB 만들기 (처음 한 번): 저장소의 광주 5개 구 시드(점포 76,445곳)로 만든다
-if (-not (Test-Path (Join-Path $web 'data\sosung.db'))) {
-    Step '[2/3] 처음 한 번만: 점포 76,445곳으로 DB를 만듭니다. 약 10초 걸립니다.'
-    & $vpy -X utf8 -m app.loader
-    if ($LASTEXITCODE -ne 0) { Fail 'DB를 만들지 못했습니다. 위 메시지를 확인하세요.' }
-    & $vpy -X utf8 -m app.verify
-    & $vpy -X utf8 -m app.trends import-list
-    if ($LASTEXITCODE -ne 0) { Fail '트렌드 영상 목록을 넣지 못했습니다.' }
+# 외부 DB(Supabase 등)에 연결된 경우에는 건너뛴다. 로더는 분석 표를 지우고 다시 넣으므로 외부 DB에 돌리면 안 된다.
+$dbKind = (& $vpy -X utf8 -c "from app import config; print('sqlite' if config.DATABASE_URL.startswith('sqlite') else 'remote')" 2>$null)
+if ($dbKind -eq 'remote') {
+    Step '[2/3] 외부 DB(Supabase 등)에 연결되어 있어 DB 만들기를 건너뜁니다.'
+} else {
+    $needDb = -not (Test-Path (Join-Path $web 'data\sosung.db'))
+    if (-not $needDb) {   # 파일은 있는데 보고서에 필요한 표가 비어 있으면(예전 DB) 다시 만든다
+        try {
+            $n = (& $vpy -X utf8 -c "import sqlite3; c = sqlite3.connect(r'data\sosung.db'); print(c.execute('select count(*) from store_road').fetchone()[0])" 2>$null)
+            if ($LASTEXITCODE -ne 0 -or -not $n -or [int]$n -le 0) { $needDb = $true }
+        } catch { $needDb = $true }
+    }
+    if ($needDb) {
+        Step '[2/3] 점포 76,445곳으로 DB를 만듭니다. 약 10초 걸립니다.'
+        & $vpy -X utf8 -m app.loader
+        if ($LASTEXITCODE -ne 0) { Fail 'DB를 만들지 못했습니다. 위 메시지를 확인하세요.' }
+        & $vpy -X utf8 -m app.verify
+        & $vpy -X utf8 -m app.trends import-list
+        if ($LASTEXITCODE -ne 0) { Fail '트렌드 영상 목록을 넣지 못했습니다.' }
+    }
 }
 
 # 4) 서버 켜기

@@ -1,18 +1,14 @@
 # -*- coding: utf-8 -*-
 """가게 정보 + 트렌드 형식 -> 네이버 블로그 에디터에 붙일 HTML 한 덩어리 + 메타 JSON.
 
-기본은 템플릿 + 입력 채우기 방식이다. --llm 을 주면 OpenAI가 문단 문장만 한 번에 다듬는다(polish_with_llm).
-숫자·가격·메뉴명이 바뀐 문단은 원문을 쓰고, 마지막에 lint_post 를 다시 통과해야 한다.
---caption 을 주면 같은 가게 정보로 인스타그램 캡션도 만든다(make_caption).
-키는 환경변수 OPENAI_API_KEY 또는 웹사이트/.env 에서 읽는다. 모델은 환경변수 POST_MODEL(기본 gpt-4o-mini).
+LLM 키가 없으므로 템플릿 + 입력 채우기 방식이다. 문장 다듬기 호출 지점은 polish_with_llm()
+함수로 분리해 두었고 지금은 호출하지 않는다(use_llm 기본값 False).
 
 사용:
   python generate.py                       # 샘플 3개 모두 생성
   python generate.py --sample 1            # 샘플 1개만
   python generate.py --input 신청건.json   # 웹사이트에서 넘어온 신청 건(JSON)
   python generate.py --no-ai-note          # 하단 AI 활용 문구 끄기
-  python generate.py --sample 1 --llm      # 문장 다듬기(OpenAI 1회 호출)
-  python generate.py --sample 1 --caption  # 인스타그램 캡션도 만들기(OpenAI 1회 호출)
 
 웹사이트에서 부를 때:  generate_post(request: dict) -> dict (메타. html_file 경로 포함)
 """
@@ -21,7 +17,6 @@ from __future__ import annotations
 import argparse
 import html
 import json
-import os
 import re
 import shutil
 import sys
@@ -32,9 +27,6 @@ from charts import format_card, menu_card, photo_slot
 
 BASE = Path(__file__).resolve().parent
 OUT_DIR = BASE / "출력"
-
-LLM_MODEL = os.environ.get("POST_MODEL") or "gpt-4o-mini"      # 작고 싼 모델. 바꾸려면 환경변수 POST_MODEL
-_LLM_INFO: dict = {}                                            # 마지막 호출 결과(모델·토큰·바뀐 문단 수·오류)
 
 AI_NOTE = "AI의 도움을 받아 작성한 글입니다."
 PROMO_NOTE = "이 글은 가게 홍보를 위해 작성했습니다."
@@ -191,118 +183,13 @@ def _fmt_g(x: float) -> str:
     return f"{x:g}"
 
 
-def _openai_key() -> str:
-    k = os.environ.get("OPENAI_API_KEY")
-    if k:
-        return k
-    for p in (BASE.parent / "웹사이트" / ".env", BASE.parent / "데이터" / ".env"):
-        try:
-            lines = p.read_text(encoding="utf-8-sig").splitlines()
-        except OSError:
-            continue
-        for ln in lines:
-            if ln.strip().startswith("OPENAI_API_KEY="):
-                v = ln.split("=", 1)[1].strip().strip("\"'")
-                if v:
-                    return v
-    return ""
-
-
-def _ask_openai(instructions: str, payload: str, name: str, schema: dict, max_out: int):
-    """OpenAI Responses 1회 호출. (응답 JSON, 입력 토큰, 출력 토큰). 재시도하지 않는다."""
-    import httpx
-    key = _openai_key()
-    if not key:
-        raise RuntimeError("OPENAI_API_KEY가 없습니다")
-    body = {"model": LLM_MODEL, "store": False, "instructions": instructions, "max_output_tokens": max_out,
-            "input": [{"role": "user", "content": [{"type": "input_text", "text": payload}]}],
-            "text": {"format": {"type": "json_schema", "name": name, "strict": True, "schema": schema}}}
-    r = httpx.post("https://api.openai.com/v1/responses", json=body,
-                   headers={"Authorization": f"Bearer {key}"}, timeout=60.0)
-    if r.status_code >= 400:
-        raise RuntimeError(f"OpenAI 오류 {r.status_code}")
-    data = r.json()
-    if data.get("status") == "incomplete":
-        raise RuntimeError("응답이 중간에 끊김")
-    text = "".join(p.get("text", "") for it in data.get("output", []) if it.get("type") == "message"
-                   for p in it.get("content", []) if p.get("type") == "output_text")
-    u = data.get("usage") or {}
-    return json.loads(text), int(u.get("input_tokens") or 0), int(u.get("output_tokens") or 0)
-
-
-POLISH_RULES = ("너는 동네 가게 블로그 글의 문장을 다듬는 편집자다. 입력은 문단 목록(JSON 배열)이다. "
-                "각 문단을 {tone} 말투로 자연스럽게 다듬는다. 규칙: 1) 숫자·가격·시간·메뉴 이름·가게 이름·작은따옴표 안의 말은 한 글자도 바꾸지 않는다. "
-                "2) 새로운 사실을 더하지 않고, 과장·단정 표현(무조건, 최고, 1위, 보장, 대박 등)을 쓰지 않는다. 3) 이모지는 그대로 둔다. "
-                "4) 문단 수와 순서를 그대로 두고 paragraphs 배열로 돌려준다.")
-
-
-def _quoted(t: str) -> list[str]:
-    return re.findall(r"'([^']+)'", t)
-
-
 def polish_with_llm(blocks: list[tuple], tone: str) -> list[tuple]:
-    """문단(p) 문장만 한 번에 다듬는다. 숫자·작은따옴표 안의 말이 바뀌었거나 금지어가 생겼거나 길이가 크게 달라진 문단은 원문을 쓴다.
-    호출이 실패하면 템플릿 문장 그대로 돌려주고 _LLM_INFO["error"]에 이유를 남긴다."""
-    idx = [i for i, b in enumerate(blocks) if b[0] == "p"]
-    src = [blocks[i][1] for i in idx]
-    _LLM_INFO.clear()
-    _LLM_INFO.update({"model": LLM_MODEL, "changed": 0, "kept": len(src)})
-    if not src:
-        return blocks
-    schema = {"type": "object", "properties": {"paragraphs": {"type": "array", "items": {"type": "string"}}},
-              "required": ["paragraphs"], "additionalProperties": False}
-    try:
-        out, tin, tout = _ask_openai(POLISH_RULES.format(tone=tone), json.dumps(src, ensure_ascii=False), "polish", schema, 1500)
-    except Exception as e:
-        _LLM_INFO["error"] = str(e)[:120]
-        return blocks
-    _LLM_INFO.update({"tokens_in": tin, "tokens_out": tout})
-    new = out.get("paragraphs") or []
-    if len(new) != len(src):
-        _LLM_INFO["error"] = "문단 수가 달라 원문을 씀"
-        return blocks
-    res, changed = list(blocks), 0
-    for i, old, txt in zip(idx, src, new):
-        txt = _s(txt)
-        ok = (txt and _nums(txt) == _nums(old) and _quoted(txt) == _quoted(old)
-              and not any(w in txt for w in BANNED if w not in old) and 0.6 * len(old) <= len(txt) <= 1.6 * len(old))
-        if ok and txt != old:
-            res[i] = ("p", txt)
-            changed += 1
-    _LLM_INFO.update({"changed": changed, "kept": len(src) - changed})
-    return res
+    """LLM 문장 다듬기 호출 지점. 지금은 호출하지 않는다.
 
-
-CAPTION_RULES = ("너는 동네 가게의 인스타그램 게시글 캡션을 쓰는 편집자다. 입력은 가게 사실(JSON)이다. 규칙: 1) 입력에 있는 사실만 쓴다. "
-                 "입력에 없는 숫자·가격·시간·지역·수상·인기 같은 말을 만들지 않는다. 2) 주소와 전화번호는 쓰지 않는다. "
-                 "3) 과장·단정 표현(무조건, 최고, 1위, 보장, 대박 등) 금지. 4) caption은 {tone} 말투로 3~5문장, 300자 이내, 이모지는 2개까지. "
-                 "5) hashtags는 3~5개, 가게 이름·메뉴 이름처럼 입력에 있는 말로만 만들고 # 로 시작한다.")
-
-
-def make_caption(req: dict) -> dict:
-    """같은 가게 정보로 인스타그램 캡션 한 개를 만든다(OpenAI 1회). 숫자·금지어를 점검해 문제가 있으면 오류를 낸다."""
-    store, trend = req["store"], req.get("trend") or {}
-    tone = _s(store.get("tone")) or "정겹게"
-    menus = [m for m in (store.get("menus") or []) if _s(m.get("name"))]
-    facts = {"가게": _s(store.get("name")) or "우리 가게",
-             "메뉴": [{"이름": m["name"], **({"가격": _price(m["price"])} if m.get("price") is not None else {})} for m in menus],
-             "강점": [x for x in (store.get("strengths") or []) if _s(x)],
-             "영업시간": _s(store.get("hours")), "올릴 영상 형식": _s(trend.get("format_summary"))}
-    payload = json.dumps(facts, ensure_ascii=False)
-    schema = {"type": "object", "properties": {"caption": {"type": "string"}, "hashtags": {"type": "array", "items": {"type": "string"}}},
-              "required": ["caption", "hashtags"], "additionalProperties": False}
-    out, tin, tout = _ask_openai(CAPTION_RULES.format(tone=tone), payload, "caption", schema, 800)
-    caption = _s(out.get("caption"))
-    tags = ["#" + t.strip().lstrip("#").replace(" ", "") for t in (out.get("hashtags") or []) if t.strip()][:5]
-    text = caption + " " + " ".join(tags)
-    allowed = _nums(payload) | {str(int(m["price"])) for m in menus if m.get("price") is not None}
-    problems = [f"입력에 없는 숫자: {n}" for n in sorted(_nums(text) - allowed)]
-    problems += [f"금지·과장 표현: {w}" for w in BANNED if w in text and w not in payload]
-    if not caption or len(caption) > 400:
-        problems.append("캡션이 비었거나 너무 깁니다")
-    if problems:
-        raise ValueError("; ".join(problems))
-    return {"caption": caption, "hashtags": tags, "model": LLM_MODEL, "tokens_in": tin, "tokens_out": tout}
+    LLM 키가 데이터\\.env 에 들어가면 여기서 ("p", 문장) 블록의 문장만 다듬어 반환한다.
+    숫자·메뉴명·가격은 바꾸지 않아야 하며, 반환 후 lint_post() 를 다시 통과해야 한다.
+    """
+    raise NotImplementedError("LLM 키 입력 후 구현")
 
 
 def refine(blocks: list[tuple], tone: str, use_llm: bool = False) -> list[tuple]:
@@ -539,12 +426,8 @@ def generate_post(req: dict, out_dir: Path | None = None) -> dict:
     if tone not in TONES:
         warnings.append(f"알 수 없는 톤 '{tone}': 정겹게 템플릿 사용")
     blocks, trace = build_blocks(req, images)
-    _LLM_INFO.clear()
     blocks = refine(blocks, tone, use_llm=bool((req.get("options") or {}).get("use_llm", False)))
 
-    llm = dict(_LLM_INFO)
-    if llm.get("error"):
-        warnings.append("AI 문장 다듬기를 하지 못해 템플릿 문장을 썼습니다: " + llm["error"])
     derived = {_nums(n["text"]).pop() for n in trace["numbers"] if n["derived"] and _nums(n["text"])}
     lint = lint_post(req, blocks, derived)
 
@@ -563,8 +446,7 @@ def generate_post(req: dict, out_dir: Path | None = None) -> dict:
         "id": pid,
         "sample": sample,
         "generated_at": datetime.now().isoformat(timespec="seconds"),
-        "generator": {"method": "template+llm" if llm and not llm.get("error") else "template+input",
-                      "llm_used": bool(llm) and not llm.get("error"), **({"llm": llm} if llm else {})},
+        "generator": {"method": "template+input", "llm_used": False},
         "title": trace["title"],
         "tone": tone,
         "html_file": str(html_path),
@@ -590,8 +472,6 @@ def main(argv=None):
     ap.add_argument("--sample", choices=["1", "2", "3", "all"], default="all")
     ap.add_argument("--input", help="신청 건 JSON 경로 (지정하면 샘플 대신 사용)")
     ap.add_argument("--no-ai-note", action="store_true", help="하단 AI 활용 문구 제외")
-    ap.add_argument("--llm", action="store_true", help="OpenAI로 문단 문장 다듬기(1회 호출)")
-    ap.add_argument("--caption", action="store_true", help="인스타그램 캡션도 만들기(1회 호출)")
     ap.add_argument("--out", help="출력 폴더(기본: 블로그\\출력)")
     a = ap.parse_args(argv)
     if hasattr(sys.stdout, "reconfigure"):
@@ -606,8 +486,6 @@ def main(argv=None):
     for r in reqs:
         if a.no_ai_note:
             r.setdefault("options", {})["ai_note"] = False
-        if a.llm:
-            r.setdefault("options", {})["use_llm"] = True
         meta = generate_post(r, a.out)
         status = "점검 통과" if meta["lint"]["ok"] else "점검 문제: " + "; ".join(meta["lint"]["issues"])
         print(f"{meta['id']}: {meta['html_file']} ({status})")
@@ -615,17 +493,6 @@ def main(argv=None):
             print("  주의:", w)
         if meta["unfilled_image_slots"]:
             print("  비어 있는 이미지 자리:", ", ".join(meta["unfilled_image_slots"]))
-        info = meta["generator"].get("llm")
-        if info and not info.get("error"):
-            print(f"  AI 다듬기: {info['changed']}문단 바꿈, {info['kept']}문단 유지 · 토큰 {info.get('tokens_in')}→{info.get('tokens_out')}")
-        if a.caption:
-            try:
-                cap = make_caption(r)
-                cap_path = Path(meta["html_file"]).with_name(meta["id"] + "_caption.txt")
-                cap_path.write_text(cap["caption"] + "\n\n" + " ".join(cap["hashtags"]) + "\n", encoding="utf-8")
-                print(f"  캡션: {cap_path} (토큰 {cap['tokens_in']}→{cap['tokens_out']})")
-            except Exception as e:
-                print("  캡션을 만들지 못했습니다:", e)
 
 
 if __name__ == "__main__":

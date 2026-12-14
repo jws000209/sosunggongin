@@ -73,6 +73,10 @@ def prepare_stores(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def main(path=None) -> None:
+    from .config import DATABASE_URL
+    if not DATABASE_URL.startswith("sqlite") and "--remote-ok" not in sys.argv:
+        raise SystemExit("[중단] 이 명령은 분석 표 10개를 지우고 다시 넣습니다. 외부 DB(SSG_DATABASE_URL)에 연결된 상태에서는 "
+                         "돌리지 않습니다. 정말 필요하면 끝에 --remote-ok 를 붙이세요.")
     path = path or STORE_CSV
     raw = read_csv(path)
     print(f"CSV {len(raw):,}행 읽음")
@@ -108,4 +112,5 @@ def main(path=None) -> None:
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else None)
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    main(args[0] if args else None)
