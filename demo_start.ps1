@@ -40,11 +40,25 @@ if (-not (Test-Path $vpy)) {
 }
 
 # 3) DB 만들기 (처음 한 번): 저장소의 광주 5개 구 시드(점포 76,445곳)로 만든다
-if (-not (Test-Path (Join-Path $web 'data\sosung.db'))) {
-    Step '[2/3] 처음 한 번만: 점포 76,445곳으로 DB를 만듭니다. 약 10초 걸립니다.'
-    & $vpy -X utf8 -m app.loader
-    if ($LASTEXITCODE -ne 0) { Fail 'DB를 만들지 못했습니다. 위 메시지를 확인하세요.' }
-    & $vpy -X utf8 -m app.verify
+# 외부 DB(Supabase 등)에 연결된 경우에는 건너뛴다. 로더는 분석 표를 지우고 다시 넣으므로 외부 DB에 돌리면 안 된다.
+$dbKind = (& $vpy -X utf8 -c "from app import config; print('sqlite' if config.DATABASE_URL.startswith('sqlite') else 'remote')" 2>$null)
+if ($dbKind -eq 'remote') {
+    Step '[2/3] 외부 DB(Supabase 등)에 연결되어 있어 DB 만들기를 건너뜁니다.'
+} else {
+    $needDb = -not (Test-Path (Join-Path $web 'data\sosung.db'))
+    if (-not $needDb) {   # 파일은 있는데 보고서에 필요한 표가 비어 있으면(예전 DB) 다시 만든다
+        try {
+            $n = (& $vpy -X utf8 -c "import sqlite3; c = sqlite3.connect(r'data\sosung.db'); print(c.execute('select count(*) from store_road').fetchone()[0])" 2>$null)
+            if ($LASTEXITCODE -ne 0 -or -not $n -or [int]$n -le 0) { $needDb = $true }
+        } catch { $needDb = $true }
+    }
+    if ($needDb) {
+        Step '[2/3] 점포 76,445곳으로 DB를 만듭니다. 약 10초 걸립니다.'
+        & $vpy -X utf8 -m app.loader
+        if ($LASTEXITCODE -ne 0) { Fail 'DB를 만들지 못했습니다. 위 메시지를 확인하세요.' }
+        & $vpy -X utf8 -m app.verify
+    }
+    # DB가 이미 있어도 매번 확인해서, 새로 받은 영상(우리가 만든 3개 등)이 있으면 넣는다. 이미 있는 영상은 건드리지 않는다.
     & $vpy -X utf8 -m app.trends import-list
     if ($LASTEXITCODE -ne 0) { Fail '트렌드 영상 목록을 넣지 못했습니다.' }
 }
@@ -78,6 +92,7 @@ else {
         }
     }
     if (Find-Cloudflared) {
+        Remove-Item (Join-Path $web 'data\phone_url.txt') -ErrorAction SilentlyContinue   # 강제로 껐을 때 남은 옛 주소 제거
         Start-Process -FilePath $vpy -ArgumentList 'scripts\phone_server.py' -WorkingDirectory $web | Out-Null
         $phoneOn = $true
     } else {
@@ -97,7 +112,21 @@ for ($i = 0; $i -lt 40; $i++) {
 }
 if (-not $ok) { Fail '서버가 켜지지 않았습니다. 새로 열린 검은 창의 메시지를 확인하세요.' }
 Write-Host "`n켜졌습니다.  http://127.0.0.1:8000/" -ForegroundColor Green
-if ($phoneOn) { Write-Host '폰 촬영: 새로 열린 창에 폰 주소와 접속 암호가 나옵니다. 가이드 화면(/guide/번호)의 QR로도 열립니다.' -ForegroundColor Green }
+if ($phoneOn) {
+    $urlFile = Join-Path $web 'data\phone_url.txt'
+    for ($try = 0; $try -lt 3 -and -not (Test-Path $urlFile); $try++) {
+        if ($try -gt 0 -and -not (Port-Open 8001)) {   # 폰 서버가 도중에 꺼졌으면 다시 켠다
+            Write-Host '폰 촬영 서버를 다시 켭니다.' -ForegroundColor Yellow
+            Start-Process -FilePath $vpy -ArgumentList 'scripts\phone_server.py' -WorkingDirectory $web | Out-Null
+        }
+        for ($i = 0; $i -lt 20 -and -not (Test-Path $urlFile); $i++) { Start-Sleep -Seconds 1 }
+    }
+    if (Test-Path $urlFile) {
+        $pwFile = Join-Path $web 'data\phone_password.txt'
+        Write-Host ("폰 촬영: " + (Get-Content $urlFile -Raw).Trim() + "  (가이드 화면의 QR로 접속)") -ForegroundColor Green
+        if (Test-Path $pwFile) { Write-Host ("접속 암호: " + (Get-Content $pwFile -Raw).Trim()) -ForegroundColor Green }
+    } else { Write-Host '폰 촬영 주소를 아직 못 받았습니다. 인터넷 연결을 확인하세요. (나머지 시연은 그대로 됩니다)' -ForegroundColor Yellow }
+}
 if (-not $env:SSG_NO_BROWSER) {
     Start-Process 'http://127.0.0.1:8000/'
 }

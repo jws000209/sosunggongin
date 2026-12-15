@@ -4,12 +4,29 @@
 잘 나온 구간 고르기, 확대 중심 맞추기, 얼굴·상표 가림은 사람이나 편집 에이전트가 한다.
 """
 
+import json
+from pathlib import Path
+
+VOICES = Path(__file__).resolve().parents[2] / "data" / "voices"
+
 # 원본 목소리를 쓰는 영상은 가이드 edit.draft_sound = "live"로 표시한다. 표시가 없으면 소리를 넣지 않는다.
 LIVE = "live"
 
 
 def duration_of(take: dict) -> float:
     return float((take.get("probe") or {}).get("duration") or take["phone"]["duration"])
+
+
+def voice_lines(video_id: str, total: float) -> list[dict]:
+    """AI 음성 대사(scripts/make_voices.py가 미리 만든 파일)를 완성본의 지정한 시각에 얹는다. 파일이 없으면 넣지 않는다."""
+    path = VOICES / video_id / "voices.json"
+    if not path.is_file():
+        return []
+    out = []
+    for v in json.loads(path.read_text(encoding="utf-8"))["items"]:
+        if v["at"] + v["sec"] <= total + 0.05 and (VOICES / video_id / v["file"]).is_file():
+            out.append({"file": str(VOICES / video_id / v["file"]), "from": 0.0, "to": v["sec"], "at": v["at"], "gain_db": 0})
+    return out
 
 
 def build_edl(guide: dict, manifest: dict, picks: dict[str, str]) -> dict:
@@ -35,6 +52,7 @@ def build_edl(guide: dict, manifest: dict, picks: dict[str, str]) -> dict:
             if end - start > 0.3:
                 lines.append({"file": file, "from": start, "to": round(end, 2), "at": round(at, 2), "gain_db": 0})
         at += length
+    lines += voice_lines(manifest["video_id"], at)
     return {"video_id": manifest["video_id"], "session": manifest["session"], "styles": edit["styles"],
             "persistent": edit.get("persistent", []), "color": {"gain": [1.02, 1.0, 0.97]},
             "segments": segments, "audio": {"room_tone": None, "lines": lines},

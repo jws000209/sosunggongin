@@ -1,0 +1,181 @@
+{
+ "video_id": "wKfl0iYZgA0",
+ "shots": {
+  "C1": {
+   "camera": "rear",
+   "tilt": {
+    "down": 0,
+    "tol": 10
+   },
+   "setup": "삼각대를 가게 앞 약 3m, 가슴 높이에 세웁니다. 간판 글자가 모두 보이게 합니다.",
+   "shapes": [
+    {
+     "shape": "signboard",
+     "x": 8,
+     "y": 8,
+     "w": 84,
+     "h": 22,
+     "color": "prop",
+     "label": "간판"
+    },
+    {
+     "shape": "door",
+     "x": 28,
+     "y": 34,
+     "w": 44,
+     "h": 54,
+     "color": "prop",
+     "label": "출입문"
+    },
+    {
+     "shape": "person_full",
+     "x": 60,
+     "y": 40,
+     "w": 16,
+     "h": 46,
+     "color": "person",
+     "label": "사장님",
+     "from": 2,
+     "to": 6
+    }
+   ]
+  },
+  "C2": {
+   "camera": "rear",
+   "tilt": {
+    "down": 0,
+    "tol": 10
+   },
+   "setup": "삼각대를 메뉴판 정면 약 1m, 메뉴판 가운데 높이에 세웁니다.",
+   "shapes": [
+    {
+     "shape": "menu_board",
+     "x": 8,
+     "y": 12,
+     "w": 84,
+     "h": 64,
+     "color": "prop",
+     "label": "메뉴판"
+    },
+    {
+     "shape": "hand_point",
+     "x": 56,
+     "y": 56,
+     "w": 30,
+     "h": 30,
+     "color": "hand",
+     "label": "가리키는 손",
+     "from": 2,
+     "to": 4
+    }
+   ]
+  },
+  "C3": {
+   "camera": "rear",
+   "tilt": {
+    "down": 90,
+    "tol": 8
+   },
+   "setup": "휴대폰을 그릇 위 약 50cm에서 바닥을 향해 수평으로 둡니다.",
+   "shapes": [
+    {
+     "shape": "ttukbaegi_top",
+     "x": 25,
+     "y": 28,
+     "w": 50,
+     "h": 34,
+     "color": "food",
+     "label": "밥공기"
+    },
+    {
+     "shape": "hand_left",
+     "x": 4,
+     "y": 60,
+     "w": 30,
+     "h": 30,
+     "color": "hand",
+     "from": 2,
+     "to": 6
+    },
+    {
+     "shape": "hand_tongs",
+     "x": 55,
+     "y": 66,
+     "w": 36,
+     "h": 28,
+     "color": "hand",
+     "label": "고기",
+     "from": 8,
+     "to": 12
+    }
+   ]
+  },
+  "C4": {
+   "camera": "rear",
+   "tilt": {
+    "down": 30,
+    "tol": 10
+   },
+   "setup": "삼각대를 뚝배기 앞 약 50cm, 뚝배기 위 50cm에서 30도로 내려다보게 둡니다.",
+   "shapes": [
+    {
+     "shape": "tray_ttukbaegi",
+     "x": 15,
+     "y": 30,
+     "w": 70,
+     "h": 40,
+     "color": "food",
+     "label": "뚝배기"
+    },
+    {
+     "shape": "ladle_pour",
+     "x": 45,
+     "y": 8,
+     "w": 40,
+     "h": 28,
+     "color": "hand",
+     "label": "국자",
+     "from": 2,
+     "to": 7
+    },
+    {
+     "shape": "steam",
+     "x": 25,
+     "y": 20,
+     "w": 50,
+     "h": 12,
+     "color": "prop"
+    }
+   ]
+  },
+  "C5": {
+   "camera": "rear",
+   "tilt": {
+    "down": 0,
+    "tol": 10
+   },
+   "setup": "삼각대를 테이블 정면 약 70cm, 눈높이에 세웁니다.",
+   "shapes": [
+    {
+     "shape": "person_bust",
+     "x": 28,
+     "y": 10,
+     "w": 44,
+     "h": 34,
+     "color": "person",
+     "label": "얼굴",
+     "labelAt": "top"
+    },
+    {
+     "shape": "tray_ttukbaegi",
+     "x": 22,
+     "y": 56,
+     "w": 56,
+     "h": 26,
+     "color": "food",
+     "label": "뚝배기"
+    }
+   ]
+  }
+ }
+}

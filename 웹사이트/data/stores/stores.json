@@ -2,11 +2,55 @@
  {
   "id": "gukbap",
   "name": "청년국밥",
-  "persona": "20년째 국밥집을 운영 중인 사장"
+  "persona": "20년째 국밥집을 운영 중인 사장",
+  "report": {
+   "dong": "12210525",
+   "industry": "I20102",
+   "label": "동구 충장동 · 국/탕/찌개류"
+  },
+  "videos": [
+   "DUHwkfVEeZG"
+  ],
+  "archived": [
+   "wKfl0iYZgA0"
+  ]
+ },
+ {
+  "id": "cafe",
+  "name": "동명동 카페",
+  "persona": "문 연 지 2년 된 동네 카페 사장",
+  "report": {
+   "dong": "12210545",
+   "industry": "I21201",
+   "label": "동구 동명동 · 카페"
+  },
+  "videos": [
+   "C5P4m9tJKPh"
+  ],
+  "archived": [
+   "7xeV1jXFV-Q"
+  ]
+ },
+ {
+  "id": "gogi",
+  "name": "상무동 돼지갈비",
+  "persona": "15년째 돼지갈비집을 운영 중인 사장",
+  "report": {
+   "dong": "12240752",
+   "industry": "I20107",
+   "label": "서구 상무2동 · 돼지고기 구이/찜"
+  },
+  "videos": [
+   "DQqfgqzEiGA"
+  ],
+  "archived": [
+   "WL8tLIbzUGQ"
+  ]
  },
  {
   "id": "clothes",
   "name": "금남로4가 옷가게",
-  "persona": "문 연 지 1주일 된 옷가게 사장"
+  "persona": "문 연 지 1주일 된 옷가게 사장",
+  "hidden": true
  }
 ]

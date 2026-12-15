@@ -18,6 +18,11 @@ def all_stores() -> list[dict]:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def public_stores() -> list[dict]:
+    """화면의 가게 선택에 보여 줄 가게. hidden이 true인 가게는 자료는 두되 선택지에서 뺀다."""
+    return [s for s in all_stores() if not s.get("hidden")]
+
+
 def normalize(store: str | None) -> str:
     """목록에 있는 가게만 통과시킨다(경로에 쓰는 값이므로)."""
     return store if any(s["id"] == store for s in all_stores()) else DEFAULT

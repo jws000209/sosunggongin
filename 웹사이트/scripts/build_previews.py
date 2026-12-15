@@ -2,6 +2,7 @@
 
     python scripts/build_previews.py <영상ID> [컷 ...] [--store=가게]
     python scripts/build_previews.py <영상ID> --stills      # 동작별 대표 그림만(눈으로 확인용)
+    python scripts/build_previews.py <영상ID> --cover       # 가이드 화면의 "휴대폰 화면에 이렇게 보이게" 배경 그림(컷마다 <컷>.jpg)
 
 구성: 카메라 놓는 법 -> 시작 화면 -> 동작을 하나씩 천천히 -> 처음부터 이어서(실제 속도) -> 정리.
 장면은 scripts/preview_scene.js(시간 값만으로 정해지는 SVG 애니메이션), 음성은 Windows 한국어(Heami).
@@ -21,7 +22,8 @@ sys.path.insert(0, str(ROOT))
 from app import stores  # noqa: E402
 
 # preview_scene.js에 장면이 있는 (가게, 영상)
-SCENES = {("gukbap", "Ry6ZmZmY8MY"): "gukbap", ("clothes", "_QKm4AZ4CH8"): "look"}
+SCENES = {("gukbap", "Ry6ZmZmY8MY"): "gukbap", ("clothes", "_QKm4AZ4CH8"): "look",
+          ("cafe", "7xeV1jXFV-Q"): "cafe", ("gogi", "WL8tLIbzUGQ"): "gogi", ("gukbap", "wKfl0iYZgA0"): "gukbap2"}
 W, H, FPS = 540, 960, 24
 # 음성이 "1번"을 "한 번"(횟수)으로 읽으므로 순서말을 쓴다
 ORDINAL = ["첫 번째", "두 번째", "세 번째", "네 번째", "다섯 번째", "여섯 번째", "일곱 번째", "여덟 번째"]
@@ -128,6 +130,47 @@ def new_page(browser):
     return page
 
 
+COVER_PAGE = ("<!doctype html><meta charset='utf-8'><style>html,body{margin:0;background:#000;overflow:hidden}"
+              "svg{display:block;width:540px;height:960px}</style><svg id='s' viewBox='0 0 1080 1920'></svg>")
+
+
+# 배치 상자가 가리키는 순간의 자세(동작 번호, 진행 0~1). 없으면 시작 자세(0, 0)
+COVER_POSE = {
+    ("cafe", "C2"): (3, 0.4),
+    ("gogi", "C2"): (2, 0.5), ("gogi", "C3"): (1, 0.55),
+    ("gukbap2", "C2"): (1, 0.95), ("gukbap2", "C3"): (3, 0.6), ("gukbap2", "C4"): (1, 0.55),
+}
+
+
+def build_covers(video_id: str, only: list[str], store: str) -> None:
+    """컷마다 시작 자세 그림 한 장(<컷>.jpg). 가이드 화면의 배치 상자 뒤에 깔린다."""
+    scene_set = SCENES.get((store, video_id))
+    if not scene_set:
+        sys.exit(f"{video_id}의 애니메이션 장면이 없습니다.")
+    guide = json.loads((stores.folder(store, "guides") / f"{video_id}.json").read_text(encoding="utf-8"))
+    out_dir = stores.folder(store, "previews") / video_id
+    out_dir.mkdir(parents=True, exist_ok=True)
+    with sync_playwright() as p:
+        browser = p.chromium.launch(channel="chrome", headless=True)
+        page = browser.new_page(viewport={"width": W, "height": H})
+        page.set_content(COVER_PAGE)
+        page.add_script_tag(content=(ROOT / "scripts" / "preview_scene.js").read_text(encoding="utf-8"))
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        for shot in guide["shots"]:
+            if only and shot["id"] not in only:
+                continue
+            step, prog = COVER_POSE.get((scene_set, shot["id"]), (0, 0.0))
+            page.evaluate("(o) => { document.getElementById('s').innerHTML = window.drawScene(o); }",
+                          {"set": scene_set, "shot": shot["id"], "step": step, "p": prog, "t": 1.0})
+            target = out_dir / f"{shot['id']}.jpg"
+            target.write_bytes(page.screenshot(type="jpeg", quality=90))
+            print(f"{shot['id']}: {target.name}", flush=True)
+        browser.close()
+    if errors:
+        sys.exit("장면 오류: " + errors[0])
+
+
 def build(video_id: str, only: list[str], stills: bool, store: str) -> None:
     scene_set = SCENES.get((store, video_id))
     if not scene_set:
@@ -188,4 +231,8 @@ if __name__ == "__main__":
     if not args:
         sys.exit(__doc__)
     chosen = next((a.split("=", 1)[1] for a in args if a.startswith("--store=")), stores.DEFAULT)
-    build(args[0], [a for a in args[1:] if not a.startswith("--")], "--stills" in args, stores.normalize(chosen))
+    ids = [a for a in args[1:] if not a.startswith("--")]
+    if "--cover" in args:
+        build_covers(args[0], ids, stores.normalize(chosen))
+    else:
+        build(args[0], ids, "--stills" in args, stores.normalize(chosen))

@@ -20,6 +20,8 @@ from ..editing import auto
 from ..trends import net, service
 from ..trends.models import TrendVideo  # noqa: F401  (테이블 등록)
 
+_ID_OK = re.compile(r"^[A-Za-z0-9_-]{3,40}$")
+
 router = APIRouter()        # /api 아래에 붙는다
 page_router = APIRouter()   # 화면
 
@@ -69,18 +71,26 @@ def create_trend(body: TrendIn, request: Request, db: Session = Depends(get_db))
 
 
 @router.get("/trends")
-def list_trends(store: str = stores.DEFAULT, db: Session = Depends(get_db)):
-    """store: 기준 가게. 가게마다 "우리 가게용으로 바꾸면" 문장과 촬영 가이드가 다르다."""
+def list_trends(store: str = stores.DEFAULT, scope: str = "mine", db: Session = Depends(get_db)):
+    """store: 기준 가게. 가게마다 "우리 가게용으로 바꾸면" 문장과 촬영 가이드가 다르다.
+    scope=mine(기본): 그 가게에 배정한 영상(stores.json의 videos)만. scope=all: 가게에 배정한 영상을 뺀 전체 랭킹."""
     service.ensure_table()
     shop = stores.get(store)
     versions = stores.shop_versions(shop["id"])
     items = service.list_items(db)
+    vid_of = {it["id"]: _video_id(db, it["id"]) for it in items}
+    # archived: 예전에 배정했다가 뺀 영상. 자료는 두되 어느 목록에도 보이지 않게 한다
+    assigned = {v for st in stores.all_stores() for v in st.get("videos", []) + st.get("archived", [])}
+    if scope == "all":
+        items = [it for it in items if vid_of[it["id"]] not in assigned]
+    elif shop.get("videos"):
+        items = [it for it in items if vid_of[it["id"]] in shop["videos"]]
     for item in items:
-        video_id = _video_id(db, item["id"])
+        video_id = vid_of[item["id"]]
         item["has_guide"] = guides.exists(video_id, shop["id"])
         if versions is not None and item.get("analysis"):
             item["analysis"]["shop_version"] = versions.get(video_id)
-    return {"items": items, "shop_persona": shop["persona"], "store": shop["id"], "stores": stores.all_stores()}
+    return {"items": items, "shop_persona": shop["persona"], "store": shop["id"], "stores": stores.public_stores()}
 
 
 def _video_id(db: Session, vid: int) -> str:
@@ -102,7 +112,11 @@ def get_guide(vid: int, request: Request, store: str = stores.DEFAULT, db: Sessi
     if data is None:
         raise HTTPException(404, "이 영상의 촬영 가이드가 아직 없습니다.")
     data["store"] = store
-    data["stores"] = stores.all_stores()
+    data["stores"] = stores.public_stores()
+    cover_dir = stores.folder(store, "previews") / _video_id(db, vid)
+    data["covers"] = [x["id"] for x in data["guide"]["shots"] if (cover_dir / f"{x['id']}.jpg").is_file()]
+    data["previews"] = [x["id"] for x in data["guide"]["shots"] if (cover_dir / f"{x['id']}.mp4").is_file()]
+    data["sample"] = (stores.DATA / "samples" / f"{_video_id(db, vid)}.mp4").is_file()      # 완성본 시안(15초 안팎)
     if data["overlay"]:
         data["shoot_url"] = _phone_url(vid, store)
         # 접속 암호는 이 PC에서 보는 화면에만 보여 준다.
@@ -154,6 +168,40 @@ def preview_video(vid: int, shot: str, store: str = stores.DEFAULT, db: Session 
     if not path.is_file():
         raise HTTPException(404, "가이드 영상이 없습니다.")
     return FileResponse(path, media_type="video/mp4")
+
+
+@router.get("/trends/{vid}/sample.{ext}")
+def sample(vid: int, ext: str, db: Session = Depends(get_db)):
+    """완성본 시안 영상(mp4)과 대표 장면(jpg). scripts/build_sample.py가 data\\samples\\<영상 ID>.*를 만든다."""
+    video_id = _video_id(db, vid)
+    kinds = {"mp4": "video/mp4", "jpg": "image/jpeg"}
+    path = stores.DATA / "samples" / f"{video_id}.{ext}"
+    if ext not in kinds or not video_id or not _ID_OK.match(video_id) or not path.is_file():
+        raise HTTPException(404, "시안이 없습니다.")
+    return FileResponse(path, media_type=kinds[ext], headers={"Cache-Control": "no-cache"})
+
+
+@router.get("/trends/{vid}/thumb.jpg")
+def thumb(vid: int, db: Session = Depends(get_db)):
+    """랭킹 목록 썸네일. 인스타그램처럼 바깥 주소가 곧 만료되는 영상은 data\\thumbs\\<영상 ID>.jpg를 여기서 낸다."""
+    video_id = _video_id(db, vid)
+    path = stores.DATA / "thumbs" / f"{video_id}.jpg"
+    if not video_id or not _ID_OK.match(video_id) or not path.is_file():
+        raise HTTPException(404, "썸네일이 없습니다.")
+    return FileResponse(path, media_type="image/jpeg", headers={"Cache-Control": "public, max-age=3600"})
+
+
+@router.get("/trends/{vid}/preview/{shot}.jpg")
+def preview_cover(vid: int, shot: str, store: str = stores.DEFAULT, db: Session = Depends(get_db)):
+    """가이드 화면의 '휴대폰 화면에 이렇게 보이게' 배경 그림(scripts/build_previews.py --cover)."""
+    video_id = _video_id(db, vid)
+    data = guides.load(video_id, store)
+    if data is None or shot not in {s["id"] for s in data["guide"]["shots"]}:
+        raise HTTPException(404, "배경 그림이 없습니다.")
+    path = stores.folder(store, "previews") / video_id / f"{shot}.jpg"
+    if not path.is_file():
+        raise HTTPException(404, "배경 그림이 없습니다.")
+    return FileResponse(path, media_type="image/jpeg")
 
 
 class ReviewIn(BaseModel):

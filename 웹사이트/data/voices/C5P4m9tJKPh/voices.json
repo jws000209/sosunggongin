@@ -1,0 +1,13 @@
+{
+ "engine": "openai",
+ "items": [
+  {
+   "at": 0.4,
+   "text": "카페 매출 올리는 법.",
+   "file": "v0.wav",
+   "sec": 1.84,
+   "slot": 8.45,
+   "tempo": 1.0
+  }
+ ]
+}

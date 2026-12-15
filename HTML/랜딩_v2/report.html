@@ -2,6 +2,8 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="icon" href="favicon.ico" sizes="any">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>상권 보고서 · 소성공인</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -198,6 +200,8 @@ SSG.ready(function () {
     ? '<a class="btn sm" href="#chat">상권에 물어보기</a> <button class="btn ghost sm" type="button" onclick="print()">PDF로 저장</button>'
     : '<a class="btn sm" href="plans.html">상세 전체 보기</a>';
 
+  document.getElementById('head-act').insertAdjacentHTML('beforeend', ' <a class="btn ghost sm" href="/ranking">이 가게 릴스 만들기 →</a>');
+
   function bars(id, rows) {
     var tot = rows.reduce(function (s, r) { return s + r.n; }, 0), top = rows.slice(0, 10), max = top.length ? top[0].n : 1;
     document.getElementById(id).innerHTML = top.map(function (r) {
@@ -217,7 +221,7 @@ SSG.ready(function () {
     });
     LQ.sort(function (a, b) { return b[1] - a[1]; });
 
-    var keep = ind.value || m.industry;
+    var keep = ind.dataset.pick || m.industry;   // 직접 고른 업종이 없으면 내 가게 업종
     ind.innerHTML = Object.keys(COMP).map(function (k) { return '<option value="' + e(k) + '">' + e(k) + '</option>'; }).join('');
     if (COMP[keep]) ind.value = keep;
     Array.prototype.forEach.call(guSel.options, function (o) { o.disabled = !live && o.value !== '12210'; o.textContent = GU[GU_CODE.indexOf(o.value)] + (!live && o.value !== '12210' ? ' (시안 자료 없음)' : ''); });
@@ -305,7 +309,7 @@ SSG.ready(function () {
     document.getElementById('dong-full').innerHTML = N.md(String(x.report_md || '').split(/\n## 7\. AI 해설/)[0]);
   }
   dongSel.addEventListener('change', renderDong);
-  ind.addEventListener('change', render);
+  ind.addEventListener('change', function () { ind.dataset.pick = ind.value; render(); });
   guSel.addEventListener('change', function () { R.load(guSel.value).then(apply); });
   var SRC = '';
   apply(D);

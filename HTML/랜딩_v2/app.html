@@ -2,6 +2,8 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="icon" href="favicon.ico" sizes="any">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>내 가게 · 소성공인</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -23,7 +25,17 @@
 .meter i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--cyan-l))}
 .up{margin-top:16px;border-radius:20px;padding:22px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;background:linear-gradient(90deg,rgba(0,210,255,.1),rgba(11,37,81,.25))}
 .recent{margin-top:16px}
-.weekly-cta{margin-top:24px;color:#fff}
+.persona{margin-top:24px;border-radius:20px;padding:20px 22px}
+.persona .h{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.persona .h b{font-size:17px}
+.persona .h span{font-size:13px;color:var(--mute)}
+.pick{margin-top:14px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pick button{font:inherit;color:#fff;text-align:left;cursor:pointer;border-radius:14px;padding:14px 16px;border:1px solid var(--line);background:transparent}
+.pick button b{display:block;font-size:18px}
+.pick button span{display:block;margin-top:4px;font-size:12.5px;color:var(--mute)}
+.pick button[aria-pressed="true"]{border-color:var(--cyan);background:rgba(0,210,255,.12);box-shadow:0 0 0 1px var(--cyan) inset}
+@media (max-width:760px){.pick{grid-template-columns:1fr}}
+.weekly-cta{margin-top:16px;color:#fff}
 .weekly-cta:hover{transform:translateY(-1px)}
 @media (max-width:1024px){.svc{grid-template-columns:1fr 1fr}.svc a:last-child{grid-column:1/-1;min-height:0}}
 @media (max-width:760px){.svc{grid-template-columns:1fr}.svc a{min-height:0}}
@@ -41,6 +53,11 @@
       </div>
       <span id="plan-tag"></span>
     </div>
+
+    <section class="persona glass" aria-labelledby="pick-h">
+      <div class="h"><b id="pick-h">내 가게 고르기</b><span>고른 가게에 맞춰 상권 보고서와 릴스 제작기가 열립니다.</span></div>
+      <div class="pick" id="pick"></div>
+    </section>
 
     <a class="up glass weekly-cta" href="weekly.html" id="c-weekly" style="text-decoration:none">
       <div>
@@ -69,7 +86,7 @@
       <a class="glass" href="/ranking" id="c-reels">
         <span class="tag" id="v-tag"></span>
         <h3>릴스 제작기</h3>
-        <p>요즘 뜨는 형식을 골라 가이드대로 찍으면 세로 영상으로 편집합니다.</p>
+        <p id="v-desc">요즘 뜨는 형식을 골라 가이드대로 찍으면 세로 영상으로 편집합니다.</p>
         <span class="go" id="v-go"></span>
       </a>
     </div>
@@ -90,10 +107,18 @@
 <script>
 SSG.ready(function () {
   var m = SSG.member(), paid = SSG.isPaid(), e = SSG.esc;
-  document.getElementById('hi').innerHTML = e(m.store) + ' <span class="shiny">' + e(m.name) + ' 님</span>';
+  document.getElementById('hi').innerHTML = e(m.store) + ' <span class="shiny">' + e(m.name.replace(/\s*님$/, '')) + '님</span>';
   document.getElementById('store').innerHTML = ['광주 ' + m.gu + ' ' + m.dong, m.industry, m.ig, m.blog]
     .filter(Boolean).map(function (t) { return '<span>' + e(t) + '</span>'; }).join('');
-  var plan = SSG.plan(), info = SSG.info();
+  var plan = SSG.plan(), info = SSG.info(), cur = SSG.persona();
+  document.getElementById('pick').innerHTML = SSG.PERSONAS.map(function (p) {
+    return '<button type="button" data-k="' + p.key + '" aria-pressed="' + (!!cur && cur.key === p.key) + '"><b>' + e(p.label) + '</b><span>' + e(p.store) + '</span><span>광주 ' + e(p.gu) + ' ' + e(p.dong) + ' · ' + e(p.industry) + '</span></button>';
+  }).join('');
+  document.getElementById('pick').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button'); if (!b) return;
+    SSG.setPersona(b.getAttribute('data-k')); location.reload();
+  });
+  if (cur) document.getElementById('v-desc').textContent = cur.store + '용으로 만든 영상으로 바로 시작합니다. 가이드대로 찍으면 세로 영상으로 편집합니다.';
   document.getElementById('plan-tag').innerHTML = SSG.planTag();
   document.getElementById('r-tag').textContent = paid ? '상세 전체' : '요약 · 아래쪽 모자이크';
   document.getElementById('r-desc').textContent = '광주 ' + m.gu + ' · ' + m.industry + ' 기준으로 열립니다.' + (paid ? ' PDF로 저장할 수 있어요.' : '');

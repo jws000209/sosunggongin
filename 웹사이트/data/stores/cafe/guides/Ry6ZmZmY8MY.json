@@ -1,0 +1,449 @@
+{
+ "video_id": "Ry6ZmZmY8MY",
+ "title": "2년차 카페입니다",
+ "summary": "요리사가 완성 그릇을 카메라 앞에 내밀고, 조리대 작업과 손 클로즈업을 보여 주는 형식",
+ "same": [
+  "첫 화면에서 완성한 음료를 정면으로 내밀기",
+  "검정 모자·검정 앞치마 차림",
+  "흰 큰 자막 + 노란 영문 보조 자막",
+  "카운터 뒤 상반신, 위에서 본 손과 늘어선 잔",
+  "김이 오르는 잔을 내려놓는 중간 거리 장면"
+ ],
+ "different": [
+  "라멘 대신 바닐라 크림 라떼",
+  "뜨거운 잔은 손으로 잡지 않고 나무 트레이를 잡기"
+ ],
+ "people": [
+  {
+   "role": "사장님(출연)",
+   "count": "1명",
+   "need": "필수"
+  },
+  {
+   "role": "촬영 담당",
+   "count": "1명",
+   "need": "권장 (삼각대가 있으면 생략)"
+  },
+  {
+   "role": "뒤에서 일하는 직원",
+   "count": "1명",
+   "need": "선택 (원본에는 있음, 본인 동의 필요)"
+  }
+ ],
+ "backgrounds": [
+  {
+   "name": "카운터",
+   "condition": "뒤가 어두운 선반처럼 단순함",
+   "alternative": "어두운 벽 앞 나무 테이블",
+   "shots": "촬영 1"
+  },
+  {
+   "name": "에스프레소 머신 앞",
+   "condition": "머신에서 추출 물줄기나 증기가 보임",
+   "alternative": "조리대 앞",
+   "shots": "촬영 2"
+  },
+  {
+   "name": "바 작업대",
+   "condition": "잔 4개를 놓고 위에서 내려다볼 수 있음",
+   "alternative": "큰 나무 도마를 깐 테이블",
+   "shots": "촬영 3"
+  }
+ ],
+ "props": [
+  "라떼 잔 4개",
+  "나무 트레이",
+  "스팀 피처",
+  "샷 잔",
+  "바닐라 시럽",
+  "휘핑크림"
+ ],
+ "wardrobe": "검정 상의, 검정 앞치마, 검정 챙 모자",
+ "prepare": [
+  "촬영 3 → 2 → 1 순서로 찍으면 라떼 거품이 꺼지기 전에 끝납니다",
+  "잔을 미리 데워 두기",
+  "촬영 1에 쓸 라떼는 마지막에 만들기"
+ ],
+ "shots": [
+  {
+   "id": "C1",
+   "title": "라떼 내려놓고 내밀기",
+   "type": "video",
+   "length_sec": 18,
+   "place": "카운터",
+   "people": "사장님 (+뒤 직원)",
+   "camera": {
+    "position": "사장님 정면",
+    "height": "뚝배기보다 40cm 위에서 약간 내려다보기",
+    "distance": "약 90cm",
+    "mount": "삼각대 고정"
+   },
+   "layout": [
+    {
+     "label": "사장님 얼굴",
+     "x": 33,
+     "y": 12,
+     "w": 34,
+     "h": 18,
+     "kind": "subject"
+    },
+    {
+     "label": "상반신",
+     "x": 18,
+     "y": 30,
+     "w": 64,
+     "h": 28,
+     "kind": "subject"
+    },
+    {
+     "label": "라떼 잔(트레이)",
+     "x": 15,
+     "y": 58,
+     "w": 70,
+     "h": 24,
+     "kind": "subject"
+    }
+   ],
+   "steps": [
+    {
+     "from": 0,
+     "to": 3,
+     "screen": "빈 카운터, 사장님이 트레이를 들고 있음",
+     "action": "움직이지 않고 기다리기"
+    },
+    {
+     "from": 3,
+     "to": 6,
+     "screen": "트레이가 카운터에 닿음",
+     "action": "두 손으로 천천히 내려놓기"
+    },
+    {
+     "from": 6,
+     "to": 9,
+     "screen": "라떼 잔이 점점 커짐",
+     "action": "트레이를 카메라 쪽으로 20cm 밀기"
+    },
+    {
+     "from": 9,
+     "to": 12,
+     "screen": "잔 뒤로 사장님 얼굴",
+     "action": "카메라를 보고 2초간 웃기"
+    },
+    {
+     "from": 12,
+     "to": 15,
+     "screen": "같은 자세",
+     "action": "“맛있게 드세요” 말하기"
+    },
+    {
+     "from": 15,
+     "to": 18,
+     "screen": "정지",
+     "action": "움직이지 않고 기다리기"
+    }
+   ],
+   "sound": "트레이 놓는 소리와 “맛있게 드세요” 한마디",
+   "pass": [
+    "라떼 위로 김이 보인다",
+    "모자부터 트레이까지 모두 화면 안에 있다",
+    "음료가 넘치지 않았다",
+    "목소리가 또렷하게 들린다"
+   ],
+   "caution": "뜨거운 잔은 잡지 않고 트레이 양끝만 잡습니다."
+  },
+  {
+   "id": "C2",
+   "title": "머신 앞에서 작업하는 상반신",
+   "type": "video",
+   "length_sec": 13,
+   "place": "에스프레소 머신 앞",
+   "people": "사장님",
+   "camera": {
+    "position": "앞쪽 비스듬히 45도",
+    "height": "가슴 높이",
+    "distance": "약 1.2m",
+    "mount": "삼각대 고정"
+   },
+   "layout": [
+    {
+     "label": "얼굴",
+     "x": 34,
+     "y": 14,
+     "w": 28,
+     "h": 16,
+     "kind": "subject"
+    },
+    {
+     "label": "상반신",
+     "x": 22,
+     "y": 30,
+     "w": 54,
+     "h": 30,
+     "kind": "subject"
+    },
+    {
+     "label": "머신과 증기",
+     "x": 12,
+     "y": 60,
+     "w": 72,
+     "h": 28,
+     "kind": "subject"
+    }
+   ],
+   "steps": [
+    {
+     "from": 0,
+     "to": 3,
+     "screen": "머신에서 추출이 시작되고 사장님은 머신을 봄",
+     "action": "기다리기"
+    },
+    {
+     "from": 3,
+     "to": 7,
+     "screen": "스팀완드에서 증기가 퍼짐",
+     "action": "피처로 우유를 데우며 크게 한 번 돌리기"
+    },
+    {
+     "from": 7,
+     "to": 10,
+     "screen": "고개를 들어 카메라 쪽",
+     "action": "손은 계속 움직이며 한 번 쳐다보기"
+    },
+    {
+     "from": 10,
+     "to": 13,
+     "screen": "다시 머신",
+     "action": "계속 작업"
+    }
+   ],
+   "sound": "머신 소리, 증기 소리",
+   "pass": [
+    "얼굴이 증기에 완전히 가리지 않는다",
+    "피처와 얼굴이 함께 보이는 순간이 있다"
+   ],
+   "caution": "스팀완드는 손으로 만지지 않고, 사용 뒤 바로 닦습니다."
+  },
+  {
+   "id": "C3",
+   "title": "위에서 우유 붓고 라떼 완성",
+   "type": "video",
+   "length_sec": 21,
+   "place": "바 작업대",
+   "people": "사장님 손",
+   "camera": {
+    "position": "바로 위에서 수직",
+    "height": "조리대 위 약 60cm",
+    "distance": "약 60cm",
+    "mount": "삼각대 팔 또는 촬영 담당이 두 손으로 고정"
+   },
+   "layout": [
+    {
+     "label": "빈 라떼 잔 3개(비스듬히 한 줄)",
+     "x": 15,
+     "y": 10,
+     "w": 70,
+     "h": 28,
+     "kind": "prop"
+    },
+    {
+     "label": "우유를 붓는 잔",
+     "x": 12,
+     "y": 46,
+     "w": 70,
+     "h": 36,
+     "kind": "subject"
+    },
+    {
+     "label": "두 손",
+     "x": 55,
+     "y": 74,
+     "w": 32,
+     "h": 20,
+     "kind": "hand"
+    }
+   ],
+   "steps": [
+    {
+     "from": 0,
+     "to": 3,
+     "screen": "늘어선 잔, 앞 잔에는 에스프레소가 담겨 있음",
+     "action": "기다리기"
+    },
+    {
+     "from": 3,
+     "to": 9,
+     "screen": "두 손이 아래에서 들어오고 시럽과 우유가 들어감",
+     "action": "시럽을 한 번 넣고 스팀 우유를 세 번에 나눠 붓기"
+    },
+    {
+     "from": 9,
+     "to": 14,
+     "screen": "우유 줄기와 거품",
+     "action": "피처를 천천히 기울여 두 번 붓기"
+    },
+    {
+     "from": 14,
+     "to": 18,
+     "screen": "완성된 라떼",
+     "action": "손을 빼고 가만히 두기"
+    },
+    {
+     "from": 18,
+     "to": 21,
+     "screen": "정지",
+     "action": "기다리기"
+    }
+   ],
+   "sound": "피처 소리, 우유 붓는 소리",
+   "pass": [
+    "잔 4개가 모두 보인다",
+    "손이나 휴대폰 그림자가 음료를 덮지 않는다",
+    "우유 줄기가 화면 안에 있다"
+   ],
+   "caution": null
+  }
+ ],
+ "edit": {
+  "duration_sec": 15.0,
+  "styles": {
+   "title": {
+    "font": "Pretendard ExtraBold",
+    "size": 96,
+    "color": "#FFFFFF",
+    "y": 400,
+    "x": "center",
+    "outline": "#000000",
+    "outline_px": 9,
+    "box": null
+   },
+   "sub": {
+    "font": "Pretendard ExtraBold",
+    "size": 60,
+    "color": "#FFD400",
+    "y": 540,
+    "x": "center",
+    "outline": "#000000",
+    "outline_px": 5,
+    "box": null
+   },
+   "bottom": {
+    "font": "Pretendard ExtraBold",
+    "size": 68,
+    "color": "#FFFFFF",
+    "y": 1400,
+    "x": "center",
+    "outline": "#000000",
+    "outline_px": 6,
+    "box": null
+   }
+  },
+  "timeline": [
+   {
+    "start": 0.0,
+    "end": 2.5,
+    "source": "C1",
+    "source_at": 7.5,
+    "anchor": "트레이를 밀기 시작",
+    "speed": 1.0,
+    "zoom": 1.15,
+    "focus": "라떼 잔과 얼굴",
+    "captions": [
+     {
+      "text": "2년차 카페입니다",
+      "style": "title"
+     },
+     {
+      "text": "(Dongmyeong Cafe)",
+      "style": "sub"
+     }
+    ]
+   },
+   {
+    "start": 2.5,
+    "end": 5.5,
+    "source": "C2",
+    "source_at": 3.0,
+    "anchor": "스팀완드에서 증기가 올라오기 시작",
+    "speed": 1.0,
+    "zoom": 1.0,
+    "focus": "화면 가운데",
+    "captions": [
+     {
+      "text": "오늘도 머신 앞에서",
+      "style": "bottom"
+     }
+    ]
+   },
+   {
+    "start": 5.5,
+    "end": 8.0,
+    "source": "C3",
+    "source_at": 4.0,
+    "anchor": "첫 시럽을 넣기 시작",
+    "speed": 1.5,
+    "zoom": 1.0,
+    "focus": "화면 가운데",
+    "captions": [
+     {
+      "text": "시럽 넣고",
+      "style": "bottom"
+     }
+    ]
+   },
+   {
+    "start": 8.0,
+    "end": 10.5,
+    "source": "C3",
+    "source_at": 10.0,
+    "anchor": "우유가 잔에 닿음",
+    "speed": 0.5,
+    "zoom": 1.3,
+    "focus": "우유 줄기",
+    "captions": [
+     {
+      "text": "우유 붓고",
+      "style": "bottom"
+     }
+    ]
+   },
+   {
+    "start": 10.5,
+    "end": 12.5,
+    "source": "C1",
+    "source_at": 3.0,
+    "anchor": "트레이가 카운터에 닿기 직전",
+    "speed": 1.0,
+    "zoom": 1.0,
+    "focus": "화면 가운데",
+    "captions": [
+     {
+      "text": "동명동 카페",
+      "style": "title"
+     }
+    ]
+   },
+   {
+    "start": 12.5,
+    "end": 15.0,
+    "source": "C1",
+    "source_at": 12.0,
+    "anchor": "“맛있게 드세요” 말하기 시작",
+    "speed": 1.0,
+    "zoom": 1.0,
+    "focus": "화면 가운데",
+    "captions": [
+     {
+      "text": "동명동 카페",
+      "style": "title"
+     },
+     {
+      "text": "라떼 · 아메리카노 · 말차라떼",
+      "style": "sub"
+     }
+    ]
+   }
+  ],
+  "audio": "현장음과 목소리를 살린다. 배경음악은 게시할 때 인스타그램 음원에서 고른다.",
+  "draft_sound": "live"
+ }
+}

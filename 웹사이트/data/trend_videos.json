@@ -611,5 +611,419 @@
   "analysis_at": "2026-11-26T03:13:01.298459",
   "created_at": "2026-11-26T02:36:31.843392",
   "fetched_at": "2026-11-26T02:36:31.843392"
+ },
+ {
+  "id": 11,
+  "url": "https://www.youtube.com/shorts/7xeV1jXFV-Q",
+  "platform": "youtube",
+  "kind": "shorts",
+  "video_id": "7xeV1jXFV-Q",
+  "title": "얼음 뺀 카페음료 진짜 양 보여드릴게요!",
+  "thumbnail_url": "https://i.ytimg.com/vi/7xeV1jXFV-Q/oardefault.jpg",
+  "meta_source": "oembed",
+  "field": "음식",
+  "rank": 1,
+  "embed_url": "https://www.youtube-nocookie.com/embed/7xeV1jXFV-Q?autoplay=1",
+  "embeddable": 1,
+  "analysis_json": {
+   "basis": {
+    "text": "영상을 받아 1초마다 14장, 소리 받아쓰기",
+    "frames": 14
+   },
+   "hook": "얼음 가득한 컵과 빈 컵을 나란히 놓고 시작해 '양이 얼마나 될까' 궁금하게 만듦",
+   "cut_rhythm": "컷 없이 한 번에 찍은 13.5초. 카메라 고정, 동작 순서만으로 진행",
+   "transition": null,
+   "composition": "카운터 높이 정면, 얼굴은 잘리고 목 아래 상반신. 컵 두 개가 가운데 아래",
+   "caption": "자막 없이 동작과 컵 속 양의 변화로 보여 줌",
+   "sound": "말소리 없이 9.4초까지만 소리가 나고 이후는 무음",
+   "shop_version": "우리 가게의 대표 음료를 얼음 가득 담은 컵과 빈 컵을 나란히 놓고 시작하기. 체로 얼음을 걸러 실제 양을 한 컵에 모아 보여 주기.",
+   "why_popular": "손님이 늘 궁금해하는 '얼음 빼면 양이 얼마인가'를 눈앞에서 바로 보여 줍니다. 말과 자막 없이 14초 안에 끝나 끝까지 보기 쉽고 반전이 마지막에 있습니다.",
+   "scenes": [
+    {
+     "ref": "0~1초",
+     "description": "카운터 앞 정면. 앞치마를 두른 사람 상반신, 얼음이 가득 찬 컵과 빈 컵이 나란히 놓임",
+     "caption_position": null,
+     "caption_style": null,
+     "sound": "말소리 없음"
+    },
+    {
+     "ref": "1~4초",
+     "description": "파란 뚜껑 용기에 든 주황색 음료를 얼음 컵에 붓는 장면. 컵이 가득 찬 채로 끝남",
+     "caption_position": null,
+     "caption_style": null,
+     "sound": "말소리 없음"
+    },
+    {
+     "ref": "4~6초",
+     "description": "음료가 가득 찬 컵을 보여 준 뒤 손을 뻗어 체를 집어 듦",
+     "caption_position": null,
+     "caption_style": null,
+     "sound": "말소리 없음"
+    },
+    {
+     "ref": "7~9초",
+     "description": "빈 컵 위에 둥근 체를 올려 받침. 카메라는 그대로, 컵과 체가 화면 가운데",
+     "caption_position": null,
+     "caption_style": null,
+     "sound": "말소리 없음"
+    },
+    {
+     "ref": "9~13초",
+     "description": "얼음 든 음료를 체 위에 부어 얼음을 걸러 냄. 아래 컵에는 음료가 컵 절반도 안 차 얼음 뺀 진짜 양이 보임",
+     "caption_position": null,
+     "caption_style": null,
+     "sound": "소리 없음"
+    }
+   ]
+  },
+  "analysis_model": "Claude(에이전트 수동 분석)",
+  "analysis_at": "2026-12-15T00:40:43.154988",
+  "created_at": "2026-12-14T12:32:14.601980",
+  "fetched_at": "2026-12-14T12:46:25.152644"
+ },
+ {
+  "id": 12,
+  "url": "https://www.youtube.com/shorts/WL8tLIbzUGQ",
+  "platform": "youtube",
+  "kind": "shorts",
+  "video_id": "WL8tLIbzUGQ",
+  "title": "59. 세상에서 가장 완벽한 삼겹살 굽는 법",
+  "thumbnail_url": "https://i.ytimg.com/vi/WL8tLIbzUGQ/oardefault.jpg",
+  "meta_source": "oembed",
+  "field": "음식",
+  "rank": 1,
+  "embed_url": "https://www.youtube-nocookie.com/embed/WL8tLIbzUGQ?autoplay=1",
+  "embeddable": 1,
+  "analysis_json": {
+   "basis": {
+    "text": "영상을 받아 3초마다 31장, 소리 받아쓰기",
+    "frames": 31
+   },
+   "hook": "팬을 들고 '팬에 굽는 게 맛있을까요?' 묻고 4초 만에 '정답은 냄비입니다'라고 답함",
+   "cut_rhythm": "2~4초마다 클로즈업과 진행자 컷이 번갈아 바뀜. 총 92초",
+   "transition": null,
+   "composition": "진행자는 중간 거리 정면, 조리는 냄비 위 클로즈업. 마지막은 도마 위 단면",
+   "caption": "말하는 내용을 한 줄씩 끊어 하단 중앙에 흰색 굵은 글자로 계속 바꿈",
+   "sound": "진행자 목소리 설명이 92초 내내 이어지고 자막과 같은 말",
+   "shop_version": "사장님이 직접 나와 '우리 집 고기는 이렇게 굽는다'고 질문하며 시작하기. 굽는 과정은 불 위 클로즈업과 자른 단면으로 보여 주기.",
+   "why_popular": "'어떻게 굽는 게 맛있을까요'라는 질문에 4초 만에 답을 주고 이유를 이어 설명합니다. 말과 같은 자막이 한 줄씩 나와 소리를 끄고도 따라갈 수 있고, 썬 단면과 김치·밥 응용이 먹음직스럽습니다.",
+   "scenes": [
+    {
+     "ref": "0~3초",
+     "description": "마스크를 쓴 진행자가 팬을 들고 질문. 도마에는 통삼겹살 한 덩이",
+     "caption_position": "하단 중앙",
+     "caption_style": "흰색 굵은 글자 '팬에 굽는 게 맛있을까요?'",
+     "sound": "'삼겹살은 팬에 굽는 게 맛있을까요?' 질문, 이어서 '정답은 냄비입니다'"
+    },
+    {
+     "ref": "3~21초",
+     "description": "가스버너와 냄비 클로즈업, 손으로 삼겹살 손질, 진행자 얼굴 클로즈업을 번갈아 보여 주며 이유 설명",
+     "caption_position": "하단 중앙",
+     "caption_style": "말하는 내용을 짧게 끊어 흰색 굵은 글자로",
+     "sound": "왜 따라 하는 사람이 많았는지 설명하는 목소리"
+    },
+    {
+     "ref": "21~48초",
+     "description": "집게로 통삼겹살을 기름 담긴 냄비에 넣고 뚜껑을 덮어 익힘. 뒤집고, 마늘과 로즈마리가 들어간 구운 색 변화",
+     "caption_position": "하단 중앙",
+     "caption_style": "흰색 굵은 글자 한 줄씩 바뀜",
+     "sound": "'통삼겹을 약불로 모든 면 익히고 뚜껑을 덮어 속까지 익힌다'고 설명"
+    },
+    {
+     "ref": "48~66초",
+     "description": "표면이 튀겨진 클로즈업, 칼로 자른 겉과 속 단면을 보여 줌",
+     "caption_position": "하단 중앙",
+     "caption_style": "'마이야르가 생기고', '겉에는', '속은'",
+     "sound": "'겉은 바삭하고 속은 촉촉하다'고 결과를 설명"
+    },
+    {
+     "ref": "66~81초",
+     "description": "남은 기름에 김치를 넣고 마늘과 함께 볶고, 밥을 넣어 볶음밥으로 이어짐",
+     "caption_position": "하단 중앙",
+     "caption_style": "'삼겹살 기름에', '마늘도 같이'",
+     "sound": "'삼겹살 기름에 김치와 마늘을 볶고 밥도 볶는다'고 설명"
+    },
+    {
+     "ref": "84~92초",
+     "description": "도마 위 썰어 놓은 삼겹살, 김치를 올려 먹는 장면, 마지막에 돌아선 진행자",
+     "caption_position": "하단 중앙",
+     "caption_style": "'저는 이 모든 맛을', '이게 바로'",
+     "sound": "'이 모든 맛을 한마디로 표현할 수 있을 것 같다'로 끝맺음"
+    }
+   ]
+  },
+  "analysis_model": "Claude(에이전트 수동 분석)",
+  "analysis_at": "2026-12-15T00:40:43.885867",
+  "created_at": "2026-12-14T12:32:15.620660",
+  "fetched_at": "2026-12-14T12:46:26.246106"
+ },
+ {
+  "id": 13,
+  "url": "https://www.youtube.com/shorts/wKfl0iYZgA0",
+  "platform": "youtube",
+  "kind": "shorts",
+  "video_id": "wKfl0iYZgA0",
+  "title": "추워서 들어갔는데 제대로 된 맛집 발견 #shorts",
+  "thumbnail_url": "https://i.ytimg.com/vi/wKfl0iYZgA0/oardefault.jpg",
+  "meta_source": "oembed",
+  "field": "음식",
+  "rank": 1,
+  "embed_url": "https://www.youtube-nocookie.com/embed/wKfl0iYZgA0?autoplay=1",
+  "embeddable": 1,
+  "analysis_json": {
+   "basis": {
+    "text": "영상을 받아 2초마다 30장, 소리 받아쓰기",
+    "frames": 30
+   },
+   "hook": "맨 위 고정 제목 '밥 먹다가 말을 잃은 PD'로 무슨 일이 있었는지 궁금하게 함",
+   "cut_rhythm": "방송 클립을 2~6초 단위로 이어 붙임. 외관, 내부, 손님, 메뉴판, 그릇 클로즈업, 먹는 얼굴 순",
+   "transition": null,
+   "composition": "화면 위 1/4은 제목, 가운데에 가로 영상 띠, 아래는 검은 여백",
+   "caption": "상단 고정 제목 2줄만 있고 나머지 자막은 없음. 흰색 굵은 글자",
+   "sound": "성우 해설이 54초까지 이어지고 마지막 57초에 출연자가 '맛있다'고 말함",
+   "shop_version": "상단에 '국밥 먹다가 말을 잃은 손님' 같은 제목을 고정하기. 간판, 홀, 메뉴판, 밥 담기, 국물 붓기, 먹는 얼굴 순서로 이어 찍기.",
+   "why_popular": "제목 한 줄이 궁금증을 만들고 끝까지 같은 자리에 남아 있습니다. 해설이 가게 외관부터 한 그릇이 완성되는 과정을 따라가고, 마지막 먹는 표정과 '맛있다' 한마디로 마무리됩니다.",
+   "scenes": [
+    {
+     "ref": "0~4초",
+     "description": "세로 화면 위에 큰 제목, 아래 가로 영상 띠. 가게 간판 앞에서 문으로 들어가는 사람, 가게 안 냉장고와 주방",
+     "caption_position": "상단",
+     "caption_style": "흰색 굵은 글자 2줄 '밥 먹다가 말을 잃은 PD', 영상 내내 고정",
+     "sound": "해설 '국밥 한 그릇에 추위로 얼었던 몸을 녹이는 손님들'"
+    },
+    {
+     "ref": "4~14초",
+     "description": "손님이 국밥을 먹는 모습, 김이 오르는 국 클로즈업, 벽 메뉴판의 국밥 종류와 가격표",
+     "caption_position": "상단",
+     "caption_style": "상단 고정 제목",
+     "sound": "같은 해설이 이어짐"
+    },
+    {
+     "ref": "16~22초",
+     "description": "검은 그릇에 흰 밥을 담는 클로즈업, 밥 위에 고기를 얹음",
+     "caption_position": "상단",
+     "caption_style": "상단 고정 제목",
+     "sound": "해설 '국밥집 주인이 직접 담아내는 돼지국밥'"
+    },
+    {
+     "ref": "22~36초",
+     "description": "젓가락으로 건더기를 뒤적이고, 국자로 뚝배기에 국물을 붓고, 부추를 올림. 손과 그릇만 보이는 확대 장면",
+     "caption_position": "상단",
+     "caption_style": "상단 고정 제목",
+     "sound": "해설 '뜨거운 국물을 일일이 토렴해 말아 냅니다'"
+    },
+    {
+     "ref": "38~46초",
+     "description": "홀 전경에 손님과 직원, 나무 테이블 위 김치와 국밥 한 그릇 정면",
+     "caption_position": "상단",
+     "caption_style": "상단 고정 제목",
+     "sound": "해설 '특별할 것 없어 보이는 투박한 국밥 한 그릇'"
+    },
+    {
+     "ref": "46~59초",
+     "description": "털모자를 쓴 출연자가 국밥을 먹고 표정이 굳은 얼굴 클로즈업, 마지막에 먼 거리 전경",
+     "caption_position": "상단",
+     "caption_style": "상단 고정 제목",
+     "sound": "해설 '먹기 시작하면 뜨거운 국밥이 술술 넘어갑니다', 마지막에 '맛있다'"
+    }
+   ]
+  },
+  "analysis_model": "Claude(에이전트 수동 분석)",
+  "analysis_at": "2026-12-15T00:40:44.611575",
+  "created_at": "2026-12-14T12:32:16.662760",
+  "fetched_at": "2026-12-14T12:46:27.326730"
+ },
+ {
+  "id": 14,
+  "url": "https://www.instagram.com/reel/DUHwkfVEeZG/",
+  "platform": "instagram",
+  "kind": "reel",
+  "video_id": "DUHwkfVEeZG",
+  "title": "손가락으로 꾹 누르면 국밥이 되는 영상",
+  "thumbnail_url": null,
+  "meta_source": "manual",
+  "field": "음식",
+  "rank": 1,
+  "embed_url": "https://www.instagram.com/reel/DUHwkfVEeZG/embed",
+  "embeddable": 1,
+  "analysis_json": {
+   "basis": {
+    "text": "영상을 받아 프레임 14장, 소리 받아쓰기",
+    "frames": 14
+   },
+   "hook": "손가락으로 재료를 '꾹' 누르면 '~국'이 되는 말장난으로 시작",
+   "cut_rhythm": "재료 그림과 완성 국 그림이 2초 안팎으로 번갈아 바뀜. 총 13.7초",
+   "transition": "누르는 순간 바로 컷으로 바뀜",
+   "composition": "흰 바탕 한가운데 그림 하나, 위에서 손가락이 내려옴",
+   "caption": "말하는 단어만 그림 위에 크게 표시(순대국, 김치국, 곰국)",
+   "sound": "AI 같은 말소리가 '~를 꾹 누르면 / ~꾹'을 읽음. 배경 음악 없음",
+   "shop_version": "우리 가게 재료(순대·머리고기·돼지고기)를 접시에 놓고 손가락으로 꾹 누를 때마다 같은 자리에 국밥이 나오게 하기. 말은 AI 음성이 읽기.",
+   "why_popular": "잘 아는 재료가 '꾹→국' 말장난으로 바로 음식이 되어 설명 없이 13초 안에 끝까지 봅니다. 같은 동작을 세 번 반복해 마지막이 궁금해집니다. 단어가 화면에 같이 나옵니다.",
+   "scenes": [
+    {
+     "ref": "0~2초",
+     "description": "흰 바탕에 순대 그림. 위에서 손가락이 내려와 누름",
+     "caption_position": "위",
+     "caption_style": "검정 글씨 한 단어",
+     "sound": "\"순대를 꾹 누르면\""
+    },
+    {
+     "ref": "2~2.6초",
+     "description": "순댓국 그림으로 컷이 바뀜, 글자 '순대국'",
+     "caption_position": "위",
+     "caption_style": "검정 글씨 한 단어",
+     "sound": "\"순댓국\""
+    },
+    {
+     "ref": "2.6~5.5초",
+     "description": "김치 그림을 손가락이 누름",
+     "caption_position": "위",
+     "caption_style": "검정 글씨 한 단어",
+     "sound": "\"김치를 꾹 누르면\""
+    },
+    {
+     "ref": "5.5~9.9초",
+     "description": "김칫국 그림, 이어서 곰 그림을 눌러 곰국 그림으로 바뀜",
+     "caption_position": "위",
+     "caption_style": "검정 글씨 한 단어",
+     "sound": "\"김치꾹 / 곰을 꾹 누르면 / 곰꾹\""
+    },
+    {
+     "ref": "9.9~13.7초",
+     "description": "마지막은 손 그림을 눌러 돼지 그림이 나옴",
+     "caption_position": "위",
+     "caption_style": "검정 글씨 한 단어",
+     "sound": "\"…을 꾹 누르면\" (끝말은 불분명)"
+    }
+   ]
+  },
+  "analysis_model": "Claude(에이전트 수동 분석)",
+  "analysis_at": "2026-12-15T15:23:48",
+  "created_at": "2026-12-15T15:23:48",
+  "fetched_at": null
+ },
+ {
+  "id": 15,
+  "url": "https://www.instagram.com/reel/C5P4m9tJKPh/",
+  "platform": "instagram",
+  "kind": "reel",
+  "video_id": "C5P4m9tJKPh",
+  "title": "카페 매출 올리는 법",
+  "thumbnail_url": null,
+  "meta_source": "manual",
+  "field": "음식",
+  "rank": 1,
+  "embed_url": "https://www.instagram.com/reel/C5P4m9tJKPh/embed",
+  "embeddable": 1,
+  "analysis_json": {
+   "basis": {
+    "text": "영상을 받아 프레임 21장, 소리 받아쓰기",
+    "frames": 21
+   },
+   "hook": "가게 앞을 지나가는 손님에게 직원이 단말기를 쑥 내밀어 붙잡음",
+   "cut_rhythm": "한 장소에서 8.6초. 붙잡기, 결제, 건네기, 단체 인사로 이어짐",
+   "transition": "바로 자르기",
+   "composition": "가게 앞 거리, 직원 둘 정면에서 시작해 마지막은 직원 셋 전신",
+   "caption": "영상 안에는 자막이 없고 제목은 게시글 문구로만 나옴",
+   "sound": "또렷한 말소리 없음. 인스타그램 표기는 곡이 아닌 원본 음원",
+   "shop_version": "가게 앞에서 직원이 지나가는 행인(지인)에게 단말기를 내밀어 음료를 건네고, 마지막에 직원들이 나란히 인사하기.",
+   "why_popular": "'카페 매출 올리는 법'이라는 제목과 황당하게 손님을 붙잡는 행동의 차이에서 웃음이 납니다. 말 없이 8초 안에 끝나 끝까지 보기 쉽습니다.",
+   "scenes": [
+    {
+     "ref": "0~2초",
+     "description": "직원이 가게 옆에 서 있고 행인이 휴대폰을 보며 지나감",
+     "caption_position": null,
+     "caption_style": null,
+     "sound": "또렷한 말소리 없음"
+    },
+    {
+     "ref": "2~4초",
+     "description": "걸어가는 발 아래 클로즈업, 이어서 직원이 카드 단말기를 내민 손",
+     "caption_position": null,
+     "caption_style": null,
+     "sound": "또렷한 말소리 없음"
+    },
+    {
+     "ref": "4~6.5초",
+     "description": "행인이 음료와 디저트를 받아 들고 놀란 표정으로 걸어감",
+     "caption_position": null,
+     "caption_style": null,
+     "sound": "또렷한 말소리 없음"
+    },
+    {
+     "ref": "6.5~8.6초",
+     "description": "직원 셋이 건물 앞에 나란히 서서 손짓하며 인사",
+     "caption_position": null,
+     "caption_style": null,
+     "sound": "또렷한 말소리 없음"
+    }
+   ]
+  },
+  "analysis_model": "Claude(에이전트 수동 분석)",
+  "analysis_at": "2026-12-15T15:23:48",
+  "created_at": "2026-12-15T15:23:48",
+  "fetched_at": null
+ },
+ {
+  "id": 16,
+  "url": "https://www.instagram.com/reel/DQqfgqzEiGA/",
+  "platform": "instagram",
+  "kind": "reel",
+  "video_id": "DQqfgqzEiGA",
+  "title": "손님 앞에선 안 아픈 척",
+  "thumbnail_url": null,
+  "meta_source": "manual",
+  "field": "음식",
+  "rank": 1,
+  "embed_url": "https://www.instagram.com/reel/DQqfgqzEiGA/embed",
+  "embeddable": 1,
+  "analysis_json": {
+   "basis": {
+    "text": "영상을 받아 프레임 8장, 소리 받아쓰기, 곡 확인",
+    "frames": 8
+   },
+   "hook": "손님 앞에서 배를 움켜쥐다 '괜찮아요' 하고 웃는 직원, 제목 자막으로 상황을 알려 줌",
+   "cut_rhythm": "홀 → 카운터 → 주방 바닥으로 이어지는 3장면, 총 15.6초",
+   "transition": "바로 자르기, 주방에서는 푸른 조명 색으로 바뀜",
+   "composition": "세로 화면에 직원 전신, 홀 테이블에서 주방 바닥에 누운 직원과 동료로",
+   "caption": "한국어 자막 아래에 영어 번역을 작게 한 줄 더 넣음",
+   "sound": "곡 SPAGHETTI(LE SSERAFIM, 제이홉) 위에 현장 대사가 얹힘",
+   "shop_version": "홀에서는 아픈 티를 안 내고 서빙하고, 주방에서는 주저앉았다가 '3번 테이블 갈비 나왔어?'에 벌떡 일어나 나가기.",
+   "why_popular": "손님 앞과 주방 뒤의 모습이 극과 극이라 웃음이 납니다. 15초 동안 장면이 빠르게 바뀌고 대사가 자막으로도 나옵니다.",
+   "scenes": [
+    {
+     "ref": "0~4초",
+     "description": "홀 테이블 옆에서 직원이 배를 움켜쥐고, 손님이 걱정함",
+     "caption_position": "아래",
+     "caption_style": "흰 글씨와 영어 번역 한 줄",
+     "sound": "\"어 괜찮으세요?\""
+    },
+    {
+     "ref": "4~7초",
+     "description": "직원이 허리를 펴고 웃으며 계산대 쪽으로 감",
+     "caption_position": "아래",
+     "caption_style": "흰 글씨와 영어 번역 한 줄",
+     "sound": "\"아이 괜찮아요 / 감사합니다\""
+    },
+    {
+     "ref": "7~9초",
+     "description": "주방 입구로 사라짐",
+     "caption_position": "아래",
+     "caption_style": "흰 글씨와 영어 번역 한 줄",
+     "sound": "\"괜찮아요?\""
+    },
+    {
+     "ref": "9~15.6초",
+     "description": "푸른 조명의 주방 바닥에 직원이 쓰러지고 동료가 흔들며 소리침",
+     "caption_position": "아래",
+     "caption_style": "흰 글씨와 영어 번역 한 줄",
+     "sound": "동료가 거친 말로 크게 외침(우리 영상에는 쓰지 않음)"
+    }
+   ]
+  },
+  "analysis_model": "Claude(에이전트 수동 분석)",
+  "analysis_at": "2026-12-15T15:23:48",
+  "created_at": "2026-12-15T15:23:48",
+  "fetched_at": null
  }
 ]

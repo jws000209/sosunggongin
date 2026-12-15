@@ -308,8 +308,237 @@
     return out;
   }
 
+  /* =====================================================================
+     새 영상 3개(카페 · 고깃집 · 국밥)의 장면. set: cafe / gogi / gukbap2
+     ===================================================================== */
+  function txt(x, y, s, fill, size) {
+    return tag('text', { x: x, y: y, 'text-anchor': 'middle', 'font-size': size || 72, 'font-weight': 800, fill: fill || '#FFD400', stroke: '#000', 'stroke-width': 12, 'paint-order': 'stroke' }, s);
+  }
+  var ICE = [[-0.25, 0.80, -8], [0.2, 0.84, 12], [-0.05, 0.62, 6], [0.28, 0.58, -14], [-0.3, 0.48, 14], [0.05, 0.4, -6], [-0.12, 0.25, 10], [0.24, 0.22, -10]];
+  /* 투명 컵. cx 가운데, by 바닥, level 0~1, ice 개수 */
+  function glass(cx, by, w, h, level, color, ice) {
+    var bw = w * 0.78, top = by - h, out = '';
+    function hw(y) { return (bw + (w - bw) * ((by - y) / h)) / 2; }
+    if (level > 0.01) { var ly = by - h * level; out += path('M' + (cx - hw(ly)) + ' ' + ly + 'L' + (cx - bw / 2) + ' ' + by + 'L' + (cx + bw / 2) + ' ' + by + 'L' + (cx + hw(ly)) + ' ' + ly + 'z', color, { opacity: 0.92 }); }
+    for (var i = 0; i < (ice || 0) && i < ICE.length; i++) {
+      var c = ICE[i], s = w * 0.22;
+      out += rect(cx + c[0] * w - s / 2, by - h * c[1] * 0.9 - s / 2, s, s, '#e9f4f8', 8, { opacity: 0.88, transform: 'rotate(' + c[2] + ' ' + (cx + c[0] * w) + ' ' + (by - h * c[1] * 0.9) + ')' });
+    }
+    return out + path('M' + (cx - w / 2) + ' ' + top + 'L' + (cx - bw / 2) + ' ' + by + 'L' + (cx + bw / 2) + ' ' + by + 'L' + (cx + w / 2) + ' ' + top, 'rgba(255,255,255,0.10)', { stroke: '#d8e6ee', 'stroke-width': 8, 'stroke-linejoin': 'round' });
+  }
+  function pitcherDraw(x, y, rot, level) {
+    var body = path('M-70 -120H70L58 130H-58z', 'rgba(255,255,255,0.14)', { stroke: '#d8e6ee', 'stroke-width': 8 });
+    if (level > 0) body = path('M' + (-62 + (1 - level) * 4) + ' ' + (130 - 250 * level) + 'H' + (62 - (1 - level) * 4) + 'L58 130H-58z', '#2e1a10', { opacity: 0.92 }) + body;
+    body += line('M70 -80C130 -90 132 20 62 30', '#d8e6ee', 14) + line('M-70 -120L-92 -108', '#d8e6ee', 8);
+    return group('translate(' + x + ' ' + y + ') rotate(' + rot + ')', body);
+  }
+  function strainerDraw(x, y, ice) {
+    var out = line('M110 -6L260 20', '#aeb6bc', 18) + path('M-150 0C-140 60 -70 90 0 90S140 60 150 0z', 'rgba(210,215,220,0.35)', { stroke: '#aeb6bc', 'stroke-width': 10 });
+    for (var i = 0; i < (ice || 0); i++) out += rect(-90 + i * 48, -26 - (i % 2) * 14, 56, 56, '#e9f4f8', 10, { opacity: 0.9, transform: 'rotate(' + (i * 17 - 20) + ' ' + (-62 + i * 48) + ' 0)' });
+    out += oval(0, 0, 150, 30, 'rgba(174,182,188,0.9)');
+    return group('translate(' + x + ' ' + y + ')', out);
+  }
+  function handAt(x, y, a) { return gloveHand(x, y, a); }
+
+  /* ---------- 카페 ---------- */
+  function sceneCafe(o) {
+    var n = o.shot, s = o.step, p = ease(o.p), out = rect(0, 0, 1080, 1920, '#2c3039') + rect(0, 520, 1080, 70, '#d9bf2c') + rect(0, 1180, 1080, 740, '#8d8f95') + rect(0, 1180, 1080, 16, '#b1b3b9');
+    out += torso(540, 120, 1180);
+    var coffee = '#2e1a10';
+    if (n === 'C1') {
+      var level = s < 2 ? 0 : s === 2 ? 0.9 * p : 0.9, px = 940, py = 1000, rot = 0, pour = 0;
+      if (s === 1) { px = mix(940, 760, p); py = mix(1000, 700, p); }
+      if (s === 2) { px = 760; py = 700; rot = -mix(0, 52, ease(Math.min(1, p * 5))); pour = p > 0.15 && p < 0.97 ? 1 : 0; }
+      if (s === 3) { px = mix(760, 940, p); py = mix(700, 1000, p); }
+      out += glass(330, 1170, 250, 380, 0, coffee, 0) + glass(760, 1170, 250, 380, level, coffee, 8);
+      var plevel = s === 0 || s === 1 ? 0.8 : s === 2 ? 0.8 * (1 - 0.8 * p) : 0.16;
+      out += pitcherDraw(px, py, rot, plevel);
+      if (pour) out += line('M690 ' + (py + 40) + 'L690 ' + (1170 - 380 * Math.max(0.1, level)), coffee, 26);
+      out += handAt(px + 110, py + 40, 8);
+      if (s === 2 && p < 0.9) out += arrow(960, 500, 840, 760, '천천히 붓기', o.t);
+    } else {
+      var empty = 400, up = s >= 1, rl = s < 3 ? 0 : s === 3 ? 0.4 * p : 0.4;
+      var sx = 900, sy = 880;
+      if (s >= 1) { sx = mix(900, empty, s === 1 ? p : 1); sy = mix(880, 1170 - 380 - 6, s === 1 ? p : 1); }
+      var cupx = 760, cupy = 1170, crot = 0, cl = 0.9;
+      if (s === 2) { cupx = mix(760, 470, p); cupy = mix(1170, 520, p); }
+      if (s === 3) { cupx = 470; cupy = 520; crot = -mix(0, 66, ease(Math.min(1, p * 4))); cl = 0.9 - 0.75 * p; }
+      if (s === 4) { cupx = mix(470, 820, p); cupy = mix(520, 1170, p); cl = 0.15; }
+      out += glass(empty, 1170, 250, 380, rl, coffee, 0);
+      out += strainerDraw(sx, sy, s >= 3 ? 5 : 0);
+      out += group('rotate(' + crot + ' ' + cupx + ' ' + cupy + ')', glass(cupx, cupy, 250, 380, cl, coffee, s >= 3 ? 2 + Math.round(5 * (1 - p)) * 0 + (s === 3 ? Math.round(6 * (1 - p)) : 0) : 8));
+      if (s === 3 && p > 0.12 && p < 0.97) out += line('M' + (empty) + ' ' + 560 + 'L' + empty + ' ' + (1170 - 380 * Math.max(0.05, rl)), coffee, 24);
+      out += handAt(cupx + 150, cupy - 20, 10);
+      if (s === 3 && p < 0.9) out += arrow(980, 460, 700, 560, '얼음은 체에 남기기', o.t);
+    }
+    return out;
+  }
+
+  /* ---------- 고깃집 ---------- */
+  function meatBlock(color, w, h) {
+    return rect(-w / 2, -h / 2, w, h, color, 50) + line('M' + (-w / 2 + 30) + ' ' + (-h * 0.18) + 'H' + (w / 2 - 30), '#f4e3d5', 12) + line('M' + (-w / 2 + 30) + ' ' + (h * 0.12) + 'H' + (w / 2 - 30), '#f4e3d5', 12);
+  }
+  function sceneGogi(o) {
+    var n = o.shot, s = o.step, p = ease(o.p), t = o.t, out;
+    if (n === 'C1') {
+      out = rect(0, 0, 1080, 1920, '#d9d4c6') + rect(0, 1300, 1080, 620, '#b5a58c');
+      out += torso(540, 700, 1500) + face(540, 500, { t: t, mouth: s === 1 ? 'talk' : 'calm', look: s === 2 ? [0, 22] : [0, 0] });
+      out += arm(325, 780, 250, 1000, -1) + group('translate(250 1010) rotate(-20)', oval(0, 0, 150, 150, '#2a2a2e') + oval(0, 0, 118, 118, '#3b3c42') + line('M130 0L330 -40', '#2a2a2e', 36));
+      out += rect(100, 1400, 880, 330, '#c89a63', 36) + group('translate(540 1560)', meatBlock('#e8a79a', 560, 170));
+      if (s === 1) out += bubble(790, 240, '질문 말하기');
+      if (s === 2) { out += gloveHand(820, 1330, 205); out += arrow(900, 1180, 740, 1470, '가리키기', t); }
+      return out;
+    }
+    if (n === 'C2') {
+      out = rect(0, 0, 1080, 1920, '#2a2a2e') + rect(120, 1560, 840, 160, '#6a6c74', 30);
+      var cx = 540, cy = 960, color = s <= 1 ? '#e8a79a' : s === 2 ? '#d98f6f' : s === 3 ? '#c27a4a' : '#b8693a';
+      out += circle(cx, cy, 430, '#b7bdc3') + circle(cx, cy, 380, '#8f979d') + circle(cx, cy, 350, '#caa24a');
+      var mx = cx, my = cy, mrot = 0, ms = 1;
+      if (s === 1) { my = mix(520, 960, p); }
+      if (s === 5) { my = mix(960, 760, p); ms = mix(1, 1.25, p); mrot = 6 * p; }
+      if (s === 4) { mrot = 180 * p; }
+      if (s >= 1) out += group('translate(' + mx + ' ' + my + ') rotate(' + mrot + ') scale(' + ms + ')', meatBlock(s === 4 ? mix(0, 1, p) > 0.5 ? '#b8693a' : '#c27a4a' : color, 440, 220));
+      if (s >= 2 && s !== 3) out += steam(cx, cy - 100, 460, t, 0.8);
+      var lid = 0;
+      if (s === 3) lid = p; if (s === 4) lid = 1 - Math.min(1, p * 3);
+      if (lid > 0.01) out += circle(cx, mix(380, cy, lid), 440, 'rgba(210,225,235,' + (0.55 * lid).toFixed(2) + ')', { stroke: '#d8e6ee', 'stroke-width': 10 }) + circle(cx, mix(380, cy, lid), 34, '#aeb6bc');
+      out += line('M' + (mx + 30) + ' ' + (my - 20) + 'L900 1500', '#aeb6bc', 26) + gloveHand(900, 1480, 160);
+      if (s === 1 && p < 0.9) out += arrow(900, 360, 700, 560, '집게로 넣기', t);
+      if (s === 3) out += txt(540, 300, '뚜껑 덮기', '#FFD400');
+      return out;
+    }
+    /* C3: 도마 위 */
+    out = rect(0, 0, 1080, 1920, '#6d543f') + rect(60, 500, 960, 940, '#c89a63', 50);
+    var cut = s === 1 ? p : s >= 2 ? 1 : 0, gap = s === 1 ? 26 * p : 26;
+    var sections = s >= 2;
+    for (var i = 0; i < 4; i++) {
+      var sx2 = 250 + i * (140 + gap), sl = rect(sx2, 760, 130, 260, sections ? '#f3d9c7' : '#9b5a2d', 24);
+      if (sections) sl += rect(sx2 + 10, 790, 110, 36, '#fff', 8) + rect(sx2 + 10, 850, 110, 52, '#e9b9a4', 8) + rect(sx2 + 10, 925, 110, 36, '#fff', 8);
+      else sl += rect(sx2, 760, 130, 70, '#d8a56a', 24);
+      if (s === 3 && i === 3) out += group('translate(0 ' + (-320 * p) + ') scale(1)', sl + rect(sx2 - 10, 740, 150, 90, '#c43c2a', 24) + line('M' + (sx2 + 10) + ' 770h110', '#e56b52', 12));
+      else out += sl;
+    }
+    if (s === 1) { var kx = mix(200, 880, p); out += group('translate(' + kx + ' 800) rotate(14)', rect(-20, -310, 40, 330, '#cfd5da', 6) + rect(-24, -310, 48, 120, '#4a2f22', 10)); }
+    if (s === 3) out += rect(600, 1230, 360, 140, '#c43c2a', 30) + txt(780, 1330, '김치', '#fff', 64);
+    if (s === 1 && p < 0.8) out += arrow(200, 460, 560, 460, '한 번에 썰기', o.t);
+    if (s === 2 && p < 0.9) out += txt(540, 460, '단면이 보이게', '#FFD400');
+    return out;
+  }
+
+  /* ---------- 국밥 (간판 → 메뉴판 → 밥 → 국물 → 먹는 얼굴) ---------- */
+  function sceneGukbap2(o) {
+    var n = o.shot, s = o.step, p = ease(o.p), t = o.t, out;
+    if (n === 'C1') {
+      out = rect(0, 0, 1080, 1920, '#3a3030') + rect(60, 160, 960, 330, '#b3262e', 24) + txt(540, 370, '가게 간판', '#fff', 120);
+      out += rect(300, 600, 480, 920, '#5a4a4a', 14) + rect(340, 640, 400, 840, '#8fb8c9', 10);
+      if (s === 2) out += path('M340 640L' + mix(340, 180, p) + ' ' + mix(660, 600, p) + 'V' + mix(1460, 1520, p) + 'L340 1480z', 'rgba(143,184,201,0.8)');
+      out += rect(0, 1520, 1080, 400, '#6d6d70');
+      var px = s === 0 ? 120 : s === 1 ? mix(120, 540, p) : 540, fade = s === 2 ? 1 - p * 0.9 : 1, sc = s === 2 ? mix(1, 0.82, p) : 1;
+      out += group('translate(' + px + ' 1500) scale(' + sc + ')', circle(0, -560, 80, '#1d1e23', { opacity: fade }) + rect(-110, -480, 220, 360, '#23242a', 60, { opacity: fade }) + rect(-90, -130, 70, 280, '#33343c', 20, { opacity: fade }) + rect(20, -130, 70, 280, '#33343c', 20, { opacity: fade }));
+      if (s === 1 && p < 0.9) out += arrow(700, 1620, 900, 1620, '', t);
+      return out;
+    }
+    if (n === 'C2') {
+      out = rect(0, 0, 1080, 1920, '#6b5a47') + rect(90, 260, 900, 1200, '#2b2f2b', 20, { stroke: '#8a6a42', 'stroke-width': 24 });
+      for (var r = 0; r < 6; r++) out += rect(170, 400 + r * 160, r % 2 ? 360 : 440, 40, '#e8e4d8', 12) + rect(780, 400 + r * 160, 120, 40, '#e8e4d8', 12);
+      var hx = s === 0 ? 1300 : s === 1 ? mix(1300, 640, p) : mix(640, 1300, p), hy = s === 0 ? 1500 : s === 1 ? mix(1500, 1010, p) : mix(1010, 1500, p);
+      if (s === 1 && p > 0.7) out += rect(150, 880, 780, 140, 'rgba(255,212,0,0.25)', 20);
+      out += gloveHand(hx, hy, 200);
+      if (s === 1 && p < 0.9) out += arrow(160, 1620, 400, 1480, '대표 메뉴', t);
+      return out;
+    }
+    if (n === 'C3') {
+      out = rect(0, 0, 1080, 1920, '#9a8a74') + rect(40, 360, 1000, 1240, '#c9bba3', 40);
+      out += circle(540, 960, 340, '#2a2a2e') + circle(540, 960, 296, '#15161a');
+      var rr = s === 0 ? 20 : s === 1 ? mix(30, 250, p) : 250;
+      out += circle(540, 960, rr, '#f4f1ea') + circle(540, 960, rr * 0.7, '#fff', { opacity: 0.5 });
+      if (s === 1) out += gloveHand(mix(1150, 880, p), mix(1700, 1250, p), 150) + oval(mix(1010, 760, p), mix(1500, 1050, p), 90, 60, '#e8e4d8');
+      if (s === 3) { out += group('translate(540 940) scale(1.5)', slices(0, 0)) + line('M' + mix(1000, 700, p) + ' ' + mix(1300, 1100, p) + 'L' + mix(1000, 760, p) + ' ' + mix(1300, 1000, p), '#aeb6bc', 24) + gloveHand(mix(1060, 800, p), mix(1650, 1320, p), 160); }
+      if (s === 1 && p < 0.8) out += arrow(980, 560, 760, 760, '소복하게', t);
+      return out;
+    }
+    if (n === 'C4') {
+      out = rect(0, 0, 1080, 1920, '#cfd6d8') + rect(0, 1400, 1080, 520, '#8e5e33');
+      var broth = s === 0 ? 0 : s === 1 ? p : 1, pour = s === 1 && p > 0.1 && p < 0.97, cx = 540, cy = 1240;
+      var body = path('M-300 -60C-290 160 -170 220 0 220S290 160 300 -60z', '#4a2f22') + oval(0, 220, 150, 24, '#35211a') + oval(0, -60, 306, 100, '#5b3a29') + oval(0, -60, 268, 80, broth > 0 ? '#e3c78e' : '#efe7d6');
+      body += group('translate(0 -60)', slices(0, 0));
+      out += group('translate(' + cx + ' ' + cy + ')', body);
+      if (s === 2) [[-130, -140], [60, -170], [170, -60], [-190, 40], [120, 70]].forEach(function (g) { out += rect(cx + g[0] - 20, cy + g[1] - 80, 44, 18, '#4f9a3c', 8, { transform: 'rotate(' + (g[0] % 40) + ' ' + (cx + g[0]) + ' ' + (cy + g[1] - 80) + ')' }); });
+      var lx = 700, ly = s === 1 ? mix(700, 760, ease(Math.min(1, p * 4))) : s === 2 ? 640 : 640, tilt = s === 1 ? 30 * ease(Math.min(1, p * 4)) : 0;
+      if (s < 2) {
+        if (pour) out += line('M' + (lx - 150) + ' ' + (ly + 50) + 'Q' + (lx - 200) + ' ' + (ly + 200) + ' ' + (lx - 200) + ' ' + (cy - 100), '#e2c493', 34);
+        var ladle = line('M40 -20L330 -250', '#8f969c', 34) + path('M-100 0q0 110 100 110t100 -110z', '#aeb6bc') + oval(0, 0, 100, 34, '#d9b98a');
+        out += group('translate(' + lx + ' ' + ly + ') rotate(' + (-tilt) + ')', ladle) + gloveHand(lx + 300, ly - 227, -128);
+      }
+      if (s >= 1 && broth > 0.3) out += steam(cx, cy - 130, 460, t, broth);
+      if (s === 2 && p < 0.8) out += txt(540, 760, '부추 올리기', '#FFD400', 72);
+      return out;
+    }
+    /* C5: 한 입 먹고 표정 */
+    out = rect(0, 0, 1080, 1920, '#d8cdb8') + rect(0, 1300, 1080, 620, '#a77a4d');
+    var nod = s === 2 ? Math.sin(p * Math.PI * 2) * 22 : 0;
+    out += torso(540, 760, 1500) + face(540, 520 + nod, { t: t, mouth: s === 2 ? 'smile' : 'calm', look: [0, s === 1 ? 14 : 0] });
+    out += ttukbaegi(540, 1450, 0.9, t);
+    if (s === 1) { var sy = mix(1380, 760, p), sx = mix(560, 540, p); out += line('M' + sx + ' ' + sy + 'L' + (sx + 200) + ' ' + (sy + 340), '#aeb6bc', 28) + oval(sx, sy, 50, 34, '#d9b98a') + gloveHand(sx + 210, sy + 350, 160); }
+    if (s === 2 && p < 0.9) out += arrow(900, 700, 700, 560, '끄덕', t);
+    return out;
+  }
+
+  /* ---------- 카메라 놓는 법(옆에서 본 그림) ---------- */
+  var SETUPS = {
+    cafe: {
+      C1: { kind: 'level', prop: 'cup', phoneY: 1130, dist: '약 70cm', l1: '컵 높이', l2: '카운터 위 약 25cm, 수평으로', ox: 600 },
+      C2: { kind: 'level', prop: 'cup', phoneY: 1130, dist: '약 70cm', l1: '촬영 1과 같은 자리', l2: '컵 높이, 수평으로', ox: 600 }
+    },
+    gogi: {
+      C1: { kind: 'level', prop: 'slab', phoneY: 900, dist: '약 1.2m', l1: '가슴 높이', l2: '사장님 정면', ox: 640 },
+      C2: { kind: 'down', prop: 'pot', angle: 45, dist: '약 50cm', l1: '냄비 위 40cm', l2: '45도로 내려다보기' },
+      C3: { kind: 'down', prop: 'board', angle: 90, dist: '약 40cm', l1: '도마 위 40cm', l2: '바닥을 보게' }
+    },
+    gukbap2: {
+      C1: { kind: 'level', prop: 'door', phoneY: 1000, dist: '약 3m', l1: '가슴 높이', l2: '간판 글자가 모두 보이게', ox: 560 },
+      C2: { kind: 'level', prop: 'menu', phoneY: 1000, dist: '약 1m', l1: '메뉴판 가운데 높이', l2: '정면으로', ox: 640 },
+      C3: { kind: 'down', prop: 'bowl', angle: 90, dist: '약 50cm', l1: '그릇 위 50cm', l2: '바닥을 보게' },
+      C4: { kind: 'down', prop: 'bowl', angle: 60, dist: '약 50cm', l1: '뚝배기 위 50cm', l2: '30도로 내려다보기' },
+      C5: { kind: 'level', prop: 'face', phoneY: 900, dist: '약 70cm', l1: '눈높이', l2: '테이블 정면', ox: 640 }
+    }
+  };
+  function propDraw(kind, x, y) {
+    if (kind === 'cup') return glass(x, y, 150, 230, 0.8, '#6b3f22', 5);
+    if (kind === 'slab') return group('translate(' + x + ' ' + (y - 60) + ')', meatBlock('#e8a79a', 320, 110));
+    if (kind === 'pot') return rect(x - 130, y - 150, 260, 150, '#b7bdc3', 20) + oval(x, y - 150, 130, 30, '#8f979d') + rect(x - 130, y + 6, 260, 26, '#6a6c74', 8);
+    if (kind === 'board') return rect(x - 190, y - 30, 380, 30, '#c89a63', 10) + rect(x - 110, y - 90, 220, 60, '#9b5a2d', 24);
+    if (kind === 'door') return rect(x - 120, y - 520, 240, 520, '#8fb8c9', 10) + rect(x - 150, y - 600, 300, 80, '#b3262e', 8);
+    if (kind === 'menu') return rect(x - 110, y - 560, 220, 420, '#2b2f2b', 10, { stroke: '#8a6a42', 'stroke-width': 10 }) + rect(x - 70, y - 480, 140, 14, '#e8e4d8', 6) + rect(x - 70, y - 420, 140, 14, '#e8e4d8', 6) + rect(x - 70, y - 360, 140, 14, '#e8e4d8', 6);
+    if (kind === 'bowl') return path('M' + (x - 120) + ' ' + (y - 80) + 'C' + (x - 110) + ' ' + y + ' ' + (x + 110) + ' ' + y + ' ' + (x + 120) + ' ' + (y - 80) + 'z', '#4a2f22') + oval(x, y - 80, 124, 36, '#e3c78e');
+    return circle(x, y - 330, 80, SKIN) + rect(x - 100, y - 240, 200, 200, BLACK, 50) + rect(x - 130, y - 40, 260, 40, '#8e5e33', 10);
+  }
+  function setupGen(c) {
+    var floor = 1560, out = rect(0, 0, 1080, 1920, '#141821') + line('M40 ' + floor + 'H1040', '#555c6b', 10);
+    if (c.kind === 'down') {
+      out += rect(150, 1250, 780, 50, '#c58a4e', 16) + line('M220 1300V' + floor + 'M860 1300V' + floor, '#8e5e33', 36);
+      out += propDraw(c.prop, 540, 1250);
+      out += phone(540, 640, c.angle) + line('M540 640H190V' + floor, '#8a93a5', 20);
+      out += path('M520 690L370 1150H710L560 690Z', '#A4F4FD', { opacity: 0.12 });
+      out += dim(800, 660, 800, 1170) + label(920, 930, c.dist, '#FFD400');
+      out += label(540, 500, c.l2, '#A4F4FD') + label(540, 1720, c.l1, '#fff');
+      return out;
+    }
+    out += sidePerson(850, floor);
+    if (c.prop === 'cup' || c.prop === 'slab') out += rect(c.ox - 170, 1130, 340, 44, '#c58a4e', 14) + line('M' + (c.ox - 130) + ' 1174V' + floor + 'M' + (c.ox + 130) + ' 1174V' + floor, '#8e5e33', 30) + propDraw(c.prop, c.ox, 1130);
+    else out += propDraw(c.prop, c.ox, floor);
+    out += line('M190 ' + (c.phoneY + 90) + 'V' + (floor - 220) + 'L90 ' + floor + 'M190 ' + (floor - 220) + 'L290 ' + floor + 'M190 ' + (floor - 220) + 'V' + floor, '#8a93a5', 20) + phone(190, c.phoneY, 0);
+    out += path('M230 ' + c.phoneY + 'L' + (c.ox + 160) + ' ' + (c.phoneY - 150) + 'V' + (c.phoneY + 430) + 'Z', '#A4F4FD', { opacity: 0.12 });
+    out += dim(190, 1650, c.ox, 1650) + label((190 + c.ox) / 2, 1740, c.dist, '#FFD400');
+    out += label(540, 330, c.l1, '#A4F4FD') + label(540, 420, c.l2, '#A4F4FD');
+    return out;
+  }
+
   window.drawScene = function (o) {
     if (o.set === 'look') return o.setup ? setupLook() : sceneLook(o);
+    if (o.set === 'cafe') return o.setup ? setupGen(SETUPS.cafe[o.shot]) : sceneCafe(o);
+    if (o.set === 'gogi') return o.setup ? setupGen(SETUPS.gogi[o.shot]) : sceneGogi(o);
+    if (o.set === 'gukbap2') return o.setup ? setupGen(SETUPS.gukbap2[o.shot]) : sceneGukbap2(o);
     if (o.setup) return setupScene(o.shot);
     return { C1: sceneC1, C2: sceneC2, C3: sceneC3 }[o.shot](o);
   };

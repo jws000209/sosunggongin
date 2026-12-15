@@ -23,6 +23,8 @@ a{color:#fff}a:hover{color:#A4F4FD}
 @media (min-width:761px){.sm-only{display:none !important}}
 </style>
 <style>html{scroll-behavior:smooth}</style>
+<script>if (/[?&]embed=1/.test(location.search)) document.documentElement.className += ' embed';</script>
+<style>.embed nav,.embed section:not(#ranking),.embed footer,.embed [aria-hidden="true"]{display:none!important}.embed #ranking{padding-top:8px!important}</style>
 </head>
 <body>
 <div style="font-family:Inter,'Noto Sans KR',system-ui,sans-serif;background:#0c0c0c;color:#fff;width:100%;position:relative;overflow:hidden;-webkit-font-smoothing:antialiased;word-break:keep-all">
@@ -129,13 +131,14 @@ a{color:#fff}a:hover{color:#A4F4FD}
 <span data-slot="composition-label" style="color:rgba(255,255,255,.45)">구도</span><span data-slot="composition">[구도]</span>
 <span data-slot="caption-label" style="color:rgba(255,255,255,.45)">자막</span><span data-slot="caption">[자막 스타일]</span><span data-slot="sound-label" hidden style="color:rgba(255,255,255,.45)">소리</span><span data-slot="sound" hidden></span>
 </div>
-<div class="glass" data-slot="shop-box" style="border-radius:12px;padding:14px;background:rgba(0,210,255,.05)"><div style="font-size:12px;color:#A4F4FD;font-weight:600;margin-bottom:6px">우리 가게용으로 바꾸면</div><div data-slot="stores" role="group" aria-label="가게 선택" style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 8px"></div><div data-slot="shop-persona" hidden style="font-size:12px;color:rgba(255,255,255,.5);margin-bottom:6px"></div><div data-slot="shop-text" style="color:rgba(255,255,255,.88)">빈 그릇 → 비트에 맞춰 완성된 순대국밥으로 전환, 0.5초 컷 6개</div>
+<div class="glass" data-slot="shop-box" style="border-radius:12px;padding:14px;background:rgba(0,210,255,.05)"><div style="font-size:12px;color:#A4F4FD;font-weight:600;margin-bottom:6px">우리 가게용으로 바꾸면</div><div data-slot="stores" role="group" aria-label="가게 선택" style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 8px"></div><div data-slot="shop-persona" hidden style="font-size:12px;color:rgba(255,255,255,.5);margin-bottom:6px"></div><a data-slot="shop-report" hidden target="_blank" rel="noopener" style="display:inline-block;font-size:12px;color:#A4F4FD;margin-bottom:8px;text-decoration:underline"></a><div data-slot="shop-text" style="color:rgba(255,255,255,.88)">빈 그릇 → 비트에 맞춰 완성된 순대국밥으로 전환, 0.5초 컷 6개</div>
 </div>
 <span style="font-size:12px;color:rgba(255,255,255,.4)">원본 영상은 링크·썸네일·통계로만 보여드려요</span>
 <a data-slot="make" href="#rebuild" style="margin-top:auto;align-self:flex-start;background:#fff;color:#000;border-radius:999px;padding:11px 20px;font-size:13px;font-weight:600;text-decoration:none">이걸로 만들기 →</a>
 </div>
 </div>
 </div>
+<div data-slot="demo-bar" style="margin-top:20px;display:none;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center"></div>
 </section>
 
 <!-- 4 HOW: 4단계 -->
@@ -286,10 +289,17 @@ div:has(>#ranking),#ranking>div{overflow:clip !important}
   baseRows.forEach(function (r) {
     r._orig = { rank: slot(r, 'rank').textContent, title: slot(r, 'title').textContent, meta: slot(r, 'meta').textContent };
   });
-  var pool = baseRows.slice(), items = [], persona = '', filter = 'all', selectedId = null, lastFocus = null, openId = null;
-  var store = new URLSearchParams(location.search).get('store');
-  if (!store) { try { store = localStorage.getItem('ssg-store'); } catch (e) {} }
-  store = store || 'gukbap';
+  var pool = baseRows.slice(), items = [], persona = '', reportInfo = null, filter = 'all', selectedId = null, lastFocus = null, openId = null;
+  /* 가게는 「내 가게」에서 고른다(브라우저 저장 값). 고른 가게가 있으면 그 가게용으로 만든 영상(mode 'mine'), 없으면 전체 랭킹(mode 'all').
+     주소에 ?store=가 있으면 그 가게가 먼저다. */
+  var mine = (function () {
+    try {
+      var m = (JSON.parse(localStorage.getItem('ssg_demo_v1')) || {}).member;
+      return m ? (m.persona || { '청년국밥': 'gukbap', '동명동 카페': 'cafe', '상무동 돼지갈비': 'gogi' }[m.store] || null) : null;
+    } catch (e) { return null; }
+  })();
+  mine = new URLSearchParams(location.search).get('store') || mine;
+  var mode = mine ? 'mine' : 'all', store = mine || 'gukbap';
   function guideHref(it) { return '/guide/' + encodeURIComponent(it.id) + '?store=' + encodeURIComponent(store); }
 
   function httpsUrl(u) { try { var p = new URL(u); return p.protocol === 'https:' ? p : null; } catch (e) { return null; } }
@@ -302,8 +312,8 @@ div:has(>#ranking),#ranking>div{overflow:clip !important}
     return items.filter(function (it) { return set.indexOf(it.field) >= 0; });
   }
   function clearThumb(th) { qa('img', th).forEach(function (im) { im.parentNode.removeChild(im); }); }
-  function setThumb(th, url) {
-    if (!httpsUrl(url)) return;               // 주소가 없거나 https가 아니면 그라데이션 칸 그대로
+  function setThumb(th, url, fallback) {
+    if (!httpsUrl(url)) { if (!fallback) return; url = fallback; }   // 바깥 주소가 없으면(인스타 등) 서버가 내는 썸네일, 그것도 없으면 그라데이션 칸
     var im = new Image();
     im.alt = ''; im.decoding = 'async'; im.loading = 'lazy'; im.referrerPolicy = 'no-referrer';
     im.style.cssText = 'display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit';
@@ -316,14 +326,13 @@ div:has(>#ranking),#ranking>div{overflow:clip !important}
   function cleanTitle(t) { return String(t || '').replace(/#(?!\d+(?:\s|$))[^\s#]+/g, '').replace(/\s+/g, ' ').trim() || t; }
   /* 전체에서는 전체 순위, 분야를 고르면 그 분야 안에서 1위부터 */
   function shownRank(it) {
-    if (filter === 'all') return it.rank;
     var i = visible().indexOf(it);
     return i >= 0 ? i + 1 : it.rank;
   }
 
   function render() {
     var vis = visible();
-    var count = filter === 'all' ? Math.max(vis.length, n) : vis.length;
+    var count = filter === 'all' ? (vis.length || n) : vis.length;   // 가게마다 영상이 적어도 빈 샘플 줄을 채우지 않는다
     while (pool.length < count) {
       var src = baseRows[pool.length % n], c = src.cloneNode(true);
       box.appendChild(c); pool.push(c);
@@ -340,7 +349,7 @@ div:has(>#ranking),#ranking>div{overflow:clip !important}
         slot(row, 'rank').textContent = rank != null ? String(rank) : '';
         slot(row, 'title').textContent = cleanTitle(it.title);
         slot(row, 'meta').textContent = metaText(it);
-        setThumb(th, it.thumbnail_url);
+        setThumb(th, it.thumbnail_url, '/api/trends/' + encodeURIComponent(it.id) + '/thumb.jpg');
         row.setAttribute('data-has-video', '1');
         row.setAttribute('tabindex', '0');
         row.setAttribute('role', 'button');
@@ -377,6 +386,16 @@ div:has(>#ranking),#ranking>div{overflow:clip !important}
     if (sv) {
       q('[data-slot="shop-text"]').textContent = sv;
       if (persona) { sp.textContent = persona + ' 기준'; sp.hidden = false; } else { sp.hidden = true; }
+      var rl = q('[data-slot="shop-report"]');
+      if (rl && reportInfo) {
+        if (mine && mode === 'mine') {   // 내 가게를 골랐으면 같은 가게 기준의 상권 보고서(메뉴의 것과 같은 화면)로 잇는다
+          rl.href = '/report.html'; rl.textContent = '내 가게 상권 보고서 보기 →';
+        } else {
+          rl.href = '/report?dong=' + encodeURIComponent(reportInfo.dong) + '&industry=' + encodeURIComponent(reportInfo.industry);
+          rl.textContent = reportInfo.label + ' 상권 분석 보고서 보기 →';
+        }
+        rl.hidden = false;
+      } else if (rl) { rl.hidden = true; }
       sbox.hidden = false;
     } else {
       sbox.hidden = true;
@@ -529,29 +548,37 @@ div:has(>#ranking),#ranking>div{overflow:clip !important}
 
   /* ---------- 불러오기와 가게 선택 ---------- */
   function drawStores(list) {
-    var box = q('[data-slot="stores"]');
-    if (!box) return;
-    while (box.firstChild) box.removeChild(box.firstChild);
-    list.forEach(function (s) {
-      var b = document.createElement('button'), on = s.id === store;
-      b.type = 'button'; b.textContent = s.name; b.setAttribute('aria-pressed', on ? 'true' : 'false');
-      b.style.cssText = 'font:600 12px inherit;font-family:inherit;border-radius:999px;padding:5px 12px;cursor:pointer;border:1px solid ' +
-        (on ? '#fff;background:#fff;color:#000' : 'rgba(255,255,255,.25);background:transparent;color:#fff');
-      b.addEventListener('click', function () {
-        if (s.id === store) return;
-        store = s.id;
-        try { localStorage.setItem('ssg-store', store); } catch (e) {}
-        load();
-      });
-      box.appendChild(b);
-    });
+    var chips = q('[data-slot="stores"]');
+    if (chips) chips.style.display = 'none';        // 가게 선택은 「내 가게」 화면에서 한다
+    var bar = q('[data-slot="demo-bar"]');
+    if (!bar) return;
+    qa('button', bar).forEach(function (b) { bar.removeChild(b); });
+    function add(label, on, fn) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.textContent = label; b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.style.cssText = 'font:600 13px inherit;font-family:inherit;border-radius:999px;padding:9px 20px;cursor:pointer;border:1px solid ' +
+        (on ? '#fff;background:#fff;color:#000' : 'rgba(255,255,255,.3);background:transparent;color:#fff');
+      b.addEventListener('click', fn);
+      bar.appendChild(b);
+    }
+    qa('span', bar).forEach(function (x) { bar.removeChild(x); });
+    var me = list.filter(function (s) { return s.id === mine; })[0];
+    bar.style.display = me ? 'flex' : 'none';
+    if (!me) return;
+    var t = document.createElement('span');
+    t.style.cssText = 'font-size:13px;color:rgba(255,255,255,.55);margin-right:6px';
+    t.textContent = mode === 'mine' ? '내 가게 「' + me.name + '」용 영상' : '전체 순위를 보는 중';
+    bar.appendChild(t);
+    if (mode === 'mine') add('전체 순위 보기', false, function () { mode = 'all'; store = 'gukbap'; selectedId = null; filter = 'all'; load(); });
+    else add('내 가게 영상 보기', false, function () { mode = 'mine'; store = mine; selectedId = null; filter = 'all'; load(); });
   }
   function load() {
-    fetch('/api/trends?store=' + encodeURIComponent(store), { headers: { Accept: 'application/json' } })
+    fetch('/api/trends?scope=' + mode + '&store=' + encodeURIComponent(store), { headers: { Accept: 'application/json' } })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) {
         if (!d || !d.items || !d.items.length) return;   // 영상이 없으면 자리 표시 그대로
         items = d.items; persona = typeof d.shop_persona === 'string' ? d.shop_persona : '';
+        reportInfo = ((d.stores || []).filter(function (s) { return s.id === d.store; })[0] || {}).report || null;
         store = d.store || store;
         drawStores(d.stores || []);
         markFilters(); render();

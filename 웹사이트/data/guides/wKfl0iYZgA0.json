@@ -1,0 +1,507 @@
+{
+ "video_id": "wKfl0iYZgA0",
+ "title": "국밥 먹다가 말을 잃은 손님",
+ "summary": "화면 위에 제목 두 줄을 끝까지 고정하고, 간판·메뉴판·밥 담기·국물 붓기·먹는 얼굴을 짧게 이어 붙이는 형식",
+ "same": [
+  "화면 위쪽에 제목 두 줄을 끝까지 고정",
+  "가게 간판과 입구에서 시작해 메뉴판으로 이어지기",
+  "밥공기에 밥을 담고 고기를 올리는 클로즈업",
+  "국자로 뚝배기에 국물을 붓는 장면",
+  "마지막에 먹는 얼굴을 가까이서 보여 주기"
+ ],
+ "different": [
+  "방송 클립 대신 가게에서 직접 찍은 영상으로 만들기",
+  "먹는 사람은 손님이 아니라 사장님 본인 (손님 얼굴은 동의 없이 찍지 않기)",
+  "원본의 59초를 22초로 줄이기"
+ ],
+ "people": [
+  {
+   "role": "사장님(출연)",
+   "count": "1명",
+   "need": "필수"
+  },
+  {
+   "role": "촬영 담당",
+   "count": "1명",
+   "need": "필수 (장소를 옮겨 가며 찍음)"
+  },
+  {
+   "role": "손님",
+   "count": "0명",
+   "need": "찍지 않기 (나오면 본인 동의 필요)"
+  }
+ ],
+ "backgrounds": [
+  {
+   "name": "가게 앞",
+   "condition": "간판 글자가 모두 보이고 역광이 아님",
+   "alternative": "가게 입구 안쪽에서 문을 향해 찍기",
+   "shots": "촬영 1"
+  },
+  {
+   "name": "벽 메뉴판",
+   "condition": "글자가 읽히고 반사가 없음",
+   "alternative": "테이블 메뉴판 세워 두기",
+   "shots": "촬영 2"
+  },
+  {
+   "name": "주방 조리대",
+   "condition": "밥과 국솥이 가까이 있음",
+   "alternative": "배식대",
+   "shots": "촬영 3~4"
+  },
+  {
+   "name": "홀 테이블",
+   "condition": "손님이 없는 시간, 밝은 자리",
+   "alternative": "배식대 앞",
+   "shots": "촬영 5"
+  }
+ ],
+ "props": [
+  "밥공기와 밥",
+  "국밥에 올리는 고기와 집게",
+  "국자와 국솥",
+  "뚝배기",
+  "부추",
+  "숟가락"
+ ],
+ "wardrobe": "깔끔한 앞치마와 단정한 모자",
+ "prepare": [
+  "손님이 없는 시간에 찍기 (얼굴이 찍히지 않게)",
+  "촬영 3 → 4 → 5 순서로 찍으면 국물이 식기 전에 끝남",
+  "뚝배기 겉면과 메뉴판을 닦아 두기"
+ ],
+ "shots": [
+  {
+   "id": "C1",
+   "title": "간판과 입구",
+   "type": "video",
+   "length_sec": 6,
+   "place": "가게 앞",
+   "people": "사장님",
+   "camera": {
+    "position": "가게 앞 정면",
+    "height": "가슴 높이",
+    "distance": "약 3m",
+    "mount": "삼각대 고정"
+   },
+   "layout": [
+    {
+     "label": "가게 간판",
+     "x": 8,
+     "y": 8,
+     "w": 84,
+     "h": 22,
+     "kind": "subject"
+    },
+    {
+     "label": "출입문",
+     "x": 28,
+     "y": 34,
+     "w": 44,
+     "h": 54,
+     "kind": "subject"
+    },
+    {
+     "label": "제목 자리",
+     "x": 8,
+     "y": 5,
+     "w": 84,
+     "h": 6,
+     "kind": "text"
+    }
+   ],
+   "steps": [
+    {
+     "from": 0,
+     "to": 2,
+     "screen": "간판과 출입문이 보임",
+     "action": "움직이지 않고 기다리기"
+    },
+    {
+     "from": 2,
+     "to": 4,
+     "screen": "사장님이 문 쪽으로 다가감",
+     "action": "문으로 천천히 걸어가기"
+    },
+    {
+     "from": 4,
+     "to": 6,
+     "screen": "문이 열리고 안으로 들어감",
+     "action": "문을 열고 들어간 뒤 멈추기"
+    }
+   ],
+   "sound": "소리는 쓰지 않음 (음악은 편집에서)",
+   "pass": [
+    "간판 글자가 모두 읽힌다",
+    "사장님이 화면 가운데 문으로 들어간다",
+    "지나가는 사람 얼굴이 찍히지 않았다"
+   ],
+   "caution": "도로 쪽 지나가는 사람이 없을 때 찍습니다."
+  },
+  {
+   "id": "C2",
+   "title": "메뉴판",
+   "type": "video",
+   "length_sec": 5,
+   "place": "벽 메뉴판",
+   "people": "사장님 (손만)",
+   "camera": {
+    "position": "메뉴판 정면",
+    "height": "메뉴판 가운데 높이",
+    "distance": "약 1m",
+    "mount": "삼각대 고정"
+   },
+   "layout": [
+    {
+     "label": "메뉴판",
+     "x": 8,
+     "y": 12,
+     "w": 84,
+     "h": 64,
+     "kind": "subject"
+    },
+    {
+     "label": "가리키는 손",
+     "x": 56,
+     "y": 56,
+     "w": 30,
+     "h": 30,
+     "kind": "subject"
+    }
+   ],
+   "steps": [
+    {
+     "from": 0,
+     "to": 2,
+     "screen": "메뉴판이 화면 가득",
+     "action": "움직이지 않고 기다리기"
+    },
+    {
+     "from": 2,
+     "to": 4,
+     "screen": "손이 들어와 메뉴 하나를 가리킴",
+     "action": "손가락으로 대표 메뉴를 가리키기"
+    },
+    {
+     "from": 4,
+     "to": 5,
+     "screen": "정지",
+     "action": "손을 빼고 움직이지 않기"
+    }
+   ],
+   "sound": "소리는 쓰지 않음 (음악은 편집에서)",
+   "pass": [
+    "메뉴 글자가 읽힌다",
+    "화면에 보이는 가격이 지금 가격과 같다",
+    "조명이 글자에 반사되지 않았다"
+   ],
+   "caution": "가격이 바뀌었다면 메뉴판을 먼저 고치고 찍습니다."
+  },
+  {
+   "id": "C3",
+   "title": "밥 담고 고기 얹기",
+   "type": "video",
+   "length_sec": 12,
+   "place": "주방 조리대",
+   "people": "사장님 (손만)",
+   "camera": {
+    "position": "그릇 바로 위에서 내려다보기",
+    "height": "그릇 위 약 50cm",
+    "distance": "약 50cm",
+    "mount": "삼각대 고정"
+   },
+   "layout": [
+    {
+     "label": "밥공기",
+     "x": 25,
+     "y": 28,
+     "w": 50,
+     "h": 34,
+     "kind": "subject"
+    },
+    {
+     "label": "밥통",
+     "x": 4,
+     "y": 4,
+     "w": 30,
+     "h": 18,
+     "kind": "prop"
+    },
+    {
+     "label": "집게 든 손",
+     "x": 55,
+     "y": 66,
+     "w": 36,
+     "h": 28,
+     "kind": "subject"
+    }
+   ],
+   "steps": [
+    {
+     "from": 0,
+     "to": 2,
+     "screen": "빈 밥공기가 가운데",
+     "action": "움직이지 않고 기다리기"
+    },
+    {
+     "from": 2,
+     "to": 6,
+     "screen": "밥이 공기에 담김",
+     "action": "밥을 공기에 소복하게 담기"
+    },
+    {
+     "from": 6,
+     "to": 8,
+     "screen": "밥이 담긴 공기",
+     "action": "손을 빼고 움직이지 않기"
+    },
+    {
+     "from": 8,
+     "to": 12,
+     "screen": "고기가 밥 위에 얹힘",
+     "action": "집게로 고기를 밥 위에 올리기"
+    }
+   ],
+   "sound": "소리는 쓰지 않음 (음악은 편집에서)",
+   "pass": [
+    "밥공기가 화면 가운데에 있다",
+    "밥에서 김이 보인다",
+    "고기가 밥 위에 올라간 모습이 보인다"
+   ],
+   "caution": "집게와 고기가 화면 위로 잘리지 않게 합니다."
+  },
+  {
+   "id": "C4",
+   "title": "국물 붓기",
+   "type": "video",
+   "length_sec": 10,
+   "place": "국솥 앞",
+   "people": "사장님 (손만)",
+   "camera": {
+    "position": "뚝배기 위 비스듬히 30도",
+    "height": "뚝배기 위 약 50cm",
+    "distance": "약 50cm",
+    "mount": "삼각대 고정"
+   },
+   "layout": [
+    {
+     "label": "뚝배기",
+     "x": 15,
+     "y": 30,
+     "w": 70,
+     "h": 40,
+     "kind": "subject"
+    },
+    {
+     "label": "국자",
+     "x": 45,
+     "y": 8,
+     "w": 40,
+     "h": 28,
+     "kind": "subject"
+    },
+    {
+     "label": "김",
+     "x": 25,
+     "y": 20,
+     "w": 50,
+     "h": 12,
+     "kind": "prop"
+    }
+   ],
+   "steps": [
+    {
+     "from": 0,
+     "to": 2,
+     "screen": "고기를 얹은 뚝배기",
+     "action": "움직이지 않고 기다리기"
+    },
+    {
+     "from": 2,
+     "to": 7,
+     "screen": "국물이 뚝배기에 차오름",
+     "action": "국자로 국물을 천천히 붓기"
+    },
+    {
+     "from": 7,
+     "to": 10,
+     "screen": "부추가 올라가고 김이 오름",
+     "action": "부추를 올리고 움직이지 않기"
+    }
+   ],
+   "sound": "국물 붓는 소리를 살림",
+   "pass": [
+    "국자와 뚝배기가 화면 안에 있다",
+    "김이 보인다",
+    "국물이 뚝배기 밖으로 넘치지 않았다"
+   ],
+   "caution": "끓는 뚝배기는 손으로 잡지 않고 쟁반 위에서 찍습니다."
+  },
+  {
+   "id": "C5",
+   "title": "한 입 먹고 표정",
+   "type": "video",
+   "length_sec": 10,
+   "place": "홀 테이블",
+   "people": "사장님",
+   "camera": {
+    "position": "테이블 정면",
+    "height": "눈높이",
+    "distance": "약 70cm",
+    "mount": "삼각대 고정"
+   },
+   "layout": [
+    {
+     "label": "얼굴",
+     "x": 28,
+     "y": 10,
+     "w": 44,
+     "h": 34,
+     "kind": "subject"
+    },
+    {
+     "label": "뚝배기",
+     "x": 22,
+     "y": 56,
+     "w": 56,
+     "h": 26,
+     "kind": "subject"
+    }
+   ],
+   "steps": [
+    {
+     "from": 0,
+     "to": 3,
+     "screen": "뚝배기 뒤에 앉은 사장님",
+     "action": "카메라를 보고 움직이지 않고 기다리기"
+    },
+    {
+     "from": 3,
+     "to": 7,
+     "screen": "숟가락이 입으로 올라감",
+     "action": "국물을 한 숟가락 먹기"
+    },
+    {
+     "from": 7,
+     "to": 10,
+     "screen": "표정이 보임",
+     "action": "눈을 크게 뜨고 고개를 한 번 끄덕인 뒤 정지"
+    }
+   ],
+   "sound": "소리는 쓰지 않음 (음악은 편집에서)",
+   "pass": [
+    "얼굴과 뚝배기가 모두 화면 안에 있다",
+    "표정이 또렷하게 보인다",
+    "뚝배기에서 김이 보인다"
+   ],
+   "caution": "뜨거운 국물은 식혀서 먹고, 입을 데지 않게 합니다."
+  }
+ ],
+ "edit": {
+  "duration_sec": 22.0,
+  "styles": {
+   "band1": {
+    "font": "Pretendard ExtraBold",
+    "size": 84,
+    "color": "#FFFFFF",
+    "y": 120,
+    "x": "center",
+    "outline": "#000000",
+    "outline_px": 8,
+    "box": null
+   },
+   "band2": {
+    "font": "Pretendard ExtraBold",
+    "size": 84,
+    "color": "#FFFFFF",
+    "y": 240,
+    "x": "center",
+    "outline": "#000000",
+    "outline_px": 8,
+    "box": null
+   }
+  },
+  "timeline": [
+   {
+    "start": 0.0,
+    "end": 3.0,
+    "source": "C1",
+    "source_at": 1.0,
+    "anchor": "문으로 걸어가기 시작",
+    "speed": 1.0,
+    "zoom": 1.0,
+    "focus": "간판",
+    "captions": []
+   },
+   {
+    "start": 3.0,
+    "end": 5.0,
+    "source": "C2",
+    "source_at": 1.0,
+    "anchor": "손이 메뉴를 가리킴",
+    "speed": 1.0,
+    "zoom": 1.0,
+    "focus": "메뉴판",
+    "captions": []
+   },
+   {
+    "start": 5.0,
+    "end": 9.0,
+    "source": "C3",
+    "source_at": 2.0,
+    "anchor": "밥을 담기 시작",
+    "speed": 1.0,
+    "zoom": 1.0,
+    "focus": "밥공기",
+    "captions": []
+   },
+   {
+    "start": 9.0,
+    "end": 13.0,
+    "source": "C3",
+    "source_at": 7.0,
+    "anchor": "고기를 얹기 시작",
+    "speed": 1.0,
+    "zoom": 1.1,
+    "focus": "밥과 고기",
+    "captions": []
+   },
+   {
+    "start": 13.0,
+    "end": 18.0,
+    "source": "C4",
+    "source_at": 2.0,
+    "anchor": "국자가 뚝배기에 닿음",
+    "speed": 1.0,
+    "zoom": 1.0,
+    "focus": "뚝배기",
+    "captions": []
+   },
+   {
+    "start": 18.0,
+    "end": 22.0,
+    "source": "C5",
+    "source_at": 3.0,
+    "anchor": "숟가락이 입으로 올라감",
+    "speed": 1.0,
+    "zoom": 1.0,
+    "focus": "얼굴",
+    "captions": []
+   }
+  ],
+  "audio": "현장음을 살린다. 배경음악은 게시할 때 인스타그램 음원에서 고른다.",
+  "draft_sound": "live",
+  "top_band_px": 384,
+  "persistent": [
+   {
+    "text": "국밥 먹다가",
+    "style": "band1"
+   },
+   {
+    "text": "말을 잃은 손님",
+    "style": "band2"
+   }
+  ]
+ }
+}

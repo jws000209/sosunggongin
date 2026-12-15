@@ -15,6 +15,13 @@
     basic: { key: 'basic', name: '기본',   price: 9900, posts: 50, reels: 1, reelsPer: 'day',  chat: 20 }
   };
   var QUOTA = { free: 0, lite: 20, basic: 50 };
+  /* 시연 가게 3곳. 「내 가게」에서 고르면 상권 보고서·게시글·릴스 제작기가 이 가게 기준으로 열린다.
+   * key는 웹사이트/data/stores/stores.json의 가게 id와 같아야 한다. 업종 이름은 상권 보고서(DB)의 업종 이름이다. */
+  var PERSONAS = [
+    { key: 'gukbap', label: '국밥집',   store: '청년국밥',       gu: '동구', dong: '충장동',  industry: '백반/한정식' },
+    { key: 'cafe',   label: '카페',     store: '동명동 카페',     gu: '동구', dong: '동명동',  industry: '카페' },
+    { key: 'gogi',   label: '돼지갈비', store: '상무동 돼지갈비', gu: '서구', dong: '상무2동', industry: '돼지고기 구이/찜' }
+  ];
   var mem = null;
 
   function load() {
@@ -88,10 +95,23 @@
       var s = load(); s.chatUsed = S.chatUsed() + 1; save(s); return true;
     },
     nextRefill: nextMonday,
+    PERSONAS: PERSONAS,
+    persona: function () {   // 지금 내 가게가 시연 가게 중 하나면 그 가게, 아니면 null
+      var m = load().member; if (!m) return null;
+      return PERSONAS.filter(function (p) { return m.persona ? p.key === m.persona : p.store === m.store; })[0] || null;
+    },
+    setPersona: function (key) {
+      var p = PERSONAS.filter(function (x) { return x.key === key; })[0]; if (!p) return;
+      var s = load(), name = (s.member && s.member.name) || '사장님';
+      s.member = { name: name, store: p.store, gu: p.gu, dong: p.dong, industry: p.industry, persona: p.key };
+      if (!s.plan) s.plan = 'free';
+      save(s);
+      try { localStorage.setItem('ssg-store', p.key); } catch (e) { /* 촬영 가이드가 읽는 값 */ }
+    },
     signup: function (m) { var s = load(); s.member = m; s.plan = 'free'; s.week = weekKey(); s.used = 0; s.posts = []; save(s); },
     login: function () {
       var s = load();
-      if (!s.member) s.member = { name: '사장님', store: '청년국밥', gu: '동구', dong: '충장동', industry: '백반/한정식' };
+      if (!s.member) s.member = { name: '사장님', store: '청년국밥', gu: '동구', dong: '충장동', industry: '백반/한정식', persona: 'gukbap' };
       if (!s.plan) s.plan = 'free';
       save(s);
     },
@@ -128,7 +148,7 @@
     var right = m
       ? (S.isPaid() ? '<a class="tok-pill" href="/posts.html" title="이번 주 남은 게시글 토큰"><i></i>토큰 ' + S.left() + ' / ' + S.quota() + '</a>' : '') +
         S.planTag() +
-        '<span class="who faint">' + S.esc(m.name) + ' 님</span>' +
+        '<span class="who faint">' + S.esc(m.name.replace(/\s*님$/, '')) + '님</span>' +
         '<button type="button" class="btn ghost sm" data-logout>로그아웃</button>'
       : '<a class="btn sm" href="/login.html">로그인</a>';
     el.className = 'top';
@@ -159,14 +179,17 @@
     document.body.appendChild(d);
   }
 
-  /* 회원 전용 페이지: 로그인 전이면 본문 대신 가입 안내 */
+  /* 회원 전용 페이지: 로그인 전이면 "로그인이 필요한 기능입니다"를 보여 주고 로그인 창으로 보낸다 */
   function guard() {
     if (document.body.getAttribute('data-need') !== 'member' || S.member()) return true;
     var main = document.getElementById('main');
     var name = document.body.getAttribute('data-title') || '이 기능';
-    main.innerHTML = '<div class="wrap narrow"><div class="gate glass"><svg class="sym" viewBox="11 11.5 42 42" aria-hidden="true"><circle cx="32" cy="20.5" r="6.2" fill="#00d2ff"/><path d="M18 47.5 32 33.5l14 14" fill="none" stroke="#fff" stroke-width="6.6" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
-      '<div class="eyebrow" style="margin-top:16px">' + S.esc(name) + '</div><h2 style="margin-top:6px">가입하면 바로 쓸 수 있어요</h2><p>가입은 무료예요. 내 가게를 한 번 등록하면 모든 기능이 우리 가게 기준으로 열려요.</p>' +
-      '<div class="row"><a class="btn" href="/signup.html">무료로 가입</a><a class="btn ghost" href="/login.html">로그인</a></div></div></div>';
+    var page = location.pathname.replace(/^.*\//, '');
+    var to = '/login.html' + (/^[a-z]+\.html$/.test(page) ? '?next=' + page : '');
+    main.innerHTML = '<div class="wrap narrow"><div class="gate glass" role="alert"><svg class="sym" viewBox="11 11.5 42 42" aria-hidden="true"><circle cx="32" cy="20.5" r="6.2" fill="#00d2ff"/><path d="M18 47.5 32 33.5l14 14" fill="none" stroke="#fff" stroke-width="6.6" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+      '<div class="eyebrow" style="margin-top:16px">' + S.esc(name) + '</div><h2 style="margin-top:6px">로그인이 필요한 기능입니다</h2><p>로그인 창으로 이동합니다.</p>' +
+      '<div class="row"><a class="btn" href="' + to + '">지금 로그인</a><a class="btn ghost" href="/signup.html">무료로 가입</a></div></div></div>';
+    setTimeout(function () { location.replace(to); }, 1500);
     return false;
   }
 

@@ -12,7 +12,7 @@
   var Q = 'store=' + encodeURIComponent(store);
   var session = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14) + '-' + Math.random().toString(36).slice(2, 6);
 
-  var guide, common, overlay;
+  var guide, common, overlay, previews = [], hasSample = false;
   var shotIndex = 0, takes = {}, reviewIndex = 0;
   var stream = null, facing = 'environment', countdownSec = 5;
   var recorder = null, state = 'idle', startedAt = 0, raf = 0, countTimer = 0, wakeLock = null;
@@ -56,7 +56,9 @@
     }
     add(root, el('p', { 'class': 'dim' }, el('a', { href: '/guide/' + trendId + '?' + Q, text: '← 전체 가이드' })));
     add(root, el('h1', { text: guide.title }));
-    add(root, el('p', { 'class': 'dim', text: common.store.name + ' · 촬영 ' + guide.shots.length + '가지 · 컷마다 가이드 영상을 먼저 봅니다' }));
+    if (hasSample) add(root, el('div', { 'class': 'card' }, el('h2', { text: '완성본은 이렇게 나옵니다' }),
+      el('video', { src: '/api/trends/' + trendId + '/sample.mp4?' + Q, poster: '/api/trends/' + trendId + '/sample.jpg?' + Q, controls: '', playsinline: '', preload: 'metadata', style: 'width:100%;max-width:260px;border-radius:12px;background:#000;display:block;margin:0 auto' })));
+    add(root, el('p', { 'class': 'dim', text: common.store.name + ' · 촬영 ' + guide.shots.length + '가지 · 컷마다 ' + (previews.length ? '가이드 영상' : '동작 순서') + '을 먼저 봅니다' }));
     var past = null;
     try { past = localStorage.getItem(LAST); } catch (e) {}
     if (past) add(root, el('p', {}, el('button', { type: 'button', id: 'past', text: '지난 촬영 영상 보기', onclick: function () { renderPast(past); } })));
@@ -87,19 +89,22 @@
   function openShot(i) { shotIndex = i; renderPreview(); }
   function renderPreview() {
     var root = $('preview'); clear(root); show('preview');
-    var video = el('video', { src: '/api/trends/' + trendId + '/preview/' + shot().id + '.mp4?' + Q, controls: '', playsinline: '', preload: 'auto' });
-    add(root, el('h1', { text: '촬영 ' + (shotIndex + 1) + '/' + guide.shots.length + ' 가이드 영상' }));
-    add(root, el('p', { 'class': 'dim', text: shot().title + ' · 소리를 켜고 끝까지 보세요' }));
-    add(root, video);
-    video.addEventListener('error', function () {
-      add(root, el('p', { 'class': 'warn', text: '가이드 영상을 불러오지 못했습니다. 아래 순서를 읽고 촬영하세요.' }));
-    });
+    var hasVideo = previews.indexOf(shot().id) >= 0;     // 가이드 영상이 없는 컷은 동작 순서만 먼저 보여 준다
+    var video = hasVideo ? el('video', { src: '/api/trends/' + trendId + '/preview/' + shot().id + '.mp4?' + Q, controls: '', playsinline: '', preload: 'auto' }) : null;
+    add(root, el('h1', { text: '촬영 ' + (shotIndex + 1) + '/' + guide.shots.length + (hasVideo ? ' 가이드 영상' : ' 동작 순서') }));
+    add(root, el('p', { 'class': 'dim', text: shot().title + (hasVideo ? ' · 소리를 켜고 끝까지 보세요' : ' · 순서를 읽고 촬영하세요') }));
+    if (video) {
+      add(root, video);
+      video.addEventListener('error', function () {
+        add(root, el('p', { 'class': 'warn', text: '가이드 영상을 불러오지 못했습니다. 아래 순서를 읽고 촬영하세요.' }));
+      });
+    }
     add(root, el('div', { 'class': 'row', style: 'margin:12px 0' },
-      el('button', { type: 'button', text: '처음부터 다시 보기', onclick: function () { video.currentTime = 0; video.play(); } }),
-      el('button', { type: 'button', 'class': 'primary', text: '촬영하러 가기 →', onclick: function () { video.pause(); openCamera(); } })));
+      video ? el('button', { type: 'button', text: '처음부터 다시 보기', onclick: function () { video.currentTime = 0; video.play(); } }) : null,
+      el('button', { type: 'button', 'class': 'primary', text: '촬영하러 가기 →', onclick: function () { if (video) video.pause(); openCamera(); } })));
     add(root, el('div', { 'class': 'card' }, el('h2', { text: '동작 순서' }), el('ol', {}, moves(shot()).map(function (s) { return el('li', { text: s.action }); })),
       el('p', { 'class': 'dim', text: '소리: ' + shot().sound }), shot().caution ? el('p', { 'class': 'warn', text: '주의: ' + shot().caution }) : null));
-    var p = video.play(); if (p) p.catch(function () {});
+    var p = video && video.play(); if (p) p.catch(function () {});
   }
 
   /* ---------- 카메라 ---------- */
@@ -384,6 +389,10 @@
     add(root, el('div', { 'class': 'card' }, el('h2', { text: '저장 상태' }), el('div', { id: 'donelist' })));
     add(root, el('p', { 'class': 'dim', text: '모두 "PC에 저장됨"이 될 때까지 이 화면을 닫지 마세요.' }));
     add(root, el('div', { 'class': 'card' }, el('h2', { text: '완성 영상' }), el('div', { id: 'editbox' }, el('p', { 'class': 'dim', text: '원본을 다 보내면 PC가 자동으로 편집합니다.' }))));
+    var mu = guide.music;     /* 게시할 때 고를 음악: 곡과 곡의 어느 지점을 영상 처음에 맞출지 */
+    if (mu) add(root, el('div', { 'class': 'card' }, el('h2', { text: '음악' }),
+      mu.title ? el('p', { text: '인스타그램 릴스 편집에서 음악을 눌러 "' + mu.title + '"(' + mu.artist + ')을 찾고, 곡의 ' + mu.song_start + ' 부분이 영상 처음(0초)에 오게 맞춥니다.' }) : null,
+      mu.note ? el('p', { 'class': 'dim', text: mu.note }) : null));
     add(root, el('div', { 'class': 'card' }, el('h2', { text: '치우기 전에' }), el('ul', {}, common.before_cleanup.map(function (t) { return el('li', { text: t }); }))));
     edit.shown = '';
     if (edit.session === session && edit.data) showEdit();
@@ -496,7 +505,7 @@
   fetch('/api/trends/' + encodeURIComponent(trendId) + '/guide?' + Q)
     .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
     .then(function (d) {
-      guide = d.guide; common = d.common; overlay = d.overlay;
+      guide = d.guide; common = d.common; overlay = d.overlay; previews = d.previews || []; hasSample = !!d.sample;
       if (!overlay) { clear($('intro')); add($('intro'), el('p', { text: '이 영상은 아직 촬영 화면이 없습니다.' })); add($('intro'), el('a', { href: '/guide/' + trendId + '?' + Q, text: '가이드 보기' })); return; }
       renderIntro();
     })

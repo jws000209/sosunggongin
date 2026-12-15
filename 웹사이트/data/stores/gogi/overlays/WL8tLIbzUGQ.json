@@ -1,0 +1,131 @@
+{
+ "video_id": "WL8tLIbzUGQ",
+ "shots": {
+  "C1": {
+   "camera": "rear",
+   "tilt": {
+    "down": 0,
+    "tol": 10
+   },
+   "setup": "삼각대를 사장님 정면 약 1.2m, 가슴 높이에 세웁니다.",
+   "shapes": [
+    {
+     "shape": "person_bust",
+     "x": 25,
+     "y": 8,
+     "w": 50,
+     "h": 38,
+     "color": "person",
+     "label": "사장님",
+     "labelAt": "top"
+    },
+    {
+     "shape": "pan",
+     "x": 4,
+     "y": 24,
+     "w": 26,
+     "h": 20,
+     "color": "prop",
+     "label": "프라이팬"
+    },
+    {
+     "shape": "slab",
+     "x": 20,
+     "y": 62,
+     "w": 60,
+     "h": 16,
+     "color": "food",
+     "label": "통삼겹"
+    },
+    {
+     "shape": "counter",
+     "x": 0,
+     "y": 80,
+     "w": 100,
+     "h": 8,
+     "color": "prop"
+    }
+   ]
+  },
+  "C2": {
+   "camera": "rear",
+   "tilt": {
+    "down": 45,
+    "tol": 10
+   },
+   "setup": "삼각대를 냄비 앞 약 50cm, 냄비 위 40cm에서 45도로 내려다보게 둡니다.",
+   "shapes": [
+    {
+     "shape": "big_pot",
+     "x": 12,
+     "y": 36,
+     "w": 76,
+     "h": 40,
+     "color": "prop",
+     "label": "냄비"
+    },
+    {
+     "shape": "hand_tongs",
+     "x": 55,
+     "y": 14,
+     "w": 32,
+     "h": 24,
+     "color": "hand",
+     "label": "집게",
+     "from": 3,
+     "to": 18
+    },
+    {
+     "shape": "burner",
+     "x": 14,
+     "y": 78,
+     "w": 72,
+     "h": 12,
+     "color": "prop",
+     "label": "버너"
+    }
+   ]
+  },
+  "C3": {
+   "camera": "rear",
+   "tilt": {
+    "down": 90,
+    "tol": 8
+   },
+   "setup": "휴대폰을 도마 위 약 40cm에서 바닥을 향해 수평으로 둡니다.",
+   "shapes": [
+    {
+     "shape": "slab",
+     "x": 18,
+     "y": 34,
+     "w": 64,
+     "h": 24,
+     "color": "food",
+     "label": "구운 통삼겹"
+    },
+    {
+     "shape": "knife",
+     "x": 38,
+     "y": 10,
+     "w": 36,
+     "h": 22,
+     "color": "hand",
+     "label": "칼",
+     "from": 2,
+     "to": 6
+    },
+    {
+     "shape": "ttukbaegi_top",
+     "x": 64,
+     "y": 70,
+     "w": 24,
+     "h": 16,
+     "color": "prop",
+     "label": "김치 접시",
+     "from": 9,
+     "to": 12
+    }
+   ]
+  }
+ }
+}

@@ -40,6 +40,13 @@ th{color:var(--dim);font-weight:500;white-space:nowrap}
 .k-prop{border-color:rgba(255,255,255,.35);border-style:dashed!important;background:rgba(255,255,255,.05);color:var(--dim)}
 .k-text{border-color:#FFD400;border-style:dashed!important;background:rgba(255,212,0,.08);color:#FFE469}
 .phone .g{position:absolute;background:rgba(255,255,255,.12)}
+.phone.photo{border:7px solid #1b1c21;border-radius:32px;background-size:cover;background-position:center;box-shadow:0 0 0 1.5px rgba(255,255,255,.3),0 14px 34px rgba(0,0,0,.55)}
+.phone.photo::before{content:'';position:absolute;top:7px;left:50%;width:52px;height:13px;margin-left:-26px;border-radius:9px;background:#000;z-index:4}
+.phone.photo .rec{position:absolute;top:8px;left:12px;z-index:4;display:flex;align-items:center;gap:5px;font-size:10px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000}
+.phone.photo .rec::before{content:'';width:8px;height:8px;border-radius:50%;background:#ff3b30}
+.phone.photo .g{background:rgba(255,255,255,.18)}
+.phone.photo i{z-index:2;align-items:flex-start;justify-content:flex-start;text-align:left;padding:3px 6px;font-weight:700;font-size:10px;line-height:1.2;text-shadow:0 1px 3px #000,0 0 6px rgba(0,0,0,.7)}
+.phone.photo .k-subject{background:rgba(0,210,255,.10)}.phone.photo .k-hand{background:rgba(255,160,100,.12)}.phone.photo .k-prop{background:rgba(255,255,255,.04);color:#fff}.phone.photo .k-text{background:rgba(255,212,0,.06)}
 label.chk{display:flex;gap:9px;align-items:flex-start;padding:4px 0;cursor:pointer}
 label.chk input{margin-top:5px;width:16px;height:16px;flex:none;accent-color:#A4F4FD}
 .badge{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;margin:0 6px 6px 0;color:var(--dim)}
@@ -94,14 +101,26 @@ details summary{cursor:pointer;font-weight:600}
   }
   function section(title) { return el('h2', { text: title }); }
 
-  function phone(layout) {
-    var p = el('div', { 'class': 'phone', 'aria-label': '화면 배치 그림' });
+  function phone(layout, cover) {
+    var p = el('div', { 'class': 'phone' + (cover ? ' photo' : ''), 'aria-label': '화면 배치 그림' });
+    if (cover) { p.style.backgroundImage = "url('" + cover + "')"; p.appendChild(el('span', { 'class': 'rec', text: 'REC' })); }
     [['left:33.3%;top:0;width:1px;height:100%'], ['left:66.6%;top:0;width:1px;height:100%'], ['top:33.3%;left:0;height:1px;width:100%'], ['top:66.6%;left:0;height:1px;width:100%']]
       .forEach(function (s) { p.appendChild(el('span', { 'class': 'g', style: s[0] })); });
     layout.forEach(function (b) {
       p.appendChild(el('i', { 'class': 'k-' + b.kind, text: b.label, style: 'left:' + +b.x + '%;top:' + +b.y + '%;width:' + +b.w + '%;height:' + +b.h + '%' }));
     });
     return p;
+  }
+
+  function clock(sec) { var m = Math.floor(sec / 60); return m + ':' + (sec - m * 60).toFixed(1).padStart(4, '0'); }
+  function soundCard(g) {
+    var m = g.music || {}, v = g.voice || [];
+    var span = m.song_start_sec != null && m.use_sec ? ' · 영상 ' + m.use_sec + '초 = 곡 ' + clock(m.song_start_sec + m.use_sec) : '';
+    return el('div', { 'class': 'card' },
+      el('h4', { text: '배경음악' }),
+      m.title ? table(['곡', '가수', '곡에서 가져올 지점', '영상에 맞추기'], [[m.title, m.artist, m.song_start, '영상 0초 = 곡 ' + m.song_start + span]]) : null,
+      m.note ? el('p', { 'class': 'dim', text: m.note }) : null,
+      v.length ? [el('h4', { text: '대사 (영상 시각)' }), table(['시각', '대사', '누가'], v.map(function (x) { return [x.at + '초', x.text, x.who || 'AI 음성']; }))] : null);
   }
 
   function shotCard(s, i, common, d) {
@@ -119,8 +138,8 @@ details summary{cursor:pointer;font-weight:600}
       s.caution ? el('div', { 'class': 'warn', text: '주의: ' + s.caution }) : null,
       el('h4', { text: '찍고 나서 볼 것' }),
       list(s.pass.concat(common.every_shot_check)),
-      d.overlay ? [el('h4', { text: '찍기 전에 보는 가이드 영상' }), el('video', { src: '/api/trends/' + d.reference.id + '/preview/' + s.id + '.mp4?store=' + encodeURIComponent(d.store), controls: '', preload: 'none', playsinline: '', style: 'width:220px;max-width:100%;border-radius:12px;background:#000' })] : null);
-    return el('div', { 'class': 'card shot' }, el('div', {}, phone(s.layout), el('p', { 'class': 'dim', style: 'font-size:12px;text-align:center;margin-top:8px', text: '휴대폰 화면에 이렇게 보이게' })), body);
+      d.previews && d.previews.indexOf(s.id) >= 0 ? [el('h4', { text: '찍기 전에 보는 가이드 영상' }), el('video', { src: '/api/trends/' + d.reference.id + '/preview/' + s.id + '.mp4?store=' + encodeURIComponent(d.store), controls: '', preload: 'none', playsinline: '', style: 'width:220px;max-width:100%;border-radius:12px;background:#000' })] : null);
+    return el('div', { 'class': 'card shot' }, el('div', {}, phone(s.layout, d.covers && d.covers.indexOf(s.id) >= 0 ? '/api/trends/' + d.reference.id + '/preview/' + s.id + '.jpg?store=' + encodeURIComponent(d.store) : null), el('p', { 'class': 'dim', style: 'font-size:12px;text-align:center;margin-top:8px', text: '휴대폰 화면에 이렇게 보이게' })), body);
   }
 
   function render(d) {
@@ -133,13 +152,14 @@ details summary{cursor:pointer;font-weight:600}
     while (root.firstChild) root.removeChild(root.firstChild);
 
     try { localStorage.setItem('ssg-store', d.store); } catch (e) {}
-    add(root, el('div', { 'class': 'stores' }, el('span', { 'class': 'dim', text: '가게 선택' }), d.stores.map(function (s) {
-      return el('a', { href: '/guide/' + id + '?store=' + encodeURIComponent(s.id), 'class': 'chip' + (s.id === d.store ? ' on' : ''), text: s.name });
-    })));
     add(root, el('span', { 'class': 'badge', text: (rank ? rank + ' · ' : '') + (r.field || '') }));
     add(root, el('span', { 'class': 'badge', text: c.store.name + ' · ' + c.store.persona }));
     add(root, el('h1', { text: g.title }));
     add(root, el('p', { 'class': 'dim', text: '촬영 ' + g.shots.length + '가지 · 완성본 약 ' + Math.round(e.duration_sec) + '초 · ' + c.flow.join(' → ') }));
+    if (d.sample) add(root, el('div', { 'class': 'card', style: 'display:flex;gap:18px;align-items:center;flex-wrap:wrap' },
+      el('video', { src: '/api/trends/' + r.id + '/sample.mp4', poster: '/api/trends/' + r.id + '/sample.jpg', controls: '', playsinline: '', preload: 'metadata', style: 'width:200px;max-width:100%;border-radius:14px;background:#000' }),
+      el('div', { style: 'flex:1;min-width:200px' }, el('h3', { text: '완성본은 이렇게 나옵니다 (시안)' }),
+        el('p', { 'class': 'dim', text: '가이드의 컷 순서, 자막, 대사 시각 그대로 만든 그림 시안입니다. 실제로 찍으면 내 가게 화면으로 이렇게 편집됩니다.' }))));
     /* 촬영 목록 화면은 이 PC에서만 열린다 */
     if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) add(root, el('p', {}, el('a', { href: '/results', text: '만든 영상 보기 →' })));
 
@@ -163,6 +183,7 @@ details summary{cursor:pointer;font-weight:600}
         el('div', {}, el('h4', { text: '똑같이 하는 것' }), list(g.same)),
         el('div', {}, el('h4', { text: '우리 가게에 맞게 바꾼 것' }), list(g.different)))]);
     add(root, ref);
+    if (g.music || g.voice) { add(root, section('소리와 음악')); add(root, soundCard(g)); }
 
     add(root, section('1. 준비'));
     add(root, el('div', { 'class': 'card' },

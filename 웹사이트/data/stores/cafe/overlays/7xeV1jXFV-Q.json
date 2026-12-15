@@ -1,0 +1,121 @@
+{
+ "video_id": "7xeV1jXFV-Q",
+ "shots": {
+  "C1": {
+   "camera": "rear",
+   "tilt": {
+    "down": 10,
+    "tol": 10
+   },
+   "setup": "삼각대를 카운터 앞 약 70cm, 컵 높이(카운터 위 약 25cm)에 놓고 수평으로 세웁니다.",
+   "shapes": [
+    {
+     "shape": "torso_apron",
+     "x": 25,
+     "y": 2,
+     "w": 50,
+     "h": 44,
+     "color": "person",
+     "label": "사장님 (얼굴은 안 나와도 됩니다)",
+     "labelAt": "top"
+    },
+    {
+     "shape": "cup",
+     "x": 18,
+     "y": 40,
+     "w": 22,
+     "h": 32,
+     "color": "prop",
+     "label": "빈 컵"
+    },
+    {
+     "shape": "cup_ice",
+     "x": 50,
+     "y": 36,
+     "w": 24,
+     "h": 36,
+     "color": "food",
+     "label": "얼음 컵"
+    },
+    {
+     "shape": "counter",
+     "x": 0,
+     "y": 72,
+     "w": 100,
+     "h": 8,
+     "color": "prop"
+    },
+    {
+     "shape": "pitcher",
+     "x": 76,
+     "y": 28,
+     "w": 20,
+     "h": 28,
+     "color": "hand",
+     "label": "저그",
+     "from": 2,
+     "to": 9
+    }
+   ]
+  },
+  "C2": {
+   "camera": "rear",
+   "tilt": {
+    "down": 10,
+    "tol": 10
+   },
+   "setup": "촬영 1과 같은 자리에 삼각대를 둡니다. 컵 높이, 약 70cm, 수평입니다.",
+   "shapes": [
+    {
+     "shape": "torso_apron",
+     "x": 25,
+     "y": 2,
+     "w": 50,
+     "h": 36,
+     "color": "person",
+     "label": "사장님 (얼굴은 안 나와도 됩니다)",
+     "labelAt": "top"
+    },
+    {
+     "shape": "cup_ice",
+     "x": 62,
+     "y": 44,
+     "w": 24,
+     "h": 34,
+     "color": "food",
+     "label": "가득 찬 컵",
+     "from": 0,
+     "to": 4
+    },
+    {
+     "shape": "cup",
+     "x": 36,
+     "y": 50,
+     "w": 28,
+     "h": 28,
+     "color": "prop",
+     "label": "받는 컵"
+    },
+    {
+     "shape": "strainer",
+     "x": 30,
+     "y": 40,
+     "w": 40,
+     "h": 10,
+     "color": "prop",
+     "label": "체",
+     "from": 2,
+     "to": 12
+    },
+    {
+     "shape": "counter",
+     "x": 0,
+     "y": 76,
+     "w": 100,
+     "h": 8,
+     "color": "prop"
+    }
+   ]
+  }
+ }
+}

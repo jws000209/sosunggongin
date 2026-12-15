@@ -1,0 +1,51 @@
+{
+  "basis": {
+    "text": "영상을 받아 1초마다 14장, 소리 받아쓰기",
+    "frames": 14
+  },
+  "scenes": [
+    {
+      "ref": "0~1초",
+      "description": "카운터 앞 정면. 앞치마를 두른 사람 상반신, 얼음이 가득 찬 컵과 빈 컵이 나란히 놓임",
+      "caption_position": null,
+      "caption_style": null,
+      "sound": "말소리 없음"
+    },
+    {
+      "ref": "1~4초",
+      "description": "파란 뚜껑 용기에 든 주황색 음료를 얼음 컵에 붓는 장면. 컵이 가득 찬 채로 끝남",
+      "caption_position": null,
+      "caption_style": null,
+      "sound": "말소리 없음"
+    },
+    {
+      "ref": "4~6초",
+      "description": "음료가 가득 찬 컵을 보여 준 뒤 손을 뻗어 체를 집어 듦",
+      "caption_position": null,
+      "caption_style": null,
+      "sound": "말소리 없음"
+    },
+    {
+      "ref": "7~9초",
+      "description": "빈 컵 위에 둥근 체를 올려 받침. 카메라는 그대로, 컵과 체가 화면 가운데",
+      "caption_position": null,
+      "caption_style": null,
+      "sound": "말소리 없음"
+    },
+    {
+      "ref": "9~13초",
+      "description": "얼음 든 음료를 체 위에 부어 얼음을 걸러 냄. 아래 컵에는 음료가 컵 절반도 안 차 얼음 뺀 진짜 양이 보임",
+      "caption_position": null,
+      "caption_style": null,
+      "sound": "소리 없음"
+    }
+  ],
+  "hook": "얼음 가득한 컵과 빈 컵을 나란히 놓고 시작해 '양이 얼마나 될까' 궁금하게 만듦",
+  "cut_rhythm": "컷 없이 한 번에 찍은 13.5초. 카메라 고정, 동작 순서만으로 진행",
+  "transition": null,
+  "composition": "카운터 높이 정면, 얼굴은 잘리고 목 아래 상반신. 컵 두 개가 가운데 아래",
+  "caption": "자막 없이 동작과 컵 속 양의 변화로 보여 줌",
+  "sound": "말소리 없이 9.4초까지만 소리가 나고 이후는 무음",
+  "shop_version": "우리 가게의 대표 음료를 얼음 가득 담은 컵과 빈 컵을 나란히 놓고 시작하기. 체로 얼음을 걸러 실제 양을 한 컵에 모아 보여 주기.",
+  "why_popular": "손님이 늘 궁금해하는 '얼음 빼면 양이 얼마인가'를 눈앞에서 바로 보여 줍니다. 말과 자막 없이 14초 안에 끝나 끝까지 보기 쉽고 반전이 마지막에 있습니다."
+}

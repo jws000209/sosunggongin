@@ -131,6 +131,8 @@ def static_file(name: str):
 app.add_api_route("/api/trends/{vid}/guide", trends.get_guide, methods=["GET"])
 app.add_api_route("/api/trends/{vid}/takes", trends.upload_take, methods=["POST"])
 app.add_api_route("/api/trends/{vid}/preview/{shot}.mp4", trends.preview_video, methods=["GET"])
+app.add_api_route("/api/trends/{vid}/preview/{shot}.jpg", trends.preview_cover, methods=["GET"])
+app.add_api_route("/api/trends/{vid}/sample.{ext}", trends.sample, methods=["GET"])      # 완성본 시안
 app.add_api_route("/api/trends/{vid}/takes/review", trends.review_take, methods=["POST"])
 app.add_api_route("/api/trends/{vid}/edit", trends.start_edit, methods=["POST"])
 app.add_api_route("/api/trends/{vid}/edit", trends.edit_status, methods=["GET"])
