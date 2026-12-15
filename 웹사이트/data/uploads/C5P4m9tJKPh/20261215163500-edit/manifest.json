@@ -1,0 +1,114 @@
+{
+ "video_id": "C5P4m9tJKPh",
+ "session": "20261215163500-edit",
+ "created_at": "2026-12-15T16:20:05",
+ "trend_id": 15,
+ "store": "cafe",
+ "guide_title": "카페 매출 올리는 법 (지나가는 손님 붙잡기)",
+ "takes": [
+  {
+   "shot": "C1",
+   "take": 1,
+   "passed": true,
+   "picked": true,
+   "file": "C1_T01.mp4",
+   "bytes": 2761506,
+   "probe": {
+    "duration": 5.533333,
+    "has_audio": true,
+    "codec": "hevc",
+    "width": 1080,
+    "height": 1920,
+    "avg_frame_rate": "30/1",
+    "rotation": 0
+   },
+   "phone": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "facing": "environment",
+    "duration": 5.533333,
+    "brightness": 0,
+    "started_at": ""
+   }
+  },
+  {
+   "shot": "C1",
+   "take": 2,
+   "passed": true,
+   "picked": true,
+   "file": "C1_T02.mp4",
+   "bytes": 1684233,
+   "probe": {
+    "duration": 3.4,
+    "has_audio": true,
+    "codec": "hevc",
+    "width": 1080,
+    "height": 1920,
+    "avg_frame_rate": "30/1",
+    "rotation": 0
+   },
+   "phone": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "facing": "environment",
+    "duration": 3.4,
+    "brightness": 0,
+    "started_at": ""
+   }
+  },
+  {
+   "shot": "C1",
+   "take": 3,
+   "passed": true,
+   "picked": true,
+   "file": "C1_T03.mp4",
+   "bytes": 1634529,
+   "probe": {
+    "duration": 3.281,
+    "has_audio": true,
+    "codec": "hevc",
+    "width": 1080,
+    "height": 1920,
+    "avg_frame_rate": "30/1",
+    "rotation": 0
+   },
+   "phone": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "facing": "environment",
+    "duration": 3.281,
+    "brightness": 0,
+    "started_at": ""
+   }
+  },
+  {
+   "shot": "C2",
+   "take": 1,
+   "passed": true,
+   "picked": true,
+   "file": "C2_T01.mp4",
+   "bytes": 2040663,
+   "probe": {
+    "duration": 4.033333,
+    "has_audio": true,
+    "codec": "hevc",
+    "width": 1080,
+    "height": 1920,
+    "avg_frame_rate": "30/1",
+    "rotation": 0
+   },
+   "phone": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "facing": "environment",
+    "duration": 4.033333,
+    "brightness": 0,
+    "started_at": ""
+   }
+  }
+ ]
+}

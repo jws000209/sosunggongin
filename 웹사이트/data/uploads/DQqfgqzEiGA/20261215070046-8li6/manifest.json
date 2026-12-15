@@ -1,0 +1,140 @@
+{
+ "video_id": "DQqfgqzEiGA",
+ "session": "20261215070046-8li6",
+ "created_at": "2026-12-15T16:02:22",
+ "trend_id": 16,
+ "store": "gogi",
+ "guide_title": "손님 앞에선 안 아픈 척",
+ "takes": [
+  {
+   "shot": "C1",
+   "take": 1,
+   "passed": false,
+   "picked": false,
+   "file": "C1_T01.mp4",
+   "bytes": 5852319,
+   "probe": {
+    "duration": 0.809813,
+    "has_audio": true,
+    "codec": "h264",
+    "width": 1728,
+    "height": 3840,
+    "avg_frame_rate": "1855000/40783",
+    "rotation": 0
+   },
+   "phone": {
+    "width": 1728,
+    "height": 3840,
+    "fps": 53,
+    "facing": "environment",
+    "duration": 0.83,
+    "brightness": 0,
+    "started_at": "2026-12-15T07:02:19.458Z"
+   }
+  },
+  {
+   "shot": "C1",
+   "take": 2,
+   "passed": false,
+   "picked": false,
+   "file": "C1_T02.mp4",
+   "bytes": 16680795,
+   "probe": {
+    "duration": 2.195583,
+    "has_audio": true,
+    "codec": "h264",
+    "width": 1728,
+    "height": 3840,
+    "avg_frame_rate": "642625/13553",
+    "rotation": 0
+   },
+   "phone": {
+    "width": 1728,
+    "height": 3840,
+    "fps": 53,
+    "facing": "environment",
+    "duration": 2.21,
+    "brightness": 141,
+    "started_at": "2026-12-15T07:02:30.494Z"
+   }
+  },
+  {
+   "shot": "C1",
+   "take": 3,
+   "passed": true,
+   "picked": false,
+   "file": "C1_T03.mp4",
+   "bytes": 50264455,
+   "probe": {
+    "duration": 7.102083,
+    "has_audio": true,
+    "codec": "h264",
+    "width": 1728,
+    "height": 3840,
+    "avg_frame_rate": "7605500/187277",
+    "rotation": 0
+   },
+   "phone": {
+    "width": 1728,
+    "height": 3840,
+    "fps": 53,
+    "facing": "environment",
+    "duration": 7.25,
+    "brightness": 153,
+    "started_at": "2026-12-15T07:02:51.714Z"
+   }
+  },
+  {
+   "shot": "C1",
+   "take": 4,
+   "passed": true,
+   "picked": true,
+   "file": "C1_T04.mp4",
+   "bytes": 78992688,
+   "probe": {
+    "duration": 10.068167,
+    "has_audio": true,
+    "codec": "h264",
+    "width": 1728,
+    "height": 3840,
+    "avg_frame_rate": "12402000/263839",
+    "rotation": 0
+   },
+   "phone": {
+    "width": 1728,
+    "height": 3840,
+    "fps": 53,
+    "facing": "environment",
+    "duration": 10.09,
+    "brightness": 146,
+    "started_at": "2026-12-15T07:03:20.729Z"
+   }
+  },
+  {
+   "shot": "C2",
+   "take": 1,
+   "passed": true,
+   "picked": true,
+   "file": "C2_T01.mp4",
+   "bytes": 56975896,
+   "probe": {
+    "duration": 7.401854,
+    "has_audio": true,
+    "codec": "h264",
+    "width": 1728,
+    "height": 3840,
+    "avg_frame_rate": "79500/1739",
+    "rotation": 0
+   },
+   "phone": {
+    "width": 1728,
+    "height": 3840,
+    "fps": 53,
+    "facing": "environment",
+    "duration": 7.41,
+    "brightness": 139,
+    "started_at": "2026-12-15T07:05:16.955Z"
+   }
+  }
+ ]
+}
