@@ -4,6 +4,7 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent          # 웹사이트\
 PROJECT_DIR = BASE_DIR.parent                               # 소성공인\
+V2_DIR = PROJECT_DIR / "HTML" / "랜딩_v2"                    # 메인 화면(랜딩·상권 보고서·게시글 만들기). 파일은 여기 한 벌만 둔다
 
 # --- 환경변수 (모두 선택. 없으면 기본값) ---
 # SSG_DATABASE_URL : DB 접속 문자열 (기본 SQLite, 웹사이트\data\sosung.db)
