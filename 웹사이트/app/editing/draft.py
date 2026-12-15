@@ -38,8 +38,13 @@ def build_edl(guide: dict, manifest: dict, picks: dict[str, str]) -> dict:
     segments, lines, notes, at = [], [], [], 0.0
     for part in edit["timeline"]:
         file = picks[part["source"]]
-        have = duration_of(takes[file])
         length = round(part["end"] - part["start"], 2)
+        if shots[part["source"]]["type"] == "photo":       # 사진 컷: 구간 길이만큼 보여 주고 효과(fx)를 입힌다
+            segments.append({"file": file, "in": 0.0, "duration": length, "speed": 1.0, "zoom": 1.0, "center": [0.5, 0.5],
+                             "captions": part["captions"], "anchor": part["anchor"], "note": "", "fx": part.get("fx", [])})
+            at += length
+            continue
+        have = duration_of(takes[file])
         need = length * part["speed"]
         start = part["source_at"] * min(1.0, have / shots[part["source"]]["length_sec"])
         start = round(max(0.0, min(start, have - need - 0.1)), 2)

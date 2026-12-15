@@ -40,6 +40,7 @@
     if (name !== 'preview') clear($('preview'));   /* 가이드 영상 소리를 끊는다 */
   }
   function shot() { return guide.shots[shotIndex]; }
+  function isPhoto() { return shot().type === 'photo'; }     /* 영상 대신 사진 한 장으로 만드는 컷 */
   function ov() { return overlay.shots[shot().id]; }
   function takesOf(id) { return takes[id] || (takes[id] = []); }
   function moves(s) { return s.steps.filter(function (t) { return t.action.indexOf('기다리기') < 0; }); }
@@ -91,7 +92,7 @@
     var root = $('preview'); clear(root); show('preview');
     var hasVideo = previews.indexOf(shot().id) >= 0;     // 가이드 영상이 없는 컷은 동작 순서만 먼저 보여 준다
     var video = hasVideo ? el('video', { src: '/api/trends/' + trendId + '/preview/' + shot().id + '.mp4?' + Q, controls: '', playsinline: '', preload: 'auto' }) : null;
-    add(root, el('h1', { text: '촬영 ' + (shotIndex + 1) + '/' + guide.shots.length + (hasVideo ? ' 가이드 영상' : ' 동작 순서') }));
+    add(root, el('h1', { text: '촬영 ' + (shotIndex + 1) + '/' + guide.shots.length + (hasVideo ? ' 가이드 영상' : isPhoto() ? ' 사진' : ' 동작 순서') }));
     add(root, el('p', { 'class': 'dim', text: shot().title + (hasVideo ? ' · 소리를 켜고 끝까지 보세요' : ' · 순서를 읽고 촬영하세요') }));
     if (video) {
       add(root, video);
@@ -101,7 +102,8 @@
     }
     add(root, el('div', { 'class': 'row', style: 'margin:12px 0' },
       video ? el('button', { type: 'button', text: '처음부터 다시 보기', onclick: function () { video.currentTime = 0; video.play(); } }) : null,
-      el('button', { type: 'button', 'class': 'primary', text: '촬영하러 가기 →', onclick: function () { if (video) video.pause(); openCamera(); } })));
+      el('button', { type: 'button', 'class': 'primary', text: isPhoto() ? '사진 찍으러 가기 →' : '촬영하러 가기 →', onclick: function () { if (video) video.pause(); openCamera(); } }),
+      isPhoto() ? el('button', { type: 'button', text: '앨범에서 고르기', onclick: pickFromAlbum }) : null));
     add(root, el('div', { 'class': 'card' }, el('h2', { text: '동작 순서' }), el('ol', {}, moves(shot()).map(function (s) { return el('li', { text: s.action }); })),
       el('p', { 'class': 'dim', text: '소리: ' + shot().sound }), shot().caution ? el('p', { 'class': 'warn', text: '주의: ' + shot().caution }) : null));
     var p = video && video.play(); if (p) p.catch(function () {});
@@ -112,13 +114,14 @@
     state = 'idle'; show('cam');
     $('sheet').hidden = true; $('msg').hidden = true; $('count').hidden = true;
     $('rec').classList.remove('on');
+    $('timer').hidden = isPhoto();
     drawOverlay(); showIdleText();
     if (stream) { attach(); } else startCamera();
   }
   function heading() { return '촬영 ' + (shotIndex + 1) + '/' + guide.shots.length + ' · ' + shot().title; }
   function showIdleText() {
     $('title').textContent = heading();
-    $('now').textContent = '선에 맞춰 자리를 잡으세요';
+    $('now').textContent = isPhoto() ? '선에 맞춰 놓고 ◉ 를 눌러 사진 찍기' : '선에 맞춰 자리를 잡으세요';
     $('next').textContent = ov().setup;
   }
 
@@ -224,6 +227,7 @@
     return '';
   }
   function pressRec() {
+    if (isPhoto()) return capturePhoto();
     if (state === 'recording') return finish();
     if (state === 'counting') { clearInterval(countTimer); state = 'idle'; $('count').hidden = true; return; }
     if (!stream) return startCamera();
@@ -270,6 +274,40 @@
     $('rec').classList.remove('on'); lockButtons(false);
     recorder.stop();
   }
+  /* ---------- 사진 컷 ---------- */
+  function savePhoto(blob, w, h, from) {
+    var info = { shot: shot().id, width: w, height: h, fps: 0, mime: 'image/jpeg', facing: from || facing, started_at: new Date().toISOString(), duration: 0, brightness: null };
+    var list = takesOf(info.shot);
+    var take = { n: list.length + 1, blob: blob, url: URL.createObjectURL(blob), info: info, upload: 'sending', downloaded: false, passed: true, picked: false };
+    list.push(take);
+    pick(list, take);
+    reviewIndex = list.length - 1;
+    state = 'idle';
+    upload(take);
+    renderReview();
+  }
+  function capturePhoto() {
+    var v = $('video');
+    if (!stream || !v.videoWidth) return startCamera();
+    var c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight;
+    c.getContext('2d').drawImage(v, 0, 0);
+    c.toBlob(function (b) { if (b) savePhoto(b, c.width, c.height); else message('사진을 저장하지 못했습니다. 다시 눌러 주세요.'); }, 'image/jpeg', 0.92);
+  }
+  function pickFromAlbum() {
+    var input = el('input', { type: 'file', accept: 'image/*', style: 'display:none' });
+    input.addEventListener('change', function () {
+      var f = input.files && input.files[0]; if (!f) return;
+      var read = window.createImageBitmap ? createImageBitmap(f, { imageOrientation: 'from-image' }) : Promise.reject(new Error('no bitmap'));
+      read.then(function (bmp) {
+        var k = Math.min(1, 2400 / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas');
+        c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+        c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+        c.toBlob(function (b) { if (b) savePhoto(b, c.width, c.height, 'album'); }, 'image/jpeg', 0.92);
+      }).catch(function () { window.alert('이 사진을 읽지 못했습니다. 다른 사진을 골라 주세요.'); });
+    });
+    document.body.appendChild(input); input.click();
+    setTimeout(function () { if (input.parentNode) input.parentNode.removeChild(input); }, 60000);
+  }
   function sampleBrightness() {
     var c = document.createElement('canvas'); c.width = 36; c.height = 64;
     var g = c.getContext('2d', { willReadFrequently: true });
@@ -295,7 +333,7 @@
   function pick(list, take) {
     list.forEach(function (t) { var was = t.picked; t.picked = t === take; if (was !== t.picked) sendReview(t); });
   }
-  function ext(take) { return take.info.mime.indexOf('mp4') >= 0 ? 'mp4' : 'webm'; }
+  function ext(take) { return take.info.mime.indexOf('image') === 0 ? 'jpg' : take.info.mime.indexOf('mp4') >= 0 ? 'mp4' : 'webm'; }
   var CHUNK = 8 * 1024 * 1024;   /* 바깥 주소는 한 번에 받는 크기에 제한이 있어 나눠 보낸다 */
   function upload(take) {
     take.upload = 'sending'; take.percent = 0; take.needLogin = false;
@@ -334,6 +372,10 @@
   /* ---------- 확인 화면 ---------- */
   function notes(take) {
     var i = take.info, out = [];
+    if (i.mime && i.mime.indexOf('image') === 0) {
+      if (Math.min(i.width, i.height) < 1000) out.push(['warn', '사진이 작습니다 (' + i.width + '×' + i.height + ')']);
+      return out;
+    }
     if (i.duration < MIN_SEC) out.push(['bad', '너무 짧습니다. 다시 찍어 주세요']);
     else if (i.duration < shot().length_sec * 0.6) out.push(['warn', '녹화가 짧습니다 (' + i.duration.toFixed(0) + '초). 동작이 다 담겼는지 보세요']);
     if (i.height <= i.width) out.push(['bad', '가로로 찍혔습니다. 휴대폰을 세워 다시 찍는 것이 좋습니다']);
@@ -360,7 +402,8 @@
     if (list.length > 1) add(root, el('div', { 'class': 'row', style: 'margin:8px 0' }, list.map(function (t, i) {
       return el('button', { type: 'button', 'class': 'take' + (i === reviewIndex ? ' sel' : ''), text: t.n + '번째', onclick: function () { reviewIndex = i; renderReview(); } });
     })));
-    add(root, el('video', { src: take.url, controls: '', playsinline: '' }));
+    add(root, take.info.mime.indexOf('image') === 0 ? el('img', { src: take.url, alt: '찍은 사진', style: 'width:100%;max-width:360px;border-radius:12px;display:block;margin:0 auto' })
+      : el('video', { src: take.url, controls: '', playsinline: '' }));
     add(root, el('p', { id: 'upstat' }));
     add(root, notes(take).map(function (n) { return el('p', { 'class': n[0], text: n[1] }); }));
     add(root, el('div', { 'class': 'row' },

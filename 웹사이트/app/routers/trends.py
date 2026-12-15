@@ -125,7 +125,7 @@ def get_guide(vid: int, request: Request, store: str = stores.DEFAULT, db: Sessi
                  and not getattr(request.state, "phone_authed", False))
         if local and phone_common.tunnel_url():
             data["shoot_password"] = phone_common.password()
-    keys = ("id", "rank", "field", "title", "source_url", "thumbnail_url", "platform_label")
+    keys = ("id", "rank", "field", "title", "source_url", "thumbnail_url", "platform_label", "platform", "embed_url", "embeddable")
     return {"reference": {k: item[k] for k in keys}, **data}
 
 
@@ -232,7 +232,7 @@ async def upload_take(vid: int, request: Request, session: str, shot: str, take:
     """폰이 보낸 원본 영상(본문 그대로). 큰 파일은 offset부터 나눠 보내고, total만큼 모이면 저장한다."""
     _require_admin(request)
     video_id, header = _take_target(db, vid, session, shot, store)
-    if ext not in ("mp4", "webm") or not 1 <= take <= 99:
+    if ext not in ("mp4", "webm", "jpg") or not 1 <= take <= 99:      # jpg: 사진으로 만드는 컷
         raise HTTPException(400, "파일 형식이나 테이크 번호가 올바르지 않습니다.")
     if not 0 < total <= takes.MAX_BYTES or not 0 <= offset < total:
         raise HTTPException(400, "파일 크기 값이 올바르지 않습니다.")
@@ -345,6 +345,21 @@ def edit_video(vid: int, session: str, request: Request, kind: str = "", downloa
         raise HTTPException(404, "아직 만든 영상이 없습니다.")
     return FileResponse(path, media_type="video/mp4", headers={"Cache-Control": "no-store"},
                         filename=f"reels_{session}.mp4" if download else None)
+
+
+@router.get("/trends/{vid}/latest-edit")
+def latest_edit(vid: int, request: Request, db: Session = Depends(get_db)):
+    """이 영상으로 가장 최근에 찍어 만든 영상의 촬영 회차(가이드 화면의 '원본과 비교'가 쓴다). 없으면 session이 None."""
+    _require_viewer(request)
+    video_id = _video_id(db, vid)
+    for owner, manifest in takes.sessions():                 # 최근 것부터
+        if owner != video_id:
+            continue
+        path = auto.video_path(video_id, manifest["session"])
+        if path is not None:
+            return {"session": manifest["session"], "agent": auto.video_path(video_id, manifest["session"], "agent") is not None,
+                    "version": int(path.stat().st_mtime), "created_at": manifest.get("created_at")}
+    return {"session": None}
 
 
 @router.get("/edits")

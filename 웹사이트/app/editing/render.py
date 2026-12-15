@@ -9,7 +9,7 @@ from pathlib import Path
 
 import cv2
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 W, H, FPS = 1080, 1920, 30
 # OpenCV 공식 모델 저장소(opencv_zoo)의 YuNet 얼굴 검출 모델
@@ -46,6 +46,15 @@ def caption_layer(captions: list[dict], styles: dict) -> np.ndarray:
         draw.text((W / 2, y), cap["text"], font=font, anchor="mm", align="center", fill=style["color"],
                   stroke_width=stroke, stroke_fill=style.get("outline", "#000000"))
     return np.array(image)
+
+
+def _with_captions(frame: np.ndarray, layer: np.ndarray, timed: list, t: float) -> np.ndarray:
+    """항상 보이는 자막 위에, 구간 안의 t초에 해당하는 자막(from~to)을 얹는다."""
+    frame = _composite(frame, layer)
+    for start, end, extra in timed:
+        if start <= t < end:
+            frame = _composite(frame, extra)
+    return frame
 
 
 def _composite(frame: np.ndarray, layer: np.ndarray) -> np.ndarray:
@@ -160,6 +169,123 @@ def crop(frame: np.ndarray, zoom: float, center) -> np.ndarray:
     return cv2.resize(frame[y:y + ch, x:x + cw], (W, H), interpolation=cv2.INTER_AREA if cw >= W else cv2.INTER_CUBIC)
 
 
+
+# ---------------- 사진 컷 ----------------
+IMAGE_EXT = (".jpg", ".jpeg", ".png")
+
+
+def is_photo(path: Path) -> bool:
+    return path.suffix.lower() in IMAGE_EXT
+
+
+def _spring(p: float) -> float:
+    """p초에 튀어 나오는 크기: 0에서 시작해 살짝 넘쳤다가 1로 돌아온다."""
+    if p < 0:
+        return 0.0
+    if p > 0.6:
+        return 1.0
+    ramp = p / 0.12 if p < 0.12 else 1.0
+    return 1 + float(np.sin(p / 0.6 * np.pi * 2.2) * np.exp(-p * 7) * 0.22 * ramp - np.exp(-p * 14))
+
+
+_HAND = None
+
+
+def _hand_sprite():
+    """실제 사람 손 사진(data/assets/hand_press.png, 배경 제거·손끝이 아래). 없으면 None."""
+    global _HAND
+    if _HAND is None:
+        path = Path(__file__).resolve().parents[2] / "data" / "assets" / "hand_press.png"
+        if not path.is_file():
+            _HAND = False
+        else:
+            meta = json.loads(path.with_suffix(".json").read_text(encoding="utf-8"))
+            k = 0.62
+            im = Image.open(path).convert("RGBA")
+            im = im.resize((int(im.width * k), int(im.height * k)), Image.LANCZOS)
+            alpha = im.getchannel("A").filter(ImageFilter.GaussianBlur(16)).point(lambda v: int(v * 0.42))
+            shadow = Image.new("RGBA", im.size, (0, 0, 0, 0))
+            shadow.putalpha(alpha)
+            _HAND = (im, shadow, int(meta["tip"][0] * k), int(meta["tip"][1] * k))
+    return _HAND or None
+
+
+def _finger_layer(t: float, tip_x: int, tip_y: int) -> np.ndarray | None:
+    """위에서 내려와 사진을 꾹 누르는 손가락과 '꾹!' 글자. t는 구간 안의 초."""
+    if t < 0.3 or t > 2.0:
+        return None
+    down = min(1.0, max(0.0, (t - 0.3) / 0.8))
+    lift = min(1.0, max(0.0, (t - 1.45) / 0.5))
+    press = min(1.0, max(0.0, (t - 1.1) / 0.15)) * (1 - lift)
+    ease = down * down * (3 - 2 * down)
+    y = (-260 + (tip_y + 260) * ease) + 26 * press - 330 * lift
+    layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    hand = _hand_sprite()
+    if hand:       # 실제 손 사진
+        im, shadow, hx, hy = hand
+        ox, oy = int(tip_x - hx), int(y - hy)
+        layer.paste(shadow, (ox + 34, oy + 46), shadow)
+        layer.paste(im, (ox, oy), im)
+    else:          # 손 사진이 없으면 그린 손가락
+        d.rounded_rectangle((tip_x - 66, y - 1000, tip_x + 66, y), radius=66, fill=(243, 201, 165, 255), outline=(201, 152, 112, 255), width=6)
+        d.rounded_rectangle((tip_x - 38, y - 62, tip_x + 38, y - 30), radius=16, fill=(247, 217, 196, 255))
+    if 1.1 <= t < 1.8:
+        r = 50 + 190 * (t - 1.1) / 0.7
+        a = int(220 * (1 - (t - 1.1) / 0.7))
+        d.ellipse((tip_x - r, tip_y - r * 0.55, tip_x + r, tip_y + r * 0.55), outline=(255, 255, 255, a), width=10)
+        font = ImageFont.truetype(FONTS["sans"], 112)
+        font.set_variation_by_axes([800])
+        d.text((tip_x + 230, tip_y - 250), "꾹!", font=font, fill=(255, 228, 105, 255), stroke_width=12, stroke_fill=(0, 0, 0, 255), anchor="mm")
+    return np.array(layer)
+
+
+def _photo_frames(src: Path, duration: float, fx: list[str]):
+    """사진 한 장으로 만드는 장면. 흐린 배경 위에 사진을 올리고, fx(finger·pop·zoom)를 입힌다."""
+    data = cv2.imdecode(np.fromfile(str(src), np.uint8), cv2.IMREAD_COLOR)      # 경로에 한글이 있어도 읽힌다(회전 정보는 따른다)
+    if data is None:
+        raise RuntimeError(f"{src.name} 사진을 열지 못했습니다.")
+    img = cv2.cvtColor(data, cv2.COLOR_BGR2RGB)
+    h, w = img.shape[:2]
+    cover = max(W / w, H / h)
+    big = cv2.resize(img, (int(w * cover) + 1, int(h * cover) + 1), interpolation=cv2.INTER_AREA)
+    y0, x0 = (big.shape[0] - H) // 2, (big.shape[1] - W) // 2
+    back = cv2.GaussianBlur(big[y0:y0 + H, x0:x0 + W], (0, 0), 38)
+    back = (back.astype(np.float32) * 0.5).astype(np.uint8)
+    # 사진은 가운데를 기준으로 4:5에 가깝게 잘라 화면을 꽉 채운다(음식은 가운데에 두고 찍는 것을 전제로 한다)
+    fw, fh = 1000, 1180
+    if w / h > fw / fh:
+        cw, ch = int(h * fw / fh), h
+    else:
+        cw, ch = w, int(w * fh / fw)
+    cx0, cy0 = (w - cw) // 2, (h - ch) // 2
+    fg = cv2.resize(img[cy0:cy0 + ch, cx0:cx0 + cw], (fw, fh), interpolation=cv2.INTER_AREA)
+    mask = Image.new("L", (fw, fh), 0)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, fw - 1, fh - 1), radius=40, fill=255)
+    alpha = np.array(mask).astype(np.float32)[..., None] / 255
+    cx, cy = W // 2, 810
+    count = round(duration * FPS)
+    for i in range(count):
+        t = i / FPS
+        scale = max(0.02, _spring(t - 0.02)) if "pop" in fx else (1 + 0.05 * t / max(duration, 0.1) if "zoom" in fx else 1.0)
+        frame = back.copy()
+        sw, sh = max(2, int(fw * scale)), max(2, int(fh * scale))
+        small = cv2.resize(fg, (sw, sh), interpolation=cv2.INTER_AREA if scale < 1 else cv2.INTER_LINEAR)
+        sa = cv2.resize(alpha[..., 0], (sw, sh))[..., None]
+        px, py = cx - sw // 2, cy - sh // 2
+        sx0, sy0, sx1, sy1 = max(0, px), max(0, py), min(W, px + sw), min(H, py + sh)
+        if sx1 > sx0 and sy1 > sy0:
+            region = frame[sy0:sy1, sx0:sx1].astype(np.float32)
+            part = small[sy0 - py:sy1 - py, sx0 - px:sx1 - px].astype(np.float32)
+            a = sa[sy0 - py:sy1 - py, sx0 - px:sx1 - px]
+            frame[sy0:sy1, sx0:sx1] = (region * (1 - a) + part * a).astype(np.uint8)
+        if "finger" in fx:
+            layer = _finger_layer(t, cx + 40, cy + 40)
+            if layer is not None:
+                frame = _composite(frame, layer)
+        yield frame
+
+
 # ---------------- 렌더 ----------------
 def _frames(src: Path, start: float, duration: float, speed: float, size: tuple[int, int]):
     sw, sh = size
@@ -235,12 +361,21 @@ def render(edl_path: Path, sources: Path, progress=None) -> Path:
                                 "-color_trc", "bt709", "-colorspace", "bt709", str(video)], stdin=subprocess.PIPE)
     for number, seg in enumerate(edl["segments"], 1):
         src = sources / seg["file"]
-        layer = caption_layer(seg.get("captions", []) + edl.get("persistent", []), edl["styles"])
+        captions = seg.get("captions", [])
+        timed_caps = [c for c in captions if "from" in c or "to" in c]       # 말소리에 맞춰 from~to초에만 보이는 자막
+        layer = caption_layer([c for c in captions if c not in timed_caps] + edl.get("persistent", []), edl["styles"])
+        timed = [(c.get("from", 0.0), c.get("to", seg["duration"]), caption_layer([c], edl["styles"])) for c in timed_caps]
         blur = BoardBlur(edl["board_blur"]) if seg.get("blur_board") else None
         center = np.array(seg.get("center", [0.5, 0.5]), dtype=np.float64)
         followed = None
         count = round(seg["duration"] * FPS)
-        for i, frame in enumerate(_frames(src, seg["in"], seg["duration"], seg.get("speed", 1.0), _size(src))):
+        photo = is_photo(src)
+        frames = (_photo_frames(src, seg["duration"], seg.get("fx", [])) if photo
+                  else _frames(src, seg["in"], seg["duration"], seg.get("speed", 1.0), _size(src)))
+        for i, frame in enumerate(frames):
+            if photo:
+                encoder.stdin.write(_with_captions(frame, layer, timed, i / FPS).tobytes())
+                continue
             if blur:
                 frame = blur(frame)
             if seg.get("follow") == "yellow":
@@ -252,7 +387,7 @@ def render(edl_path: Path, sources: Path, progress=None) -> Path:
                     center = followed
             zoom = seg.get("zoom", 1.0) + (seg.get("zoom_to", seg.get("zoom", 1.0)) - seg.get("zoom", 1.0)) * i / max(1, count - 1)
             picture = cv2.LUT(crop(frame, zoom, center), lut.reshape(256, 1, 3))
-            encoder.stdin.write(_composite(picture, layer).tobytes())
+            encoder.stdin.write(_with_captions(picture, layer, timed, i / FPS).tobytes())
         extra = f" (안내판을 못 찾은 프레임 {blur.misses})" if blur and blur.misses else ""
         print(f"구간 {number}/{len(edl['segments'])} {seg['file']} {seg['in']}초부터 {seg['duration']}초{extra}", flush=True)
         if progress:

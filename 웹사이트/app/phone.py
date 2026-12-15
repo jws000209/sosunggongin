@@ -137,6 +137,7 @@ app.add_api_route("/api/trends/{vid}/takes/review", trends.review_take, methods=
 app.add_api_route("/api/trends/{vid}/edit", trends.start_edit, methods=["POST"])
 app.add_api_route("/api/trends/{vid}/edit", trends.edit_status, methods=["GET"])
 app.add_api_route("/api/trends/{vid}/edit/video", trends.edit_video, methods=["GET"])
+app.add_api_route("/api/trends/{vid}/latest-edit", trends.latest_edit, methods=["GET"])
 app.add_api_route("/shoot/{vid}", trends.shoot_page, methods=["GET"])
 app.add_api_route("/shoot/{vid}/qr.svg", trends.shoot_qr, methods=["GET"])
 app.add_api_route("/guide/{vid}", trends.guide_page, methods=["GET"])

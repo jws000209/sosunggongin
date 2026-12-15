@@ -123,6 +123,38 @@ details summary{cursor:pointer;font-weight:600}
       v.length ? [el('h4', { text: '대사 (영상 시각)' }), table(['시각', '대사', '누가'], v.map(function (x) { return [x.at + '초', x.text, x.who || 'AI 음성']; }))] : null);
   }
 
+  /* 원본 영상(왼쪽)과 우리가 찍어 만든 영상(오른쪽)을 나란히 보여 준다 */
+  var EMBED_OK = { 'www.instagram.com': 1, 'www.youtube-nocookie.com': 1, 'www.tiktok.com': 1 };
+  function compareCard(r) {
+    var left = el('div', { style: 'min-width:0' }, el('h4', { text: '원본' }));
+    var emb = null;
+    try { var u = new URL(r.embed_url || ''); if (u.protocol === 'https:' && EMBED_OK[u.hostname]) emb = u.href; } catch (e) {}
+    if (emb) add(left, el('iframe', { src: emb, title: '원본 영상', loading: 'lazy', allow: 'encrypted-media; fullscreen', allowfullscreen: '', referrerpolicy: 'strict-origin-when-cross-origin',
+      scrolling: 'no', style: 'width:100%;max-width:340px;height:600px;border:0;border-radius:14px;background:#111;display:block' }));
+    else add(left, el('p', { 'class': 'dim', text: '이 영상은 여기서 재생할 수 없습니다. 아래 링크로 열어 보세요.' }));
+    if (/^https:\/\//.test(r.source_url || '')) add(left, el('p', {}, el('a', { href: r.source_url, target: '_blank', rel: 'noopener noreferrer', text: '원본 열기 →' })));
+    var right = el('div', { style: 'min-width:0' }, el('h4', { text: '우리가 찍은 영상' }));
+    var slot = el('div', {}, el('p', { 'class': 'dim', text: '불러오는 중입니다.' }));
+    add(right, slot);
+    var shown = '';
+    function check() {
+      fetch('/api/trends/' + r.id + '/latest-edit').then(function (x) { return x.ok ? x.json() : null; }).then(function (e) {
+        if (!e) { slot.replaceChildren(el('p', { 'class': 'dim', text: '이 PC에서만 볼 수 있습니다.' })); return; }
+        if (!e.session) { if (shown !== 'none') { shown = 'none'; slot.replaceChildren(el('p', { 'class': 'dim', text: '아직 찍은 영상이 없습니다. 위 QR로 찍으면 여기에 나옵니다.' })); } return; }
+        var key = e.session + ':' + e.version;
+        if (shown === key) return;
+        shown = key;
+        slot.replaceChildren(el('video', { src: '/api/trends/' + r.id + '/edit/video?session=' + encodeURIComponent(e.session) + '&v=' + e.version, controls: '', playsinline: '', preload: 'metadata',
+          style: 'width:100%;max-width:340px;max-height:600px;border-radius:14px;background:#000;display:block' }),
+          el('p', { 'class': 'dim', style: 'font-size:12px', text: (e.agent ? '다듬은 편집본' : '자동 편집') + ' · 촬영 ' + e.session.slice(0, 8) }));
+      }).catch(function () {});
+    }
+    check();
+    setInterval(check, 10000);       // 새로 찍으면 저절로 바뀐다
+    return el('div', { 'class': 'card' }, el('h3', { text: '원본과 우리가 찍은 영상 비교' }),
+      el('div', { style: 'display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;align-items:start' }, left, right));
+  }
+
   function shotCard(s, i, common, d) {
     var cam = s.camera;
     var body = el('div', {},
@@ -156,10 +188,6 @@ details summary{cursor:pointer;font-weight:600}
     add(root, el('span', { 'class': 'badge', text: c.store.name + ' · ' + c.store.persona }));
     add(root, el('h1', { text: g.title }));
     add(root, el('p', { 'class': 'dim', text: '촬영 ' + g.shots.length + '가지 · 완성본 약 ' + Math.round(e.duration_sec) + '초 · ' + c.flow.join(' → ') }));
-    if (d.sample) add(root, el('div', { 'class': 'card', style: 'display:flex;gap:18px;align-items:center;flex-wrap:wrap' },
-      el('video', { src: '/api/trends/' + r.id + '/sample.mp4', poster: '/api/trends/' + r.id + '/sample.jpg', controls: '', playsinline: '', preload: 'metadata', style: 'width:200px;max-width:100%;border-radius:14px;background:#000' }),
-      el('div', { style: 'flex:1;min-width:200px' }, el('h3', { text: '완성본은 이렇게 나옵니다 (시안)' }),
-        el('p', { 'class': 'dim', text: '가이드의 컷 순서, 자막, 대사 시각 그대로 만든 그림 시안입니다. 실제로 찍으면 내 가게 화면으로 이렇게 편집됩니다.' }))));
     /* 촬영 목록 화면은 이 PC에서만 열린다 */
     if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) add(root, el('p', {}, el('a', { href: '/results', text: '만든 영상 보기 →' })));
 
@@ -171,6 +199,7 @@ details summary{cursor:pointer;font-weight:600}
         d.shoot_password ? el('p', {}, '접속 암호: ', el('b', { style: 'font-size:20px;letter-spacing:2px;font-family:monospace', text: d.shoot_password })) : null,
         el('p', { 'class': 'dim', text: d.shoot_url }),
         el('a', { 'class': 'btn', href: '/shoot/' + r.id + '?' + Q, style: 'display:inline-block;background:#fff;color:#000;text-decoration:none', text: '이 기기에서 촬영 화면 열기 →' }))));
+    add(root, compareCard(r));
     add(root, section('먼저 지킬 세 가지'));
     add(root, el('div', { 'class': 'grid3' }, c.principles.map(function (p) { return el('div', { 'class': 'card' }, el('h3', { text: p.title }), el('p', { 'class': 'dim', text: p.text })); })));
 
@@ -228,6 +257,14 @@ details summary{cursor:pointer;font-weight:600}
     add(root, det);
     add(root, el('button', { type: 'button', 'class': 'btn', id: 'print', text: '인쇄하기' }));
     document.getElementById('print').addEventListener('click', function () { det.open = true; window.print(); });
+    /* 완성본 시안은 맨 아래 */
+    if (d.sample) {
+      add(root, section('완성본 시안'));
+      add(root, el('div', { 'class': 'card', style: 'display:flex;gap:18px;align-items:center;flex-wrap:wrap' },
+        el('video', { src: '/api/trends/' + r.id + '/sample.mp4', poster: '/api/trends/' + r.id + '/sample.jpg', controls: '', playsinline: '', preload: 'metadata', style: 'width:200px;max-width:100%;border-radius:14px;background:#000' }),
+        el('div', { style: 'flex:1;min-width:200px' }, el('h3', { text: '완성본은 이렇게 나옵니다 (시안)' }),
+          el('p', { 'class': 'dim', text: '가이드의 컷 순서, 자막, 대사 시각 그대로 만든 시안입니다. 실제로 찍으면 내 가게 화면으로 이렇게 편집됩니다.' }))));
+    }
   }
 
   function fail(msg) { while (root.firstChild) root.removeChild(root.firstChild); add(root, el('div', { 'class': 'card' }, el('p', { text: msg }), el('a', { href: '/ranking#ranking', text: '트렌드 랭킹으로 돌아가기' }))); }
