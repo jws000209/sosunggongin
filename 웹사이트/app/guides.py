@@ -98,7 +98,12 @@ def main() -> int:
         folder = stores.folder(store["id"], "guides")
         common = json.loads((folder / "_common.json").read_text(encoding="utf-8"))
         for p in sorted(x for x in folder.glob("*.json") if x.name != "_common.json"):
-            errs = check(json.loads(p.read_text(encoding="utf-8")), common)
+            data = json.loads(p.read_text(encoding="utf-8"))
+            errs = check(data, common)
+            # 가이드 화면의 구도 그림은 실사 사진 위에 상자를 얹는다. 사진이 없으면 검은 배경에 상자만 나온다.
+            cover_dir = stores.folder(store["id"], "previews") / p.stem
+            errs += [f"{s['id']}: 구도 사진 없음 (python scripts/build_cover_photos.py {p.stem} --store={store['id']})"
+                     for s in data["shots"] if not (cover_dir / f"{s['id']}.jpg").is_file()]
             total += 1
             bad += bool(errs)
             print(("OK   " if not errs else "FAIL ") + f"{store['id']}/{p.name}")
