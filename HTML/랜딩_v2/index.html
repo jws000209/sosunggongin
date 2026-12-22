@@ -38,7 +38,7 @@ a{color:inherit}
 .eyebrow{font-size:13px;color:var(--faint);letter-spacing:.02em}
 h2.title{margin:10px 0 0;font-size:clamp(28px,4vw,46px);font-weight:700;letter-spacing:-.03em;line-height:1.15}
 .lead{margin:14px 0 0;max-width:560px;color:var(--mute);font-size:16px;line-height:1.65}
-section.block{padding:clamp(64px,9vw,120px) 0}
+section.block{padding:clamp(88px,12vw,168px) 0}
 
 /* 네비 */
 .nav{position:absolute;top:0;left:0;right:0;z-index:10}
@@ -76,6 +76,41 @@ section.block{padding:clamp(64px,9vw,120px) 0}
 .scroll-cue{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);font-size:12px;color:var(--faint);display:flex;flex-direction:column;align-items:center;gap:8px;text-decoration:none;opacity:0;animation:fade-up .8s 2.6s ease-out forwards}
 .scroll-cue i{width:1px;height:28px;background:linear-gradient(var(--cyan-l),transparent)}
 @keyframes fade-up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+/* 릴스 예시 */
+#reel-examples{position:relative;isolation:isolate;text-align:center}
+#reel-examples::before{content:'';position:absolute;left:50%;top:58%;width:min(1100px,100%);height:760px;transform:translate(-50%,-50%);z-index:-1;pointer-events:none;background:radial-gradient(34% 40% at 50% 50%,rgba(0,210,255,.16),transparent 70%),radial-gradient(50% 46% at 50% 62%,rgba(11,37,81,.7),transparent 72%)}
+#reel-examples .lead{margin-left:auto;margin-right:auto}
+.rx{margin:72px auto 0;max-width:1032px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:clamp(36px,6vw,72px)}
+.rx-item{margin:0;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.rx-phone{transition:box-shadow .35s}
+.rx-item:hover,.rx-item:focus-within{transform:translateY(-24px)}
+.rx-item:hover .rx-phone,.rx-item:focus-within .rx-phone{box-shadow:0 36px 90px -20px rgba(0,210,255,.45),inset 0 1px 1px rgba(255,255,255,.1)}
+.rx-phone{border-radius:34px;aspect-ratio:9/17.2;padding:7px;background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.02));box-shadow:0 24px 60px -24px rgba(0,0,0,.9),inset 0 1px 1px rgba(255,255,255,.1)}
+.rx-screen{position:relative;width:100%;height:100%;border-radius:27px;overflow:hidden;background:#000}
+.rx-screen video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.rx-screen::after{content:'';position:absolute;left:0;right:0;bottom:0;height:34%;background:linear-gradient(transparent,rgba(0,0,0,.55));pointer-events:none}
+.rx-notch{position:absolute;z-index:2;top:9px;left:50%;transform:translateX(-50%);width:26%;height:15px;border-radius:999px;background:rgba(0,0,0,.85)}
+.rx-live{position:absolute;z-index:2;top:32px;left:12px;display:inline-flex;align-items:center;gap:6px;font-size:10.5px;font-weight:600;letter-spacing:.02em;color:#fff;background:rgba(0,0,0,.45);backdrop-filter:blur(6px);border-radius:999px;padding:4px 9px}
+.rx-live::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--cyan);animation:rx-blink 1.6s ease-in-out infinite}
+@keyframes rx-blink{50%{opacity:.25}}
+.rx-bar{position:absolute;z-index:2;left:14px;right:14px;bottom:14px;height:3px;border-radius:2px;background:rgba(255,255,255,.25);overflow:hidden}
+.rx-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--cyan-l))}
+.rx-item figcaption{margin-top:18px;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
+.rx-item figcaption b{font-size:12px;font-weight:600;color:var(--cyan-l);border:1px solid rgba(164,244,253,.35);border-radius:999px;padding:3px 11px}
+.rx-go{margin-top:44px}
+.rx-go .feat-go{margin-top:0;font-size:18px;padding-bottom:4px;border-bottom:1px solid rgba(164,244,253,.4);transition:gap .2s,border-color .2s}
+.rx-go .feat-go:hover{gap:12px;border-color:#fff}
+@media (max-width:760px){
+  .rx{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:40px}
+  .rx-item:hover,.rx-item:focus-within{transform:translateY(-10px)}
+  .rx-phone{border-radius:18px;padding:4px}
+  .rx-screen{border-radius:14px}
+  .rx-notch,.rx-live{display:none}
+  .rx-bar{left:8px;right:8px;bottom:8px}
+  .rx-item figcaption{font-size:11px;gap:6px}
+  .rx-item figcaption b{font-size:10.5px;padding:2px 8px}
+}
 
 /* 요금제 */
 .plans{margin-top:44px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
@@ -260,9 +295,33 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
     <a class="btn" href="signup.html">무료로 시작하기<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
     <a class="btn ghost" href="#plans">요금제 보기</a>
   </div>
-  <a class="scroll-cue" href="#plans"><i></i>요금제</a>
+  <a class="scroll-cue" href="#reel-examples"><i></i>릴스 만들기</a>
 </section>
 
+
+<!-- 2-2 릴스 예시 -->
+<section class="block" id="reel-examples" style="padding-bottom:0">
+  <div class="wrap">
+    <div class="eyebrow">릴스 예시</div>
+    <h2 class="title">이렇게 만든 릴스가<br><span class="shiny">우리 가게에도 나옵니다.</span></h2>
+    <p class="lead">찍은 영상과 사진에 자막과 소리를 입혀 완성한 릴스입니다.</p>
+    <div class="rx">
+      <figure class="rx-item">
+        <div class="rx-phone glass"><div class="rx-screen"><i class="rx-notch"></i><span class="rx-live">릴스 예시</span><video src="assets/reels/cafe.mp4" poster="assets/reels/cafe.jpg" autoplay muted loop playsinline preload="auto" aria-label="카페 릴스 예시"></video><div class="rx-bar"><i></i></div></div></div>
+        <figcaption><b>카페</b>카페 매출 올리는 법</figcaption>
+      </figure>
+      <figure class="rx-item">
+        <div class="rx-phone glass"><div class="rx-screen"><i class="rx-notch"></i><span class="rx-live">릴스 예시</span><video src="assets/reels/gukbap.mp4" poster="assets/reels/gukbap.jpg" autoplay muted loop playsinline preload="auto" aria-label="국밥집 릴스 예시"></video><div class="rx-bar"><i></i></div></div></div>
+        <figcaption><b>국밥집</b>꾹 누르면 국밥!</figcaption>
+      </figure>
+      <figure class="rx-item">
+        <div class="rx-phone glass"><div class="rx-screen"><i class="rx-notch"></i><span class="rx-live">릴스 예시</span><video src="assets/reels/galbi.mp4" poster="assets/reels/galbi.jpg" autoplay muted loop playsinline preload="auto" aria-label="돼지갈비집 릴스 예시"></video><div class="rx-bar"><i></i></div></div></div>
+        <figcaption><b>돼지갈비집</b>손님 앞에선 안 아픈 척</figcaption>
+      </figure>
+    </div>
+    <div class="rx-go"><a class="feat-go" href="/ranking">릴스 만들기<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a></div>
+  </div>
+</section>
 
 <!-- 3 요금제 -->
 <section class="block" id="plans">
@@ -316,7 +375,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 </section>
 
 <!-- 4 기능 3개 -->
-<section class="block" id="features" style="padding-top:0">
+<section class="block" id="features" style="padding-top:clamp(32px,5vw,72px)">
   <div class="wrap">
     <div class="eyebrow">할 수 있는 것</div>
     <h2 class="title">상권을 보고, 글을 올리고, 릴스를 만듭니다.</h2>
@@ -394,7 +453,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 </section>
 
 <!-- 5 가입 -->
-<section class="block" id="signup" style="padding-top:0">
+<section class="block" id="signup" style="padding-top:clamp(32px,5vw,72px)">
   <div class="wrap">
     <div class="eyebrow">가입</div>
     <h2 class="title">한 번만 적으면<br>모든 기능이 우리 가게로 맞춰집니다.</h2>
@@ -415,7 +474,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 </section>
 
 <!-- 6 이용 흐름 -->
-<section class="block" id="flow" style="padding-top:0">
+<section class="block" id="flow" style="padding-top:clamp(32px,5vw,72px)">
   <div class="wrap">
     <div class="eyebrow">이용 흐름</div>
     <h2 class="title">가입하고, 써 보고, 필요하면 올립니다.</h2>
@@ -429,7 +488,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 </section>
 
 <!-- 6 데이터 · 저작권 -->
-<section class="block" style="padding-top:0">
+<section class="block" style="padding-top:clamp(32px,5vw,72px)">
   <div class="wrap">
     <div class="eyebrow">믿고 쓰도록</div>
     <h2 class="title">공개 자료로 분석하고,<br>남의 영상은 가져오지 않습니다.</h2>
@@ -442,7 +501,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 </section>
 
 <!-- 7 마지막 안내 -->
-<section class="block" style="padding-top:0">
+<section class="block" style="padding-top:clamp(32px,5vw,72px)">
   <div class="wrap">
     <div class="final glass">
       <svg viewBox="11 11.5 42 42" aria-hidden="true"><circle cx="32" cy="20.5" r="6.2" fill="#00d2ff"/><path d="M18 47.5 32 33.5l14 14" fill="none" stroke="#fff" stroke-width="6.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -464,6 +523,81 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 </footer>
 
 <script>
+/* 페이지 고정: 휠을 한 번 굴리면 다음(이전) 파트의 시작 위치로 화면이 천천히 움직여 멈춘다.
+   CSS scroll-snap은 속도를 못 바꿔서 직접 움직인다. 속도는 SNAP_SPEED(클수록 느림)와 SNAP_MIN/SNAP_MAX(ms)로 정한다.
+   화면보다 긴 파트는 안쪽을 자유롭게 스크롤하다가 끝에서 넘어간다. 스크롤바·키보드로 움직였을 때는 멈춘 뒤 가까운 파트에 맞춘다. */
+(function () {
+  var SNAP_SPEED = 1.6, SNAP_MIN = 700, SNAP_MAX = 1600, IDLE = 160, TALL = 1.3;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var timer = 0, raf = 0, busy = false, lastY = window.pageYOffset, lastWheel = 0, paged = false;
+  function ease(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+  function secs() { return document.querySelectorAll('body > section'); }
+  function tops() { return Array.prototype.map.call(secs(), function (s) { return Math.round(s.getBoundingClientRect().top + window.pageYOffset); }); }
+  function heights() { return Array.prototype.map.call(secs(), function (s) { return s.offsetHeight; }); }
+  function stop() { if (raf) cancelAnimationFrame(raf); raf = 0; busy = false; }
+  function mobile() { return window.innerWidth <= 760; }          // 휴대폰은 손가락 스크롤 그대로 둔다
+  function goTo(best) {
+    var from = window.pageYOffset, dist = best - from, t0 = null;
+    if (Math.abs(dist) < 4) return;
+    var dur = Math.min(SNAP_MAX, Math.max(SNAP_MIN, 500 + Math.abs(dist) * SNAP_SPEED));
+    busy = true;
+    (function step(now) {
+      if (t0 === null) t0 = now;
+      var p = Math.min(1, (now - t0) / dur);
+      window.scrollTo({ top: from + dist * ease(p), behavior: 'instant' });
+      if (p < 1) raf = requestAnimationFrame(step); else { raf = 0; busy = false; lastY = window.pageYOffset; }
+    })(performance.now());
+  }
+  /* dir > 0: 내림, dir < 0: 올림. 갈 곳이 없거나 긴 파트 안쪽이면 null(그냥 스크롤) */
+  function target(dir) {
+    var y = window.pageYOffset, vh = window.innerHeight, ts = tops(), hs = heights(), cur = 0, i;
+    for (i = 0; i < ts.length; i++) if (ts[i] <= y + 4) cur = i;
+    if (dir > 0) {
+      if (cur + 1 >= ts.length) return null;
+      return (hs[cur] <= vh * TALL || ts[cur] + hs[cur] <= y + vh + 8) ? ts[cur + 1] : null;
+    }
+    if (y - ts[cur] > 4) return (hs[cur] <= vh * TALL || y - ts[cur] < vh * 0.7) ? ts[cur] : null;
+    if (cur < 1) return null;
+    if (hs[cur - 1] <= vh * TALL) return ts[cur - 1];
+    var b = ts[cur - 1] + hs[cur - 1] - vh;
+    return b > ts[cur - 1] ? b : null;
+  }
+  window.addEventListener('wheel', function (e) {
+    if (e.ctrlKey || mobile() || !e.deltaY) return;
+    var now = performance.now();
+    if (now - lastWheel > 120) paged = false;                      // 새 휠 동작이 시작됨
+    lastWheel = now;
+    if (busy || paged) { e.preventDefault(); return; }             // 움직이는 중이거나 같은 동작의 관성은 무시
+    var t = target(e.deltaY > 0 ? 1 : -1);
+    if (t === null) return;
+    e.preventDefault(); paged = true; goTo(t);
+  }, { passive: false });
+  /* 스크롤바·키보드로 움직였을 때: 멈추면 가까운 파트로 맞춘다 */
+  function settle() {
+    if (mobile() || busy) return;
+    var y = window.pageYOffset, moved = y - lastY, t;
+    lastY = y;
+    if (Math.abs(moved) < 12) return;
+    t = target(moved > 0 ? 1 : -1);
+    if (t !== null) goTo(t);
+  }
+  window.addEventListener('scroll', function () { if (busy) return; clearTimeout(timer); timer = setTimeout(settle, IDLE); }, { passive: true });
+  ['touchstart', 'mousedown', 'keydown'].forEach(function (n) { window.addEventListener(n, function () { clearTimeout(timer); stop(); }, { passive: true }); });
+})();
+/* 릴스 예시는 소리 없이 자동 재생한다. 브라우저가 막아 두었으면 화면에 보일 때 다시 시도한다. */
+(function () {
+  var vs = document.querySelectorAll('.rx video');
+  vs.forEach(function (v) {
+    v.muted = true; var p = v.play(); if (p && p.catch) p.catch(function () {});
+    var bar = v.parentNode.querySelector('.rx-bar i');
+    v.addEventListener('timeupdate', function () { if (bar && v.duration) bar.style.width = (v.currentTime / v.duration * 100) + '%'; });
+  });
+  if (!('IntersectionObserver' in window)) return;
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting && e.target.paused) { var p = e.target.play(); if (p && p.catch) p.catch(function () {}); } });
+  }, { threshold: 0.3 });
+  vs.forEach(function (v) { io.observe(v); });
+})();
 /* 이미 가입(시연 상태)한 사람에게는 가입 버튼 대신 「내 가게」를 보여 준다. 상태는 assets/app.js와 같은 키를 쓴다. */
 (function () {
   var m = null;
